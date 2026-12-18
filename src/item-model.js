@@ -14,6 +14,10 @@ const UNITS = [
   'kg', 'kgs', 'g', 'gr', 'grams?', 'lbs?', 'pounds?', 'oz', 'ounces?', 'l', 'liters?', 'litres?', 'ml', 'cl',
 ].join('|');
 
+export function stripQuantity(summary) {
+  return String(summary).replace(new RegExp(` \\((\\d+)(?: (${UNITS}))?\\)$`, 'i'), '');
+}
+
 export function itemSummary(config, fullName, quantity, unit = null) {
   if (!config.enable_quantity) return fullName;
   if (unit && quantity !== 1) return `${fullName} (${quantity} ${unit})`;

@@ -21,7 +21,7 @@ import './editor.js';
 import './catalog-card.js';
 import './undo-control.js';
 
-const CARD_VERSION = '3.3.0';
+const CARD_VERSION = '3.4.0';
 
 function escapeHtml(str) {
   if (str == null) return '';

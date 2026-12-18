@@ -78,6 +78,10 @@ Catalog mode reads products from a sensor and stores selections in the to-do int
 | `show_undo` | No | Show the Undo button on a product tile after a removal. Products and `item_options` can also set it. | `true` |
 | `show_suggested` | No | Show the **Suggested** filter when the catalog sensor provides purchase-based suggestions (Shopping List Catalog 0.2.0 or later). | `true` |
 | `missing_products` | No | Where to show products you buy that aren't in the catalog (Shopping List Catalog 0.3.0 or later): `bottom` of the All tab, `suggested` with the Suggested filter, `button` behind a toolbar button with a count, or `hidden`. | `bottom` |
+| `show_sort_button` | No | Show the button that sorts the to-do list in store order. It sits next to search and is hidden when the list can't reorder items. | `true` |
+| `store_sort` | No | `category` groups items by category and keeps their order inside each one; `item` also orders products inside a category by the catalog. | `category` |
+| `store_order` | No | Walk order of category names, product titles, single variants (`Apple - Gala`), or names of items that aren't in the catalog. Products listed here are placed on their own, ahead of their category. Unlisted categories follow in catalog order. | Catalog category order |
+| `auto_sort` | No | Sort the list whenever an item is added or unchecked. | `false` |
 | `item_options` | No | Shared Single-mode defaults, such as layout, images, quantities, colors, and hold behavior. Product settings override these, but cannot change `todo_list`. | Vertical tiles with quantities enabled |
 
 The visual editor detects valid direct or wrapped catalog data when you select a sensor. Its status shows category/product counts or a source error. It does not silently repair an existing saved configuration; use the offered source suggestion to apply a detected attribute.
@@ -122,7 +126,26 @@ show_list_button: false
 show_add_button: false
 ```
 
-These settings affect only this card, not other dashboards or the source data. Hiding tabs resets the selected category. Category headings remain visible when the main title is hidden. Hiding the title, item count, list button, and add button removes the unused header row entirely.
+These settings affect only this card, not other dashboards or the source data. Hiding tabs resets the selected category. Category headings remain visible when the main title is hidden. Hiding the title, item count, list button, and add button removes the unused header row entirely. The sort button stays next to search.
+
+### Store Order
+
+```yaml
+type: custom:shopping-list-card
+mode: catalog
+catalog_entity: sensor.shopping_list_items
+todo_list: todo.shopping_list
+store_sort: category
+auto_sort: true
+store_order:
+  - Banana
+  - Vegetables
+  - Fruits
+  - Dairy and Eggs
+  - Meat
+```
+
+Bananas are by the entrance, so they come first, and the rest of Fruits follows Vegetables. Categories that aren't listed come next in catalog order, and items that aren't catalog products go last. Edit this list in **Store order** in the visual editor. See [Sorting by Store](usage.md#sorting-by-store).
 
 ## Dashboard Sizing
 
