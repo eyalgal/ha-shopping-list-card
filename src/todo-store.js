@@ -2,6 +2,7 @@ import { matchItem } from './item-model.js';
 
 const stores = new WeakMap();
 const UNDO_TIMEOUT = 10000;
+const SORT_KEY = '\u0000sort';
 
 export function getTodoStore(hass, entityId) {
   const connection = hass.connection;
@@ -342,6 +343,36 @@ class TodoStore {
         if (!batch.records.length || this._undoExpired) this._clearUndo();
       }
       this._undoBusy = false;
+      this._notify();
+      if (!this.listeners.size) this._dispose();
+    }
+  }
+
+  get sorting() {
+    return this.pending.has(SORT_KEY);
+  }
+
+  // Moves items one at a time, since each move is relative to the list after the previous one.
+  async move(planSteps) {
+    if (!this.ready) throw new Error(this.error || 'Wait for the to-do list to reconnect.');
+    if (this._undoBusy || this.pending.size) return null;
+    const steps = planSteps(this.items);
+    if (!steps.length) return 0;
+    const generation = this._generation;
+    const hass = this.hass;
+    this.pending.add(SORT_KEY);
+    this._notify();
+    try {
+      for (const step of steps) {
+        if (!this._current(generation)) throw new Error('The list connection changed while sorting.');
+        await hass.callWS({ type: 'todo/item/move', entity_id: this.entityId, ...step });
+      }
+      return steps.length;
+    } catch (error) {
+      if (this._current(generation)) await this._fetch(++this._writeRevision).catch(() => {});
+      throw error;
+    } finally {
+      this.pending.delete(SORT_KEY);
       this._notify();
       if (!this.listeners.size) this._dispose();
     }

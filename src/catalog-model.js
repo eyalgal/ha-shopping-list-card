@@ -11,7 +11,7 @@ function itemOptions(options) {
   return Object.fromEntries(itemFields.filter(field => Object.hasOwn(options, field)).map(field => [field, options[field]]));
 }
 
-function typeNames(types) {
+export function typeNames(types) {
   const entries = typeof types === 'string' ? types.split(/[,\n]/) : Array.isArray(types) ? types : [];
   return entries.map(entry => typeof entry === 'string' ? entry.trim() : String(entry?.name ?? '').trim()).filter(Boolean);
 }
