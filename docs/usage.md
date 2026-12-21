@@ -106,6 +106,25 @@ The plus button adds a one-off item directly to the to-do list. It does not crea
 
 For permanent catalog products, edit the shared JSON and refresh its sensor, or use [Edit products](#editing-catalog-products) with Shopping List Catalog.
 
+### Sorting by Store
+
+<img src="images/store-sort.gif" alt="The sort button next to search moves an out-of-order shopping list into the store's walk order, with Birthday candles, which isn't in the catalog, last" width="900"/>
+
+The sort button next to search reorders the to-do list itself in the order you walk through the store, so the native list, the companion app, and voice all see the same order. It appears when the list supports reordering, such as Local To-do and the built-in Shopping List, and turns the primary color when the list is out of order. Only the items that are out of place are moved.
+
+- **Categories** (default): items are grouped in the catalog's category order and keep their current order inside each category.
+- **Items**: products inside each category also follow the catalog order. Use this with a walk order of individual products when a store has no clear sections.
+
+The walk order starts as the catalog's categories. Change it in **Store order** in the card editor: move entries up or down, or **split** a category into its products when a store spreads one category across the aisles (for example, bananas at the entrance and the other fruit at the back). You can also add products and items that aren't in the catalog. Anything not in the walk order follows the listed entries in catalog order, and items that aren't catalog products go last. A product with variants is listed once by its title and places all of its variants; add a single variant, such as `Apple - Gala`, to place it on its own.
+
+The walk order belongs to the card, so one dashboard per store can sort the same list differently. Category filters and **Product order** only change the tiles, not the sort.
+
+With [Shopping List Catalog](https://github.com/eyalgal/ha-shopping-list-catalog) (0.4.0 or later) watching your list, the catalog learns the walk order from the order you check items off in the store. After a few full trips, **Store order** in the card editor shows it with **Use learned order**, which copies it to the card. It lists categories in the order you pass them, plus products you usually pick up away from their category. A catalog with a single category, like a warehouse store's, learns the order of its products instead.
+
+<img src="images/store-order-editor.png" alt="Store order in the card editor with Sort the list by, Sort button, and auto sort settings, the order learned from 13 trips with Use learned order, and the walk order list with move, split, and remove buttons" width="512"/>
+
+Turn on **Sort automatically when items are added** (`auto_sort: true`) to sort whenever an item appears on the list, whether it was added on this card, elsewhere, or unchecked. Reordering the list by hand doesn't trigger it. Each open card with auto sort reacts, so turn it on only for the store you shop at.
+
 ### Sharing and Persistence
 
 Use the same `catalog_entity` and `todo_list` on each dashboard to share products and selections. No catalog copy is stored in the browser. Shopping selections persist in the to-do integration; catalog edits appear after the source sensor refreshes.

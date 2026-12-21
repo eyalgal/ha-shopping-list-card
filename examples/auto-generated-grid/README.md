@@ -2,7 +2,7 @@
 
 Use **Catalog** mode in Shopping List Card to browse products from one shared JSON-backed sensor. Categories, search, variants, quantities, the full shopping list, and quick-add are built in. No generated tile template, `auto-entities`, or `layout-card` is needed.
 
-Catalog mode requires Shopping List Card **3.0.0** or later; editing products from the card requires **3.1.0** and the Shopping List Catalog integration, and the **Suggested** filter requires **3.2.0** with Shopping List Catalog 0.2.0. Install or update the card through HACS.
+Catalog mode requires Shopping List Card **3.0.0** or later; editing products from the card requires **3.1.0** and the Shopping List Catalog integration, the **Suggested** filter requires **3.2.0** with Shopping List Catalog 0.2.0, and sorting the list by store requires **3.4.0** (with Shopping List Catalog 0.4.0 to learn the store order). Install or update the card through Marketplace (fka HACS).
 
 This folder keeps its original URL, but the instructions and dashboard example now use Catalog mode. The existing JSON format is still supported; you do not need to convert your catalog.
 
@@ -21,7 +21,7 @@ The JSON contains the available products, not the current shopping list.
 
 The companion [Shopping List Catalog](https://github.com/eyalgal/ha-shopping-list-catalog) integration replaces the `command_line` sensor below. Each catalog is a JSON file with its own sensor, such as one per store, every category is exposed automatically, and administrators can edit products from the card editor with **Edit products**.
 
-1. Install **Shopping List Catalog** through HACS and restart Home Assistant.
+1. Install **Shopping List Catalog** through Marketplace (fka HACS) and restart Home Assistant.
 2. Add it under **Settings > Devices & Services > Add Integration**. Start from starter products, an empty catalog, a copy of another catalog, or your existing `shopping_items.json`, which is edited in place.
 3. Point the card at the new sensor, such as `sensor.shopping_catalog_supermarket`, with `catalog_attribute: catalog`. The visual editor fills in the attribute when you select the sensor.
 
@@ -33,7 +33,7 @@ Keep your JSON, sensor, image directory, and to-do entity. Skip sensor setup and
 
 ## Set Up a New Source
 
-1. Install Shopping List Card through HACS. Create a to-do list through **Settings > Devices & Services > Add Integration > Local To-do**, or use an existing integration that exposes a `todo` entity. Note its actual entity ID.
+1. Install Shopping List Card through Marketplace (fka HACS). Create a to-do list through **Settings > Devices & Services > Add Integration > Local To-do**, or use an existing integration that exposes a `todo` entity. Note its actual entity ID.
 2. Put your catalog JSON at `/config/shopping_items.json`. Download **Starter JSON** from the Catalog card editor, use [shopping_items.json](shopping_items.json) as a starting point, or create a category-to-products map as shown below. Do not overwrite an existing catalog with the starter example. With Home Assistant Container, this path is inside the container's configuration mount, not an arbitrary host path.
 3. Back up your Home Assistant configuration, then merge the `command_line` sensor from [sensor.yaml](sensor.yaml) into `configuration.yaml`. If `command_line:` already exists, append the sensor entry to that list instead of adding a duplicate key. Keep `json_attributes` in sync with your JSON category names. Command Line is a YAML-configured integration; [its documentation](https://www.home-assistant.io/integrations/command_line/) covers includes and configuration details.
 4. Check the configuration before applying it. If Command Line is already loaded, run `command_line.reload` from **Developer Tools > Actions**. For its first setup, restart Home Assistant after the configuration check succeeds.

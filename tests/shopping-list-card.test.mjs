@@ -2595,3 +2595,187 @@ test('without visible categories, missing products offer only what can be done',
   assert.ok(fuji.querySelector('.catalog-missing-variant'));
   assert.deepEqual([...fuji.querySelectorAll('option')].map(option => option.textContent), ['Choose a category', 'Fruits']);
 });
+
+function sortSetup(items) {
+  const setup = createHass(items, {
+    fetch(message) {
+      if (message.type !== 'todo/item/move') return { items: setup.state.items };
+      const list = [...setup.state.items];
+      const [moved] = list.splice(list.findIndex(entry => entry.uid === message.uid), 1);
+      list.splice(message.previous_uid ? list.findIndex(entry => entry.uid === message.previous_uid) + 1 : 0, 0, moved);
+      setup.push(list);
+      return null;
+    },
+  });
+  setup.hass.states['todo.shopping'].attributes = { supported_features: 15 };
+  catalogSource(setup, { Produce: [{ title: 'Banana' }], Dairy: [{ title: 'Milk' }, { title: 'Eggs' }] });
+  setup.moves = () => setup.fetches.filter(message => message.type === 'todo/item/move');
+  return setup;
+}
+
+const runTimers = (environment, delay) => {
+  for (const [id, timer] of [...environment.timers]) {
+    if (timer.delay !== delay) continue;
+    environment.timers.delete(id);
+    timer.callback();
+  }
+};
+
+test('the sort button moves the list into the full catalog order with the fewest moves', async context => {
+  const environment = createEnvironment(context);
+  const setup = sortSetup([item('Milk (2)'), item('Hummus'), item('Banana'), item('Eggs')]);
+  // Display filters do not change the walk order.
+  const catalog = mountCatalog(environment, setup.hass, { categories: ['Dairy'] });
+  await settle();
+  const button = catalog.shadowRoot.querySelector('.catalog-sort');
+  const message = catalog.shadowRoot.querySelector('.catalog-sort-message');
+  assert.equal(button.hidden, false);
+  assert.equal(button.dataset.unsorted, 'true');
+  pressButton(button);
+  await settle();
+  await settle();
+  assert.deepEqual(setup.state.items.map(entry => entry.summary), ['Banana', 'Milk (2)', 'Eggs', 'Hummus']);
+  assert.equal(setup.moves().length, 2);
+  assert.ok(setup.moves().every(move => move.entity_id === 'todo.shopping'));
+  assert.equal(message.textContent, 'Moved 2 items into store order.');
+  assert.equal(button.dataset.unsorted, 'false');
+
+  pressButton(button);
+  await settle();
+  assert.equal(setup.moves().length, 2);
+  assert.equal(message.textContent, 'The list is already in store order.');
+
+  setup.hass.states['todo.shopping'] = { ...setup.hass.states['todo.shopping'], attributes: { supported_features: 1 } };
+  catalog.hass = { ...setup.hass };
+  assert.equal(button.hidden, true);
+});
+
+test('auto sort reacts only to added items and stays off by default', async context => {
+  const environment = createEnvironment(context);
+  const setup = sortSetup([item('Banana'), item('Milk')]);
+  const manual = mountCatalog(environment, setup.hass);
+  await settle();
+  setup.push([item('Banana'), item('Milk'), item('Hummus'), item('Eggs')]);
+  await settle();
+  assert.equal([...environment.timers.values()].some(timer => timer.delay === 800), false);
+  manual.closest('shopping-list-card').remove();
+
+  const automatic = mountCatalog(environment, setup.hass, { auto_sort: true, store_sort: 'item', store_order: ['Dairy'] });
+  await settle();
+  setup.push([item('Hummus'), item('Banana'), item('Eggs'), item('Milk')]);
+  await settle();
+  assert.equal([...environment.timers.values()].some(timer => timer.delay === 800), false, 'reorders made elsewhere are kept');
+
+  setup.push([item('Hummus'), item('Banana'), item('Eggs'), item('Milk'), item('Apple')]);
+  await settle();
+  runTimers(environment, 800);
+  await settle();
+  await settle();
+  assert.deepEqual(setup.state.items.map(entry => entry.summary), ['Milk', 'Eggs', 'Banana', 'Hummus', 'Apple']);
+  assert.equal(automatic.shadowRoot.querySelector('.catalog-sort-message').textContent, '');
+  assert.throws(() => automatic.setConfig({ ...automatic._config, store_sort: 'aisle' }), /store_sort must be category or item/);
+  assert.throws(() => automatic.setConfig({ ...automatic._config, store_order: 'Dairy' }), /store_order must be a list/);
+  assert.throws(() => automatic.setConfig({ ...automatic._config, auto_sort: 'yes' }), /auto_sort must be true or false/);
+});
+
+test('the sort button sits on the search line and stays when the header is hidden', async context => {
+  const environment = createEnvironment(context);
+  const setup = sortSetup([]);
+  const hidden = { show_title: false, show_item_count: false, show_list_button: false, show_add_button: false };
+  const catalog = mountCatalog(environment, setup.hass, hidden);
+  await settle();
+  const button = catalog.shadowRoot.querySelector('.catalog-sort');
+  assert.equal(catalog.shadowRoot.querySelector('.catalog-header').hidden, true);
+  assert.equal(button.parentElement.className, 'catalog-toolbar');
+  assert.equal(button.hidden, false);
+  catalog.setConfig({ ...catalog._config, show_sort_button: false });
+  assert.equal(button.hidden, true);
+
+  const editor = environment.window.customElements.get('shopping-list-catalog').getConfigElement();
+  const changes = [];
+  editor.addEventListener('config-changed', event => changes.push(event.detail.config));
+  editor.setConfig({ catalog_entity: 'sensor.catalog', todo_list: 'todo.shopping', ...hidden });
+  editor.hass = setup.hass;
+  const toggle = editor.shadowRoot.getElementById('show_sort_button');
+  assert.equal(toggle.checked, true);
+  toggle.checked = false;
+  toggle.dispatchEvent(new environment.window.Event('change'));
+  assert.equal(changes.at(-1).show_sort_button, false);
+});
+
+test('a broken category outside the selected ones still leaves the card working', async context => {
+  const environment = createEnvironment(context);
+  const setup = sortSetup([item('Milk'), item('Banana')]);
+  setup.hass.states['sensor.catalog'].attributes.Draft = [{}];
+  const catalog = mountCatalog(environment, setup.hass, { categories: ['Produce', 'Dairy'] });
+  await settle();
+  assert.equal(catalog.shadowRoot.querySelector('.catalog-status').textContent, '');
+  assert.equal(visibleProducts(catalog).length, 3);
+  pressButton(catalog.shadowRoot.querySelector('.catalog-sort'));
+  await settle();
+  await settle();
+  assert.deepEqual(setup.state.items.map(entry => entry.summary), ['Banana', 'Milk']);
+});
+
+test('the editor edits the walk order, splits categories, and sets sorting options', async context => {
+  const environment = createEnvironment(context);
+  const setup = sortSetup([]);
+  const editor = environment.window.customElements.get('shopping-list-catalog').getConfigElement();
+  const changes = [];
+  editor.addEventListener('config-changed', event => changes.push(event.detail.config));
+  editor.setConfig({ catalog_entity: 'sensor.catalog', todo_list: 'todo.shopping' });
+  editor.hass = setup.hass;
+  const rows = () => [...editor.shadowRoot.querySelectorAll('.store-order-row')].map(row => row.dataset.entry);
+  const row = name => editor.shadowRoot.querySelector(`.store-order-row[data-entry="${name}"]`);
+  assert.deepEqual(rows(), ['Produce', 'Dairy']);
+  assert.equal(editor.shadowRoot.querySelector('.store-order-reset').hidden, true);
+
+  pressButton(row('Dairy').querySelector('.store-order-split'));
+  assert.deepEqual([...changes.at(-1).store_order], ['Produce', 'Milk', 'Eggs']);
+  pressButton(row('Eggs').querySelector('.store-order-up'));
+  assert.deepEqual([...changes.at(-1).store_order], ['Produce', 'Eggs', 'Milk']);
+  assert.equal(row('Eggs').querySelector('.store-order-meta').textContent, 'Product \u00b7 Dairy');
+  pressButton(row('Produce').querySelector('.store-order-remove'));
+  assert.deepEqual([...changes.at(-1).store_order], ['Eggs', 'Milk']);
+
+  const picker = editor.shadowRoot.querySelector('.store-order-picker');
+  assert.deepEqual([...picker.querySelectorAll('option')].map(option => option.value), ['', 'Produce', 'Dairy', 'Banana']);
+  picker.value = 'Produce';
+  picker.dispatchEvent(new environment.window.Event('change'));
+  pressButton(editor.shadowRoot.querySelector('.store-order-add-button'));
+  assert.deepEqual([...changes.at(-1).store_order], ['Eggs', 'Milk', 'Produce']);
+
+  const sort = editor.shadowRoot.getElementById('store_sort');
+  assert.equal(sort.value, 'category');
+  sort.dispatchEvent(new environment.window.CustomEvent('selected', { detail: { value: 'item' } }));
+  assert.equal(changes.at(-1).store_sort, 'item');
+  const automatic = editor.shadowRoot.getElementById('auto_sort');
+  automatic.checked = true;
+  automatic.dispatchEvent(new environment.window.Event('change'));
+  assert.equal(changes.at(-1).auto_sort, true);
+
+  pressButton(editor.shadowRoot.querySelector('.store-order-reset'));
+  assert.equal('store_order' in changes.at(-1), false);
+  assert.deepEqual(rows(), ['Produce', 'Dairy']);
+});
+
+test('the editor offers the store order learned by Shopping List Catalog', async context => {
+  const environment = createEnvironment(context);
+  const setup = sortSetup([]);
+  const editor = environment.window.customElements.get('shopping-list-catalog').getConfigElement();
+  const changes = [];
+  editor.addEventListener('config-changed', event => changes.push(event.detail.config));
+  editor.setConfig({ catalog_entity: 'sensor.catalog', todo_list: 'todo.shopping' });
+  editor.hass = setup.hass;
+  const learned = editor.shadowRoot.querySelector('.store-order-learned');
+  assert.equal(learned.hidden, true);
+
+  setup.hass.states['sensor.catalog'].attributes.walk_order = { order: ['Dairy', 'Banana', 'Produce'], trips: 6 };
+  editor.hass = { ...setup.hass };
+  assert.equal(learned.hidden, false);
+  assert.match(learned.textContent, /last 6 trips: Dairy, Banana, Produce/);
+  pressButton(editor.shadowRoot.querySelector('.store-order-use-learned'));
+  assert.deepEqual([...changes.at(-1).store_order], ['Dairy', 'Banana', 'Produce']);
+  assert.match(learned.textContent, /Using the order learned from your last 6 trips/);
+  assert.equal(editor.shadowRoot.querySelector('.store-order-use-learned').hidden, true);
+});

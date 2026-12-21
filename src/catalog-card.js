@@ -1,10 +1,13 @@
 import { getTodoStore } from './todo-store.js';
 import { findCatalogSource, productOnList, readCatalog, searchText } from './catalog-model.js';
 import { buildName, matchItem, planListAddition } from './item-model.js';
+import { MOVE_TODO_ITEM, STORE_SORT_MODES, planStoreSort, readStoreCatalog } from './store-sort.js';
 import './catalog-editor.js';
 import './undo-control.js';
 
 const MISSING_MODES = ['bottom', 'suggested', 'button', 'hidden'];
+const AUTO_SORT_DELAY = 800;
+const SORT_MESSAGE_TIMEOUT = 4000;
 
 function shortDate(value) {
   const [year, month, day] = String(value).split('-').map(Number);
@@ -55,6 +58,12 @@ class ShoppingListCatalogCard extends HTMLElement {
     this._listRequest = null;
     this._listCard = null;
     this._addRequest = null;
+    this._storeGroups = [];
+    this._sortRequest = null;
+    this._sortState = null;
+    this._sortMessageTimer = null;
+    this._autoSortTimer = null;
+    this._knownUids = null;
     this.shadowRoot.innerHTML = `
       <style>
         :host { display: block; position: relative; min-width: 0; container-type: inline-size; color: var(--primary-text-color); }
@@ -68,6 +77,10 @@ class ShoppingListCatalogCard extends HTMLElement {
         .catalog-icon-button { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 4px; background: transparent; flex-shrink: 0; }
         .catalog-icon-button:hover { background: var(--secondary-background-color); }
         .catalog-icon-button:disabled { opacity: .45; cursor: default; }
+        .catalog-sort[data-unsorted="true"] { color: var(--primary-color); }
+        .catalog-sort-message { margin: 8px 0 0; color: var(--secondary-text-color); font-size: 13px; overflow-wrap: anywhere; }
+        .catalog-sort-message:empty { display: none; }
+        .catalog-sort-message[data-error="true"] { color: var(--error-color, #db4437); }
         .catalog-list-panel { margin-block: 16px; border-block: 1px solid var(--divider-color); padding-block: 12px; }
         .catalog-list-header { display: flex; align-items: center; gap: 8px; }
         .catalog-list-title { flex: 1; margin: 0; min-width: 0; font-size: 16px; font-weight: 500; overflow-wrap: anywhere; }
@@ -151,7 +164,9 @@ class ShoppingListCatalogCard extends HTMLElement {
         <label class="catalog-on-list catalog-only-on-list"><input type="checkbox">On list</label>
         <label class="catalog-on-list catalog-only-suggested" hidden title="Products you usually buy around now"><input type="checkbox">Suggested</label>
         <button class="catalog-missing-toggle" type="button" aria-expanded="false" aria-controls="catalog-missing" hidden><ha-icon icon="mdi:cart-plus"></ha-icon><span class="catalog-missing-toggle-text"></span></button>
+        <button class="catalog-icon-button catalog-sort" type="button" aria-label="Sort list in store order" title="Sort list in store order"><ha-icon icon="mdi:sort"></ha-icon></button>
       </div>
+      <div class="catalog-sort-message" role="status" aria-live="polite"></div>
       <form class="catalog-add-form" id="catalog-add-form" aria-label="Add item to shopping list" hidden>
         <input class="catalog-add-input" type="text" aria-label="Item to add" placeholder="Add to shopping list" required autocomplete="off">
         <button class="catalog-icon-button catalog-add-submit" type="submit" title="Add item" aria-label="Add item"><ha-icon icon="mdi:plus"></ha-icon></button>
@@ -220,6 +235,7 @@ class ShoppingListCatalogCard extends HTMLElement {
       if (!this.shadowRoot.querySelector('.catalog-list-panel').hidden) void this._loadListCard();
     });
     this._addForm = this.shadowRoot.querySelector('.catalog-add-form');
+    this.shadowRoot.querySelector('.catalog-sort').addEventListener('click', () => { void this._sortList(); });
     this._addInput = this.shadowRoot.querySelector('.catalog-add-input');
     this._addMessage = this.shadowRoot.querySelector('.catalog-add-message');
     this.shadowRoot.querySelector('.catalog-add-toggle').addEventListener('click', () => {
@@ -253,7 +269,7 @@ class ShoppingListCatalogCard extends HTMLElement {
       || config.categories.some(category => typeof category !== 'string' || !category.trim()))) {
       throw new Error('Categories must be a list of category names.');
     }
-    for (const option of ['fixed_columns', 'show_category_tabs', 'show_search', 'show_title', 'show_item_count', 'show_list_button', 'show_add_button', 'show_undo', 'show_suggested']) {
+    for (const option of ['fixed_columns', 'show_category_tabs', 'show_search', 'show_title', 'show_item_count', 'show_list_button', 'show_add_button', 'show_undo', 'show_suggested', 'show_sort_button', 'auto_sort']) {
       if (config[option] !== undefined && typeof config[option] !== 'boolean') {
         throw new Error(`${option} must be true or false.`);
       }
@@ -266,13 +282,22 @@ class ShoppingListCatalogCard extends HTMLElement {
     if (config.missing_products !== undefined && !MISSING_MODES.includes(config.missing_products)) {
       throw new Error(`missing_products must be ${MISSING_MODES.join(', ')}.`);
     }
+    if (config.store_sort !== undefined && !STORE_SORT_MODES.includes(config.store_sort)) {
+      throw new Error('store_sort must be category or item.');
+    }
+    if (config.store_order !== undefined && (!Array.isArray(config.store_order)
+      || config.store_order.some(entry => typeof entry !== 'string' || !entry.trim()))) {
+      throw new Error('store_order must be a list of category or product names.');
+    }
     if (this._config?.catalog_entity !== config.catalog_entity || this._config?.catalog_attribute !== config.catalog_attribute) this._category = null;
     if (this._config && this._config.todo_list !== config.todo_list) {
       this._toggleList(false);
       this._toggleAddForm(false);
       this._addInput.value = '';
       this._setAddMessage('');
+      this._setSortMessage('');
     }
+    if (!config.auto_sort) this._cancelAutoSort();
     this._config = { ...config };
     this._needsSource = true;
     this.style.setProperty('--catalog-columns', String(columns));
@@ -314,6 +339,8 @@ class ShoppingListCatalogCard extends HTMLElement {
   disconnectedCallback() {
     this._toggleList(false);
     this._addRequest = null;
+    this._sortRequest = null;
+    this._cancelAutoSort();
     this._teardownSubscription();
   }
 
@@ -322,6 +349,7 @@ class ShoppingListCatalogCard extends HTMLElement {
     this._unsubscribe = null;
     this._store = null;
     this._snapshot = null;
+    this._knownUids = null;
     unsubscribe?.();
   }
 
@@ -334,6 +362,12 @@ class ShoppingListCatalogCard extends HTMLElement {
       this._sourceEntity = entity;
       try {
         const groups = readCatalog(this._hass, this._config);
+        this._storeGroups = groups;
+        if (this._config.categories || this._config.product_order === 'name') {
+          // A broken category this card filters out must not hide the catalog; it only falls back to the visible groups.
+          try { this._storeGroups = readStoreCatalog(this._hass, this._config); }
+          catch {}
+        }
         const signature = JSON.stringify(groups);
         this._sourceError = null;
         if (signature !== this._sourceSignature) {
@@ -341,6 +375,7 @@ class ShoppingListCatalogCard extends HTMLElement {
           this._reconcile(groups);
         }
       } catch (error) {
+        this._storeGroups = [];
         this._sourceError = error.message;
         this._sourceSignature = null;
         this._reconcile([]);
@@ -350,6 +385,7 @@ class ShoppingListCatalogCard extends HTMLElement {
     if (this._listCard) this._listCard.hass = this._hass;
     this.shadowRoot.querySelector('.catalog-list-title').textContent = this._hass.states?.[this._config.todo_list]?.attributes?.friendly_name || 'Shopping list';
     this._updateAddState();
+    this._renderSort();
     this._renderStatus();
     this._applyFilters();
   }
@@ -361,15 +397,115 @@ class ShoppingListCatalogCard extends HTMLElement {
     }
     this._teardownSubscription();
     this._addRequest = null;
+    this._sortRequest = null;
     const store = getTodoStore(this._hass, this._config.todo_list);
     this._store = store;
     this._unsubscribe = store.subscribe(snapshot => {
       if (this._store !== store) return;
       this._snapshot = snapshot;
+      this._watchAdditions(snapshot.items);
       this._updateAddState();
+      this._renderSort();
       this._renderStatus();
       this._applyFilters();
     });
+  }
+
+  _canSort() {
+    const features = this._hass?.states?.[this._config?.todo_list]?.attributes?.supported_features;
+    return features === undefined || (features & MOVE_TODO_ITEM) !== 0;
+  }
+
+  _renderSort() {
+    const button = this.shadowRoot.querySelector('.catalog-sort');
+    if (!this._config || !button) return;
+    const visible = this._config.show_sort_button !== false && this._canSort();
+    button.hidden = !visible;
+    const items = this._snapshot?.items;
+    const state = this._sortState;
+    // Planning walks the whole catalog, so only redo it when the list, catalog, or settings change.
+    if (!state || state.items !== items || state.groups !== this._storeGroups || state.config !== this._config) {
+      let unsorted = false;
+      if (items && this._storeGroups.length) {
+        try { unsorted = planStoreSort(items, this._storeGroups, this._config).length > 0; }
+        catch {}
+      }
+      this._sortState = { items, groups: this._storeGroups, config: this._config, unsorted };
+    }
+    const unsorted = visible && this._sortState.unsorted;
+    const busy = !!this._sortRequest || !!this._store?.sorting;
+    button.dataset.unsorted = String(unsorted);
+    button.disabled = busy || !this._store?.ready || !this._storeGroups.length;
+    button.setAttribute('aria-busy', String(busy));
+    button.title = busy ? 'Sorting list...' : unsorted ? 'Sort list in store order' : 'List is in store order';
+  }
+
+  _setSortMessage(message, error = false) {
+    const element = this.shadowRoot.querySelector('.catalog-sort-message');
+    clearTimeout(this._sortMessageTimer);
+    this._sortMessageTimer = null;
+    element.textContent = message;
+    element.dataset.error = String(error);
+    if (message && !error) {
+      this._sortMessageTimer = setTimeout(() => {
+        this._sortMessageTimer = null;
+        element.textContent = '';
+      }, SORT_MESSAGE_TIMEOUT);
+    }
+  }
+
+  async _sortList(automatic = false) {
+    const store = this._store;
+    if (!store || !this._config || this._sortRequest || !this._canSort() || !this._storeGroups.length) return;
+    if (!store.ready) {
+      if (!automatic) this._setSortMessage(store.error || 'Wait for the shopping list to reconnect.', true);
+      return;
+    }
+    const request = { store };
+    this._sortRequest = request;
+    this._renderSort();
+    try {
+      const groups = this._storeGroups;
+      const config = this._config;
+      const moved = await store.move(items => planStoreSort(items, groups, config));
+      if (this._sortRequest !== request) return;
+      if (moved === null && automatic) this._scheduleAutoSort();
+      else if (!automatic) {
+        this._setSortMessage(moved === null ? 'Wait for the current update to finish, then sort again.'
+          : moved ? `Moved ${moved} ${moved === 1 ? 'item' : 'items'} into store order.` : 'The list is already in store order.');
+      }
+    } catch (error) {
+      if (this._sortRequest === request) this._setSortMessage(`Could not sort the list. ${error?.message || ''}`.trim(), true);
+    } finally {
+      if (this._sortRequest === request) {
+        this._sortRequest = null;
+        this._renderSort();
+      }
+    }
+  }
+
+  // Auto sort reacts to items appearing (added or unchecked), never to reorders made elsewhere.
+  _watchAdditions(items) {
+    if (!Array.isArray(items)) return;
+    const uids = new Set(items.map(item => item.uid));
+    const added = this._knownUids && [...uids].some(uid => !this._knownUids.has(uid));
+    this._knownUids = uids;
+    if (added && this._config?.auto_sort) this._scheduleAutoSort();
+  }
+
+  _scheduleAutoSort() {
+    clearTimeout(this._autoSortTimer);
+    this._autoSortTimer = setTimeout(() => {
+      this._autoSortTimer = null;
+      if (!this.isConnected || !this._config?.auto_sort) return;
+      if (this._sortRequest || this._store?.pending.size) this._scheduleAutoSort();
+      else void this._sortList(true);
+    }, AUTO_SORT_DELAY);
+  }
+
+  _cancelAutoSort() {
+    clearTimeout(this._autoSortTimer);
+    this._autoSortTimer = null;
   }
 
   _toggleList(open) {
