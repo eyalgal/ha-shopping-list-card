@@ -105,3 +105,12 @@ test('quick-add trims names, suppresses existing items, and restores kept-zero e
   assert.deepEqual(zero.data, { item: 'milk', rename: 'Milk (1)' });
   assert.equal(zero.confirmed([item('Milk (1)')]), true);
 });
+test('matching ignores acute, grave, and circumflex accents but keeps letters of their own', () => {
+  const state = matchItem([item('Creme fraiche (2)', 'cf')], 'Crème fraîche', config);
+  assert.equal(state.present, true);
+  assert.equal(state.qty, 2);
+  assert.equal(state.matched, 'Creme fraiche (2)');
+  assert.equal(matchItem([item('Café')], 'cafe', config).present, true);
+  assert.equal(matchItem([item('mål')], 'mal', config).present, false);
+  assert.equal(matchItem([item('Jalapeño')], 'Jalapeno', config).present, false);
+});

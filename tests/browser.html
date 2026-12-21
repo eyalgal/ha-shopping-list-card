@@ -194,6 +194,12 @@
           window.fixture.updateCatalog(message.catalog);
           return { revision: `r${catalogRevision}` };
         }
+        if (message.type === 'todo/item/move') {
+          const [moved] = entries.splice(entries.findIndex(entry => entry.uid === message.uid), 1);
+          entries.splice(message.previous_uid ? entries.findIndex(entry => entry.uid === message.previous_uid) + 1 : 0, 0, moved);
+          push();
+          return null;
+        }
         return { items: entries.map(entry => ({ ...entry })) };
       },
       async callService(domain, service, data) {

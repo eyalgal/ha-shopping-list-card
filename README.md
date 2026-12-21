@@ -15,20 +15,22 @@ With the companion [Shopping List Catalog](https://github.com/eyalgal/ha-shoppin
 
 - **Suggested:** one tap shows the products you're probably out of, based on how often you buy them and when you last did. Hover a tile to see why it's there.
 - **Not in the catalog yet:** things you keep adding by hand show up at the bottom of the catalog. Add one to your list, add it to the catalog in the category you choose (or as a variant, like Oat for Milk), or tell it not to suggest that item again.
+- **Store order:** the order you check items off in the store is the order you walk through it, so the catalog learns it and the card can sort your list that way.
 - **Automations too:** a suggestions sensor per catalog lists what's due, ready for a reminder or a notification.
 
 ### Features
 
 - **Single or Catalog:** a few favorite products, or a shared catalog with categories, search, and **On list** and **Suggested** filters.
 - **Variants and quantities:** group related products on one expandable tile, like Gala and Granny Smith apples, each with its own quantity.
-- **Full list, quick-add, and Undo:** manage the complete list, add a one-off item, or restore an accidental removal.
+- **Full list, quick-add, and Undo:** manage the complete list, add a one-off item with suggestions as you type, or restore an accidental removal.
+- **Sort by store:** one tap puts the to-do list in your walk order, by category or by item, with an optional automatic sort.
 - **Edit products in Home Assistant:** with Shopping List Catalog, keep one catalog per store and edit it from the card editor.
 - **Shared across dashboards:** selections stay in your existing to-do integration, with live updates through Home Assistant.
 
 ## Get Started
 
 1. Use an existing `todo` entity or add [Local To-do](https://www.home-assistant.io/integrations/local_todo/) under **Settings > Devices & Services > Add Integration**. Other to-do integrations work according to their supported actions.
-2. In [HACS](https://hacs.xyz/), search for **Shopping List Card** and download it.
+2. In **Settings > Marketplace** (fka HACS), search for **Shopping List Card** and download it.
 3. Edit your dashboard, add **Shopping List Card**, and choose **Single** or **Catalog** at the top of the visual editor.
 4. Select your to-do list, configure the products or catalog source, and save.
 
@@ -104,6 +106,20 @@ Compact tiles keep the main item and its variants accessible. Screenshots use de
 <img src="https://raw.githubusercontent.com/eyalgal/ha-shopping-list-card/main/docs/images/catalog-suggested.png" alt="Catalog with the Suggested filter on, showing nine usually bought products across Fruits, Vegetables, and Condiments, with Snap Peas already on the list and a tooltip on Pear: usually bought every 10 days, last bought 9 days ago" width="812"/>
 
 With Shopping List Catalog, **Suggested** shows what you usually buy around now, learned from the items you check off.
+
+### Sort by Store
+
+<img src="https://raw.githubusercontent.com/eyalgal/ha-shopping-list-card/main/docs/images/store-sort.gif" alt="The sort button next to search moves an out-of-order shopping list into the store's walk order: Carrots and Cilantro move to the top, then fruit, dairy, Sweet Potato, chicken, bread, peas, with Birthday candles, which isn't in the catalog, last" width="900"/>
+
+One tap puts the to-do list in the order you walk through the store. Only the items that are out of place move.
+
+<img src="https://raw.githubusercontent.com/eyalgal/ha-shopping-list-card/main/docs/images/store-auto-sort.gif" alt="With auto sort on, tapping Yogurt and then Grapes adds each to the list, and a moment later each slides into its place, Yogurt after Eggs and Grapes after Apple" width="900"/>
+
+With auto sort on, new items go straight to their aisle.
+
+<img src="https://raw.githubusercontent.com/eyalgal/ha-shopping-list-card/main/docs/images/store-order-editor.gif" alt="Store order in the card editor: the order learned from 13 trips is applied with Use learned order, putting Vegetables first, Cilantro on its own after them, and Sweet Potato on its own after Dairy" width="620"/>
+
+With Shopping List Catalog, the walk order is learned from the order you check items off, including products you pick up away from their category.
 
 ### Editing Products
 

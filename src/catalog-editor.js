@@ -1,5 +1,6 @@
 import { findCatalogSource, readCatalog } from './catalog-model.js';
 import { isCompanionCatalog } from './catalog-products-editor.js';
+import { readStoreCatalog, storeEntries } from './store-sort.js';
 
 const MISSING_OPTIONS = [
   { value: 'bottom', label: 'At the bottom of All' },
@@ -7,6 +8,31 @@ const MISSING_OPTIONS = [
   { value: 'button', label: 'Toolbar button' },
   { value: 'hidden', label: 'Hidden' },
 ];
+const SORT_OPTIONS = [
+  { value: 'category', label: 'Categories' },
+  { value: 'item', label: 'Items' },
+];
+const SELECTS = { product_order: ['catalog', 'name'], missing_products: MISSING_OPTIONS.map(option => option.value), store_sort: SORT_OPTIONS.map(option => option.value) };
+const SHOWN = ['show_category_tabs', 'show_search', 'show_title', 'show_item_count', 'show_list_button', 'show_add_button', 'show_undo', 'show_suggested', 'show_sort_button'];
+
+function option(label, value) {
+  const element = document.createElement('option');
+  element.value = value;
+  element.textContent = label;
+  return element;
+}
+
+function iconButton(label, iconName, className) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = className;
+  button.title = label;
+  button.setAttribute('aria-label', label);
+  const icon = document.createElement('ha-icon');
+  icon.setAttribute('icon', iconName);
+  button.append(icon);
+  return button;
+}
 
 class ShoppingListCatalogEditor extends HTMLElement {
   constructor() {
@@ -52,6 +78,30 @@ class ShoppingListCatalogEditor extends HTMLElement {
         .catalog-setup-actions button, .catalog-setup-actions a { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 4px 8px; border: 0; border-radius: 4px; background: transparent; color: var(--primary-color); font: inherit; font-size: 13px; text-decoration: none; cursor: pointer; }
         .catalog-setup-actions button:focus-visible, .catalog-setup-actions a:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
         .catalog-setup-actions ha-icon { --mdc-icon-size: 20px; }
+        .store-order { display: grid; gap: 6px; }
+        .store-order-head { display: flex; align-items: center; gap: 8px; }
+        .store-order-title { flex: 1; font-size: 14px; font-weight: 500; color: var(--primary-text-color); }
+        .store-order-hint { margin: 0; font-size: 12px; color: var(--secondary-text-color); }
+        .store-order-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--divider-color); border-radius: 8px; }
+        .store-order-list:empty { display: none; }
+        .store-order-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px; padding: 2px 4px 2px 12px; border-top: 1px solid var(--divider-color); }
+        .store-order-row:first-child { border-top: 0; }
+        .store-order-text { display: flex; flex-direction: column; min-width: 0; padding: 4px 0; }
+        .store-order-name, .store-order-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .store-order-name { font-size: 14px; color: var(--primary-text-color); }
+        .store-order-meta { font-size: 12px; color: var(--secondary-text-color); }
+        .store-order-tools, .store-order-add { display: flex; align-items: center; gap: 2px; }
+        .store-order-add { gap: 8px; }
+        .store-order-spacer { width: 34px; flex-shrink: 0; }
+        .store-order button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 34px; height: 36px; padding: 0 6px; border: 0; border-radius: 4px; background: transparent; color: var(--primary-text-color); font: inherit; font-size: 13px; cursor: pointer; }
+        .store-order button:hover:not(:disabled) { background: var(--secondary-background-color, rgba(127,127,127,.12)); }
+        .store-order button:disabled { opacity: .35; cursor: default; }
+        .store-order button:focus-visible, .store-order select:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
+        .store-order ha-icon { --mdc-icon-size: 20px; }
+        .store-order .store-order-reset, .store-order .store-order-add-button, .store-order .store-order-use-learned { color: var(--primary-color); }
+        .store-order-learned { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 4px 4px 4px 12px; border-radius: 8px; background: var(--secondary-background-color, rgba(127,127,127,.08)); }
+        .store-order-learned-text { flex: 1 1 160px; font-size: 13px; color: var(--secondary-text-color); }
+        .store-order select { flex: 1; min-width: 0; height: 36px; padding: 0 8px; font: inherit; font-size: 14px; color: var(--primary-text-color); background: var(--input-fill-color, rgba(127,127,127,.08)); border: 1px solid var(--divider-color, #aaa); border-radius: 4px; }
       </style>
       <div class="catalog-form">
         <ha-expansion-panel header="Catalog" outlined expanded>
@@ -100,6 +150,32 @@ class ShoppingListCatalogEditor extends HTMLElement {
             </ha-select>
           </div>
         </ha-expansion-panel>
+        <ha-expansion-panel header="Store order" outlined>
+          <div class="catalog-panel">
+            <ha-select id="store_sort" label="Sort the list by" naturalMenuWidth fixedMenuPosition>
+              <mwc-list-item value="category">Categories</mwc-list-item>
+              <mwc-list-item value="item">Items</mwc-list-item>
+            </ha-select>
+            <label class="catalog-toggle"><ha-switch id="show_sort_button"></ha-switch><span>Sort button</span></label>
+            <label class="catalog-toggle"><ha-switch id="auto_sort"></ha-switch><span>Sort automatically when items are added</span></label>
+            <div class="store-order">
+              <div class="store-order-head">
+                <span class="store-order-title">Walk order</span>
+                <button class="store-order-reset" type="button" hidden>Use catalog order</button>
+              </div>
+              <p class="store-order-hint"></p>
+              <div class="store-order-learned" hidden>
+                <span class="store-order-learned-text"></span>
+                <button class="store-order-use-learned" type="button"><ha-icon icon="mdi:auto-fix"></ha-icon>Use learned order</button>
+              </div>
+              <ol class="store-order-list" aria-label="Walk order"></ol>
+              <div class="store-order-add">
+                <select class="store-order-picker" aria-label="Category or product to add"></select>
+                <button class="store-order-add-button" type="button"><ha-icon icon="mdi:plus"></ha-icon>Add</button>
+              </div>
+            </div>
+          </div>
+        </ha-expansion-panel>
         <ha-expansion-panel header="Product defaults" outlined>
           <div class="catalog-panel">
             <ha-select id="layout" label="Layout" naturalMenuWidth fixedMenuPosition>
@@ -127,6 +203,7 @@ class ShoppingListCatalogEditor extends HTMLElement {
     layout.options = [{ value: 'vertical', label: 'Vertical' }, { value: 'horizontal', label: 'Horizontal' }];
     this.shadowRoot.getElementById('product_order').options = [{ value: 'catalog', label: 'As in the catalog' }, { value: 'name', label: 'By name' }];
     this.shadowRoot.getElementById('missing_products').options = MISSING_OPTIONS;
+    this.shadowRoot.getElementById('store_sort').options = SORT_OPTIONS;
     this.shadowRoot.querySelector('.catalog-starter').addEventListener('click', () => this._downloadStarter());
     this.shadowRoot.querySelector('.catalog-edit-products').addEventListener('click', () => this._openProducts());
     this.shadowRoot.querySelector('.catalog-use-source').addEventListener('click', () => {
@@ -143,18 +220,27 @@ class ShoppingListCatalogEditor extends HTMLElement {
         if (control.id === 'layout' && value == null && typeof event.detail?.index === 'number') {
           value = ['vertical', 'horizontal'][event.detail.index];
         }
-        if (control.id === 'product_order' && value == null && typeof event.detail?.index === 'number') {
-          value = ['catalog', 'name'][event.detail.index];
-        }
-        if (control.id === 'missing_products' && value == null && typeof event.detail?.index === 'number') {
-          value = MISSING_OPTIONS[event.detail.index]?.value;
+        if (Object.hasOwn(SELECTS, control.id) && value == null && typeof event.detail?.index === 'number') {
+          value = SELECTS[control.id][event.detail.index];
         }
         if (control.localName === 'ha-switch') value = control.checked;
         this._change(control.id, value ?? control.value);
       };
       for (const event of ['input', 'change', 'value-changed']) control.addEventListener(event, changed);
-      if (control.id === 'layout' || control.id === 'product_order' || control.id === 'missing_products') control.addEventListener('selected', changed);
+      if (control.id === 'layout' || Object.hasOwn(SELECTS, control.id)) control.addEventListener('selected', changed);
     }
+    this.shadowRoot.querySelector('.store-order-reset').addEventListener('click', () => this._setStoreOrder(undefined));
+    this.shadowRoot.querySelector('.store-order-use-learned').addEventListener('click', () => {
+      const learned = this._learnedOrder();
+      if (learned) this._setStoreOrder([...learned.order]);
+    });
+    this.shadowRoot.querySelector('.store-order-picker').addEventListener('change', () => this._renderStoreOrder(true));
+    this.shadowRoot.querySelector('.store-order-add-button').addEventListener('click', () => {
+      const picker = this.shadowRoot.querySelector('.store-order-picker');
+      if (!picker.value) return;
+      this._setStoreOrder([...this._storeOrder(), picker.value]);
+      picker.focus();
+    });
     this.shadowRoot.querySelector('.catalog-all-categories').addEventListener('change', event => {
       if (!this._config) return;
       const config = { ...this._config };
@@ -176,6 +262,7 @@ class ShoppingListCatalogEditor extends HTMLElement {
       todo_list: config.todo_list || '', title: config.title || '', columns: config.columns ?? 4,
       product_order: config.product_order === 'name' ? 'name' : 'catalog',
       missing_products: config.missing_products || 'bottom',
+      store_sort: config.store_sort || 'category',
       layout: options.layout || 'vertical', image_base: options.image_base || '', list_prefix: options.list_prefix || '',
       quantity_step: options.quantity_step ?? 1, quantity_max: options.quantity_max ?? '',
     };
@@ -187,9 +274,10 @@ class ShoppingListCatalogEditor extends HTMLElement {
     this.shadowRoot.getElementById('keep_at_zero').checked = options.remove_zero === false;
     this.shadowRoot.getElementById('fixed_columns').checked = config.fixed_columns === true;
     this.shadowRoot.getElementById('columns').setAttribute('label', config.fixed_columns ? 'Columns' : 'Maximum columns');
-    for (const option of ['show_category_tabs', 'show_search', 'show_title', 'show_item_count', 'show_list_button', 'show_add_button', 'show_undo', 'show_suggested']) {
+    for (const option of SHOWN) {
       this.shadowRoot.getElementById(option).checked = config[option] !== false;
     }
+    this.shadowRoot.getElementById('auto_sort').checked = config.auto_sort === true;
     this._updateCategories();
   }
 
@@ -205,9 +293,11 @@ class ShoppingListCatalogEditor extends HTMLElement {
       ? `Use attribute: ${this._detectedSource.catalog_attribute}` : 'Use category attributes';
     let message = 'No catalog sensor selected.';
     let level = 'info';
+    this._storeCatalog = [];
     if (this._config.catalog_entity) {
       try {
         const groups = readCatalog(this._hass, { ...this._config, categories: undefined });
+        this._storeCatalog = storeEntries(this._config.product_order === 'name' ? readStoreCatalog(this._hass, this._config) : groups);
         available = groups.map(group => group.name);
         const count = groups.reduce((total, group) => total + group.products.length, 0);
         message = available.length
@@ -255,6 +345,151 @@ class ShoppingListCatalogEditor extends HTMLElement {
       label.querySelector('input').checked = selected === undefined || selected.includes(name);
       if (container.children[index] !== label) container.insertBefore(label, container.children[index] || null);
     });
+    this._renderStoreOrder();
+  }
+
+  _storeOrder() {
+    return Array.isArray(this._config?.store_order) ? this._config.store_order
+      : (this._storeCatalog || []).map(category => category.name);
+  }
+
+  // Shopping List Catalog learns the walk order from the order items are checked off.
+  _learnedOrder() {
+    const learned = this._hass?.states?.[this._config?.catalog_entity]?.attributes?.walk_order;
+    const order = Array.isArray(learned?.order)
+      ? learned.order.filter(entry => typeof entry === 'string' && entry.trim()) : [];
+    return order.length ? { order, trips: Number(learned.trips) || 0 } : null;
+  }
+
+  _renderLearned() {
+    const learned = this._learnedOrder();
+    const panel = this.shadowRoot.querySelector('.store-order-learned');
+    panel.hidden = !learned;
+    if (!learned) return;
+    const applied = JSON.stringify(this._config.store_order) === JSON.stringify(learned.order);
+    const trips = `${learned.trips} ${learned.trips === 1 ? 'trip' : 'trips'}`;
+    this.shadowRoot.querySelector('.store-order-learned-text').textContent = applied
+      ? `Using the order learned from your last ${trips}.`
+      : `Learned from the order you checked items off in your last ${trips}: ${learned.order.join(', ')}.`;
+    this.shadowRoot.querySelector('.store-order-use-learned').hidden = applied;
+  }
+
+  _setStoreOrder(order) {
+    if (!this._config) return;
+    const config = { ...this._config };
+    if (order === undefined) delete config.store_order;
+    else config.store_order = order;
+    this._emitConfig(config);
+    this._renderStoreOrder();
+  }
+
+  _describeEntry(entry) {
+    const key = entry.toLocaleLowerCase();
+    const catalog = this._storeCatalog || [];
+    const category = catalog.find(group => group.name.toLocaleLowerCase() === key);
+    if (category) return { category, meta: `Category \u00b7 ${category.products.length} ${category.products.length === 1 ? 'product' : 'products'}` };
+    const owner = catalog.find(group => [...group.products, ...(group.titles || [])].some(product => product.toLocaleLowerCase() === key));
+    return { meta: owner ? `Product \u00b7 ${owner.name}` : 'Not in the catalog' };
+  }
+
+  _renderStoreOrder(pickerOnly = false) {
+    if (!this._rendered || !this._config) return;
+    this._renderLearned();
+    const catalog = this._storeCatalog || [];
+    const order = this._storeOrder();
+    const byItem = this._config.store_sort === 'item';
+    const listed = new Set(order.map(entry => entry.toLocaleLowerCase()));
+    const picker = this.shadowRoot.querySelector('.store-order-picker');
+    const signature = JSON.stringify([catalog, order, byItem, Array.isArray(this._config.store_order)]);
+    if (!pickerOnly && signature !== this._storeOrderSignature) {
+      this._storeOrderSignature = signature;
+      this.shadowRoot.querySelector('.store-order-reset').hidden = !Array.isArray(this._config.store_order);
+      this.shadowRoot.querySelector('.store-order-hint').textContent = byItem
+        ? 'Items follow this order. Products inside a category follow the catalog order unless you split the category.'
+        : 'Items are grouped in this order and keep their current order inside each category. Split a category to place its products separately.';
+      const list = this.shadowRoot.querySelector('.store-order-list');
+      const focus = this._storeOrderFocus;
+      this._storeOrderFocus = null;
+      list.replaceChildren(...order.map((entry, index) => this._storeOrderRow(order, entry, index)));
+      if (focus) {
+        const row = list.children[focus.index];
+        (row?.querySelector(`.${focus.className}:not(:disabled)`) || row?.querySelector('button:not(:disabled)'))?.focus();
+      }
+      const previous = picker.value;
+      const options = [option('Choose a category or product', '')];
+      options[0].disabled = true;
+      const categories = catalog.filter(group => !listed.has(group.name.toLocaleLowerCase()));
+      if (categories.length) {
+        const group = document.createElement('optgroup');
+        group.label = 'Categories';
+        group.append(...categories.map(category => option(category.name, category.name)));
+        options.push(group);
+      }
+      for (const category of catalog) {
+        const products = category.products.filter(product => !listed.has(product.toLocaleLowerCase()));
+        if (!products.length) continue;
+        const group = document.createElement('optgroup');
+        group.label = category.name;
+        group.append(...products.map(product => option(product, product)));
+        options.push(group);
+      }
+      picker.replaceChildren(...options);
+      picker.value = previous && [...picker.querySelectorAll('option')].some(entry => entry.value === previous) ? previous : '';
+      picker.disabled = options.length === 1;
+    }
+    this.shadowRoot.querySelector('.store-order-add-button').disabled = !picker.value;
+  }
+
+  _storeOrderRow(order, entry, index) {
+    const row = document.createElement('li');
+    row.className = 'store-order-row';
+    row.dataset.entry = entry;
+    const text = document.createElement('span');
+    text.className = 'store-order-text';
+    const name = document.createElement('span');
+    name.className = 'store-order-name';
+    name.textContent = entry;
+    const meta = document.createElement('span');
+    meta.className = 'store-order-meta';
+    const { category, meta: description } = this._describeEntry(entry);
+    meta.textContent = description;
+    text.append(name, meta);
+    const tools = document.createElement('span');
+    tools.className = 'store-order-tools';
+    const edit = (next, focusIndex, className) => {
+      this._storeOrderFocus = { index: focusIndex, className };
+      this._setStoreOrder(next);
+    };
+    for (const [direction, offset, iconName] of [['up', -1, 'mdi:arrow-up'], ['down', 1, 'mdi:arrow-down']]) {
+      const move = iconButton(`Move ${entry} ${direction}`, iconName, `store-order-${direction}`);
+      move.disabled = index + offset < 0 || index + offset >= order.length;
+      move.addEventListener('click', () => {
+        const next = [...order];
+        next.splice(index + offset, 0, ...next.splice(index, 1));
+        edit(next, index + offset, `store-order-${direction}`);
+      });
+      tools.append(move);
+    }
+    if (category?.products.length) {
+      const split = iconButton(`Split ${entry} into products`, 'mdi:arrow-split-horizontal', 'store-order-split');
+      split.addEventListener('click', () => {
+        const listed = new Set(order.map(value => value.toLocaleLowerCase()));
+        const products = category.products.filter(product => !listed.has(product.toLocaleLowerCase()));
+        edit([...order.slice(0, index), ...products, ...order.slice(index + 1)], index, 'store-order-down');
+      });
+      tools.append(split);
+    } else {
+      const spacer = document.createElement('span');
+      spacer.className = 'store-order-spacer';
+      tools.append(spacer);
+    }
+    const remove = iconButton(`Remove ${entry}`, 'mdi:close', 'store-order-remove');
+    remove.addEventListener('click', () => {
+      edit(order.filter((_, position) => position !== index), Math.min(index, order.length - 2), 'store-order-remove');
+    });
+    tools.append(remove);
+    row.append(text, tools);
+    return row;
   }
 
   _change(field, value) {
@@ -268,8 +503,8 @@ class ShoppingListCatalogEditor extends HTMLElement {
     if (['columns', 'quantity_step', 'quantity_max'].includes(field)) {
       next = value === '' ? undefined : Number(value);
       if (next !== undefined && (!Number.isInteger(next) || next < 1 || (field === 'columns' && next > 6))) return;
-    } else if (['show_category_tabs', 'show_search', 'show_title', 'show_item_count', 'show_list_button', 'show_add_button', 'show_undo', 'show_suggested', 'enable_quantity'].includes(field)) next = value ? undefined : false;
-    else if (field === 'fixed_columns') next = value ? true : undefined;
+    } else if ([...SHOWN, 'enable_quantity'].includes(field)) next = value ? undefined : false;
+    else if (field === 'fixed_columns' || field === 'auto_sort') next = value ? true : undefined;
     else if (field === 'keep_at_zero') next = value ? false : undefined;
     else if (field === 'layout') {
       if (value !== 'vertical' && value !== 'horizontal') return;
@@ -278,6 +513,9 @@ class ShoppingListCatalogEditor extends HTMLElement {
       next = value === 'name' ? value : undefined;    } else if (field === 'missing_products') {
       if (!MISSING_OPTIONS.some(option => option.value === value)) return;
       next = value === 'bottom' ? undefined : value;
+    } else if (field === 'store_sort') {
+      if (!SELECTS.store_sort.includes(value)) return;
+      next = value === 'category' ? undefined : value;
     } else if (typeof value === 'string') next = value.trim() || undefined;
     if (next === undefined) delete target[key];
     else target[key] = next;
@@ -288,6 +526,7 @@ class ShoppingListCatalogEditor extends HTMLElement {
     if (config.item_options && !Object.keys(config.item_options).length) delete config.item_options;
     this._emitConfig(config);
     if (['fixed_columns', 'catalog_entity', 'catalog_attribute'].includes(field)) this._updateValues();
+    if (field === 'store_sort') this._renderStoreOrder();
   }
 
   _openProducts() {

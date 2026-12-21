@@ -14,6 +14,16 @@ const UNITS = [
   'kg', 'kgs', 'g', 'gr', 'grams?', 'lbs?', 'pounds?', 'oz', 'ounces?', 'l', 'liters?', 'litres?', 'ml', 'cl',
 ].join('|');
 
+// Acute, grave, and circumflex accents are mixed up in loan words such as crème and café. Other marks make
+// letters of their own, such as the Swedish å and ö, so they still tell names apart.
+export function foldAccents(value) {
+  return String(value).normalize('NFD').replace(/[\u0300-\u0302]/g, '').normalize('NFC');
+}
+
+export function stripQuantity(summary) {
+  return String(summary).replace(new RegExp(` \\((\\d+)(?: (${UNITS}))?\\)$`, 'i'), '');
+}
+
 export function itemSummary(config, fullName, quantity, unit = null) {
   if (!config.enable_quantity) return fullName;
   if (unit && quantity !== 1) return `${fullName} (${quantity} ${unit})`;
@@ -21,11 +31,11 @@ export function itemSummary(config, fullName, quantity, unit = null) {
 }
 
 export function matchItem(items, fullName, config) {
-  const escaped = fullName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const escaped = foldAccents(fullName).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const pattern = new RegExp(`^${escaped}(?: \\((\\d+)(?: (${UNITS}))?\\))?$`, 'i');
   for (const item of items || []) {
     if (typeof item.summary !== 'string') continue;
-    const match = item.summary.match(pattern);
+    const match = foldAccents(item.summary).match(pattern);
     if (!match) continue;
     const quantity = match[1] != null ? Number(match[1]) : 1;
     return {
