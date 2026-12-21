@@ -66,6 +66,8 @@ Catalog mode enables quantities by default. Single mode does not. Quantities are
 
 Entries that include a common unit after the number, such as `Milk (4 bottles)` or `Flour (2 kg)` added by another app or typed by hand, count as the same item with that quantity. Changing the amount keeps the unit, so `+` turns it into `Milk (5 bottles)`; at one, the entry becomes plain `Milk`. Other words, as in `Milk (2 percent)`, keep the entry separate.
 
+Names match ignoring case and acute, grave, and circumflex accents, so `Creme fraiche` on the list counts as the catalog's `Crème fraîche`. Letters such as å, ö, ü, and ñ still tell names apart.
+
 ## Hold Actions
 
 The default hold removes an item entirely, regardless of quantity. On a variant header it removes the main item and every configured variant; on a variant row it removes that row only. Explicit hold removal also deletes kept-zero entries.
@@ -102,7 +104,7 @@ The visual editor's **Display** section selects category subsets and independent
 
 The list icon opens Home Assistant's native to-do list, including items outside the catalog and completed items. Catalog filters do not restrict it. Editing, completion, and removal follow the integration's supported capabilities. Closing the panel unloads that native card.
 
-The plus button adds a one-off item directly to the to-do list. It does not create a catalog product or apply a category prefix. Existing active items are not duplicated; an existing zero item is reactivated when updates are supported. The input clears only after confirmation. Failed saves retain the text, and offline writes are not queued.
+The plus button adds a one-off item directly to the to-do list. As you type, it suggests matching catalog products and things you keep buying that aren't in the catalog yet, leaving out what's already on the list; tap one to add it. It does not create a catalog product or apply a category prefix. Existing active items are not duplicated; an existing zero item is reactivated when updates are supported. The input clears only after confirmation. Failed saves retain the text, and offline writes are not queued.
 
 For permanent catalog products, edit the shared JSON and refresh its sensor, or use [Edit products](#editing-catalog-products) with Shopping List Catalog.
 

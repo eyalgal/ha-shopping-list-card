@@ -27,6 +27,11 @@ test('category sort groups by catalog category and keeps the current order insid
     ['Apple - Fuji', 'Banana', 'Eggs (2)', 'Milk (3 bottles)', 'Milk - Oat', 'Bread', 'Hummus']);
 });
 
+test('items written without accents still find their product', () => {
+  const catalog = [{ name: 'Bakery', products: [product('Bread')] }, { name: 'Dairy', products: [product('Crème fraîche')] }];
+  assert.deepEqual(names(storeSortedItems([item('creme fraiche'), item('Tea'), item('Bread')], catalog)), ['Bread', 'creme fraiche', 'Tea']);
+});
+
 test('item sort also follows the catalog product order inside each category', () => {
   const items = [item('Hummus'), item('Milk - Oat'), item('apple'), item('Eggs'), item('Banana'), item('Milk')];
   assert.deepEqual(names(storeSortedItems(items, groups, { store_sort: 'item' })),

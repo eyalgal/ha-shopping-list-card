@@ -14,6 +14,12 @@ const UNITS = [
   'kg', 'kgs', 'g', 'gr', 'grams?', 'lbs?', 'pounds?', 'oz', 'ounces?', 'l', 'liters?', 'litres?', 'ml', 'cl',
 ].join('|');
 
+// Acute, grave, and circumflex accents are mixed up in loan words such as crème and café. Other marks make
+// letters of their own, such as the Swedish å and ö, so they still tell names apart.
+function foldAccents(value) {
+  return String(value).normalize('NFD').replace(/[\u0300-\u0302]/g, '').normalize('NFC');
+}
+
 function stripQuantity(summary) {
   return String(summary).replace(new RegExp(` \\((\\d+)(?: (${UNITS}))?\\)$`, 'i'), '');
 }
@@ -25,11 +31,11 @@ function itemSummary(config, fullName, quantity, unit = null) {
 }
 
 function matchItem(items, fullName, config) {
-  const escaped = fullName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const escaped = foldAccents(fullName).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const pattern = new RegExp(`^${escaped}(?: \\((\\d+)(?: (${UNITS}))?\\))?$`, 'i');
   for (const item of items || []) {
     if (typeof item.summary !== 'string') continue;
-    const match = item.summary.match(pattern);
+    const match = foldAccents(item.summary).match(pattern);
     if (!match) continue;
     const quantity = match[1] != null ? Number(match[1]) : 1;
     return {
@@ -1747,7 +1753,7 @@ if (!customElements.get('shopping-list-catalog-products')) {
 const STORE_SORT_MODES = ['category', 'item'];
 const MOVE_TODO_ITEM = 8;
 
-const normalize = value => String(value).trim().toLocaleLowerCase();
+const normalize = value => foldAccents(String(value).trim().toLocaleLowerCase());
 
 // A product with variants is listed by its title so one entry places every variant.
 function productLabel(config) {
@@ -3211,6 +3217,8 @@ class ShoppingListCatalogCard extends HTMLElement {
         .catalog-list-content > * { display: block; }
         .catalog-add-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
         .catalog-add-input { flex: 1 1 160px; width: 0; min-width: 0; height: 44px; border: 1px solid var(--divider-color, #aaa); border-radius: 6px; background: var(--card-background-color); color: var(--primary-text-color); padding: 8px 12px; font: inherit; font-size: 14px; }
+        .catalog-add-suggestions { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 6px; }
+        .catalog-add-suggestions:empty { display: none; }
         .catalog-add-message { flex: 1 0 100%; color: var(--secondary-text-color); font-size: 13px; overflow-wrap: anywhere; }
         .catalog-add-message:empty { display: none; }
         .catalog-add-message[data-error="true"] { color: var(--error-color, #db4437); }
@@ -3294,6 +3302,7 @@ class ShoppingListCatalogCard extends HTMLElement {
         <input class="catalog-add-input" type="text" aria-label="Item to add" placeholder="Add to shopping list" required autocomplete="off">
         <button class="catalog-icon-button catalog-add-submit" type="submit" title="Add item" aria-label="Add item"><ha-icon icon="mdi:plus"></ha-icon></button>
         <button class="catalog-icon-button catalog-add-close" type="button" title="Close add item" aria-label="Close add item"><ha-icon icon="mdi:close"></ha-icon></button>
+        <div class="catalog-add-suggestions" role="group" aria-label="Suggestions"></div>
         <div class="catalog-add-message" role="status" aria-live="polite"></div>
       </form>
       <section class="catalog-list-panel" id="catalog-list-panel" aria-labelledby="catalog-list-title" hidden>
@@ -3737,6 +3746,48 @@ class ShoppingListCatalogCard extends HTMLElement {
     this._addForm.setAttribute('aria-busy', String(busy));
     this.shadowRoot.querySelector('.catalog-add-submit').disabled = !key || busy || !canAdd || !this._store?.ready;
     this.shadowRoot.querySelector('.catalog-add-toggle').disabled = !canAdd;
+    this._renderAddSuggestions(busy || !canAdd || !this._store?.ready);
+  }
+
+  // Catalog products and things bought that aren't products yet, matching what is typed and not on the list.
+  _addSuggestions(text) {
+    const terms = searchText(text).trim().split(/\s+/).filter(Boolean);
+    if (!terms.length) return [];
+    const items = this._snapshot?.items || [];
+    const seen = new Set();
+    const found = [];
+    const offer = (name, config) => {
+      const key = searchText(name);
+      if (seen.has(key) || !terms.every(term => key.includes(term)) || matchItem(items, name, config).isOn) return;
+      seen.add(key);
+      const rank = key.startsWith(terms[0]) ? 0 : key.split(/[\s-]+/).some(word => word.startsWith(terms[0])) ? 1 : 2;
+      found.push({ name, rank });
+    };
+    for (const group of this._storeGroups) {
+      for (const product of group.products) for (const name of product.names) offer(name, product.config);
+    }
+    if (this._config?.missing_products !== 'hidden') for (const item of this._missingItems()) offer(item.name, {});
+    const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
+    return found.sort((a, b) => a.rank - b.rank || collator.compare(a.name, b.name)).slice(0, 6).map(entry => entry.name);
+  }
+
+  _renderAddSuggestions(disabled) {
+    const container = this.shadowRoot.querySelector('.catalog-add-suggestions');
+    const names = this._addForm.hidden || this._addRequest ? [] : this._addSuggestions(this._addInput.value);
+    const signature = JSON.stringify(names);
+    if (signature !== this._suggestionSignature) {
+      this._suggestionSignature = signature;
+      container.replaceChildren(...names.map(name => {
+        const chip = textButton(name, 'mdi:plus', 'catalog-add-suggestion');
+        chip.setAttribute('aria-label', `Add ${name}`);
+        chip.addEventListener('click', () => {
+          this._addInput.value = name;
+          void this._addItem();
+        });
+        return chip;
+      }));
+    }
+    for (const chip of container.children) chip.disabled = disabled;
   }
 
   async _addItem() {

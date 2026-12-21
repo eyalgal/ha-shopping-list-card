@@ -1,10 +1,10 @@
 import { readCatalog, typeNames } from './catalog-model.js';
-import { buildName, stripQuantity } from './item-model.js';
+import { buildName, foldAccents, stripQuantity } from './item-model.js';
 
 export const STORE_SORT_MODES = ['category', 'item'];
 export const MOVE_TODO_ITEM = 8;
 
-const normalize = value => String(value).trim().toLocaleLowerCase();
+const normalize = value => foldAccents(String(value).trim().toLocaleLowerCase());
 
 // A product with variants is listed by its title so one entry places every variant.
 export function productLabel(config) {

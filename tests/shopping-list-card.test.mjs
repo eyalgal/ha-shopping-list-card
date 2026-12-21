@@ -2779,3 +2779,40 @@ test('the editor offers the store order learned by Shopping List Catalog', async
   assert.match(learned.textContent, /Using the order learned from your last 6 trips/);
   assert.equal(editor.shadowRoot.querySelector('.store-order-use-learned').hidden, true);
 });
+
+test('quick add suggests catalog and missing products that are not on the list', async context => {
+  const environment = createEnvironment(context);
+  const setup = createHass([item('Milk')], {
+    service(domain, service, data) {
+      if (service === 'add_item') setup.push([...setup.state.items, item(data.item)]);
+    },
+  });
+  setup.hass.states['sensor.catalog'] = { state: '1', attributes: {
+    catalog: { Dairy: [{ title: 'Milk' }, { title: 'Crème fraîche' }], Fruit: [{ title: 'Apple', types: ['Gala', 'Fuji'] }] },
+    missing_products: [{ key: 'hummus', name: 'Hummus', times: 3, last: '2026-12-01' }],
+  } };
+  const catalog = mountCatalog(environment, setup.hass, { catalog_attribute: 'catalog' });
+  await settle();
+  pressButton(catalog.shadowRoot.querySelector('.catalog-add-toggle'));
+  const input = catalog.shadowRoot.querySelector('.catalog-add-input');
+  const chips = () => [...catalog.shadowRoot.querySelectorAll('.catalog-add-suggestion')].map(chip => chip.textContent);
+  const type = text => {
+    input.value = text;
+    input.dispatchEvent(new environment.window.Event('input'));
+  };
+  type('m');
+  assert.deepEqual(chips(), ['Crème fraîche', 'Hummus']);
+  type('ap');
+  assert.deepEqual(chips(), ['Apple', 'Apple - Fuji', 'Apple - Gala']);
+  type('creme');
+  assert.deepEqual(chips(), ['Crème fraîche']);
+  pressButton(catalog.shadowRoot.querySelector('.catalog-add-suggestion'));
+  await settle();
+  await settle();
+  assert.deepEqual(setup.services.map(call => call.data.item), ['Crème fraîche']);
+  assert.equal(input.value, '');
+  type('creme');
+  assert.deepEqual(chips(), [], 'items already on the list are not offered');
+  type('');
+  assert.deepEqual(chips(), []);
+});
