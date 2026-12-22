@@ -3,8 +3,10 @@ import test from 'node:test';
 import { cardLanguage, localize } from '../src/localize.js';
 import en from '../src/translations/en.js';
 import de from '../src/translations/de.js';
+import es from '../src/translations/es.js';
 import fr from '../src/translations/fr.js';
 import nl from '../src/translations/nl.js';
+import sv from '../src/translations/sv.js';
 
 const hassIn = language => ({ locale: { language } });
 const baseKey = key => key.replace(/_(zero|one|two|few|many|other)$/, '');
@@ -29,6 +31,8 @@ test('regional language codes use their base language', () => {
   assert.equal(localize(hassIn('de-CH'), 'catalog.cancel'), 'Abbrechen');
   assert.equal(localize(hassIn('fr_CA'), 'catalog.cancel'), 'Annuler');
   assert.equal(localize(hassIn('en-GB'), 'catalog.cancel'), 'Cancel');
+  assert.equal(localize(hassIn('es-MX'), 'catalog.cancel'), es['catalog.cancel']);
+  assert.equal(localize(hassIn('sv-FI'), 'catalog.cancel'), sv['catalog.cancel']);
 });
 
 test('placeholders are filled and counts pick the plural form of the language', () => {
@@ -44,7 +48,7 @@ test('placeholders are filled and counts pick the plural form of the language', 
   assert.equal(localize(hassIn('en'), 'catalog.add_suggestion', {}), 'Add {name}');
 });
 
-for (const [language, table] of Object.entries({ de, fr, nl })) {
+for (const [language, table] of Object.entries({ de, es, fr, nl, sv })) {
   test(`${language} translates every English text with the same placeholders`, () => {
     const englishBases = new Set(Object.keys(en).map(baseKey));
     const translatedBases = new Set(Object.keys(table).map(baseKey));

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Window } from 'happy-dom';
+import { localize } from '../src/localize.js';
 
 const source = readFileSync(new URL('../shopping-list-card.js', import.meta.url), 'utf8');
 const settle = () => new Promise(resolve => setImmediate(resolve));
@@ -2881,4 +2882,44 @@ test('the catalog translates its static and dynamic texts when the language chan
   catalog.parentElement.hass = { ...setup.hass, locale: { language: 'en' } };
   assert.equal(search.placeholder, 'Search products');
   assert.equal(root.querySelector('.catalog-tab span').textContent, 'All');
+});
+
+test('the visual editors follow the Home Assistant language', context => {
+  const environment = createEnvironment(context);
+  const setup = createHass();
+  const de = { locale: { language: 'de' } };
+  const sv = { locale: { language: 'sv' } };
+  const editor = environment.document.createElement('shopping-list-card-editor');
+  editor.setConfig({ title: 'Apple', todo_list: 'todo.shopping', types: ['Gala'] });
+  editor.hass = { ...setup.hass, ...de };
+  environment.document.body.append(editor);
+  const root = editor.shadowRoot;
+  assert.notEqual(localize(de, 'editor.panel_content'), 'Content');
+  assert.equal(root.querySelector('[data-panel="content"]').getAttribute('header'), localize(de, 'editor.panel_content'));
+  assert.equal(root.querySelector('#title').getAttribute('label'), localize(de, 'editor.title'));
+  assert.equal(root.querySelector('.card-mode legend').textContent, localize(de, 'editor.card_mode'));
+  assert.deepEqual([...root.querySelector('#hold_action').options].map(option => option.label),
+    ['editor.hold_remove', 'editor.hold_more_info', 'editor.hold_none'].map(key => localize(de, key)));
+  const variants = root.querySelector('shopping-list-variants-editor');
+  assert.equal(variants.shadowRoot.querySelector('.add-variant').textContent.trim(), localize(de, 'editor.add_variant'));
+  assert.equal(variants.shadowRoot.querySelector('[data-action="remove"]').title, localize(de, 'editor.remove_variant'));
+  // The variants editor builds its markup before hass arrives, so it also follows a later language change.
+  variants.hass = { ...setup.hass, ...sv };
+  assert.equal(variants.shadowRoot.querySelector('.add-variant').textContent.trim(), localize(sv, 'editor.add_variant'));
+  assert.equal(variants.shadowRoot.querySelector('[data-action="remove"]').title, localize(sv, 'editor.remove_variant'));
+
+  catalogSource(setup, { Produce: [{ title: 'Banana' }], Dairy: [{ title: 'Milk' }, { title: 'Eggs' }] });
+  const catalogEditor = environment.window.customElements.get('shopping-list-catalog').getConfigElement();
+  catalogEditor.setConfig({ catalog_entity: 'sensor.catalog', todo_list: 'todo.shopping' });
+  catalogEditor.hass = { ...setup.hass, ...sv };
+  const catalogRoot = catalogEditor.shadowRoot;
+  assert.equal(catalogRoot.querySelector('ha-expansion-panel').getAttribute('header'), localize(sv, 'catalog_editor.panel_catalog'));
+  assert.deepEqual([...catalogRoot.getElementById('store_sort').options].map(option => option.label),
+    [localize(sv, 'catalog_editor.sort_categories'), localize(sv, 'catalog_editor.sort_items')]);
+  assert.equal(catalogRoot.querySelector('.catalog-source-status').textContent, localize(sv, 'catalog_editor.source_summary', {
+    categories: localize(sv, 'catalog_editor.source_categories', { count: 2 }),
+    products: localize(sv, 'catalog_editor.source_products', { count: 3 }),
+  }));
+  assert.equal(catalogRoot.querySelector('.store-order-row .store-order-meta').textContent,
+    localize(sv, 'catalog_editor.entry_category', { count: 1 }));
 });

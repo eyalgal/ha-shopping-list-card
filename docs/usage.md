@@ -191,6 +191,7 @@ This stores `Dairy - Milk` while displaying Milk. Prefixes can group items when 
 Cards targeting the same list share one subscription and pending-write protection per browser connection. Loading, disconnected, and unconfirmed states temporarily block item changes. Connection recovery retries reads, not writes; refreshing an error never repeats a mutation.
 
 This protection is not a transaction across devices. Simultaneous edits on separate clients follow the to-do integration's conflict behavior. If an action fails, inspect the visible error and current list state before retrying.
+
 ## Languages
 
-The card's own texts follow the language set in your Home Assistant profile. English, Dutch, French, and German are included; other languages fall back to English. Product names, titles, and category names come from your configuration and are never translated. The visual editors and configuration errors are currently in English.
+The card and its visual editors follow the language set in your Home Assistant profile. English, Dutch, French, German, Spanish, and Swedish are included; other languages fall back to English. Product names, titles, and category names come from your configuration and are never translated. Configuration errors and catalog source errors are in English.

@@ -1,4 +1,5 @@
 import { productDefaults } from './catalog-model.js';
+import { cardLanguage, localize, localizeHtml } from './localize.js';
 
 export const COMPANION_DOMAIN = 'shopping_list_catalog';
 
@@ -34,10 +35,12 @@ function variantList(types) {
   return entries.filter(entry => String(typeof entry === 'string' ? entry : entry?.name ?? '').trim());
 }
 
-function shortDate(value) {
+function shortDate(value, hass) {
   const [year, month, day] = String(value).split('-').map(Number);
   const date = new Date(year, month - 1, day);
-  return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  if (Number.isNaN(date.getTime())) return String(value);
+  try { return date.toLocaleDateString(cardLanguage(hass), { month: 'short', day: 'numeric' }); }
+  catch { return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
 }
 
 class ShoppingListCatalogProducts extends HTMLElement {
@@ -52,6 +55,10 @@ class ShoppingListCatalogProducts extends HTMLElement {
     for (const type of ['config-changed', 'value-changed']) this.addEventListener(type, event => event.stopPropagation());
   }
 
+  _t(key, values) {
+    return localize(this._hass, key, values);
+  }
+
   set hass(hass) {
     this._hass = hass;
     const editor = this.shadowRoot.querySelector('shopping-list-card-editor');
@@ -63,7 +70,7 @@ class ShoppingListCatalogProducts extends HTMLElement {
     this._entityId = entityId;
     this._defaults = productDefaults(config || {});
     this._view = null;
-    this._status = { level: 'info', message: 'Loading products...' };
+    this._status = { level: 'info', message: this._t('products_editor.loading') };
     this._render();
     await this._load();
   }
@@ -81,7 +88,7 @@ class ShoppingListCatalogProducts extends HTMLElement {
       this._revision = result.revision;
       if (result.error) {
         this._categories = [];
-        this._status = { level: 'error', message: `${result.error} Fix the file, then reopen the editor.` };
+        this._status = { level: 'error', message: this._t('products_editor.file_error', { error: result.error }) };
       } else {
         this._categories = Object.entries(result.catalog || {}).map(([name, products]) => this._category(name, products));
         this._loaded = true;
@@ -90,7 +97,7 @@ class ShoppingListCatalogProducts extends HTMLElement {
         await this._loadCandidates();
       }
     } catch (error) {
-      this._status = { level: 'error', message: error?.message || 'The catalog could not be loaded.' };
+      this._status = { level: 'error', message: error?.message || this._t('products_editor.load_failed') };
     }
     this._view = null;
     this._render();
@@ -123,10 +130,10 @@ class ShoppingListCatalogProducts extends HTMLElement {
     const names = this._categories.map(category => category.name.trim());
     this._categories.forEach((category, index) => {
       const name = names[index];
-      if (!name) problems.set(category.id, 'Enter a category name.');
-      else if (names.indexOf(name) !== index) problems.set(category.id, 'Category names must be unique.');
+      if (!name) problems.set(category.id, this._t('products_editor.category_required'));
+      else if (names.indexOf(name) !== index) problems.set(category.id, this._t('products_editor.category_unique'));
       for (const product of category.products) {
-        if (typeof product.data.title !== 'string' || !product.data.title.trim()) problems.set(product.id, 'Enter a title.');
+        if (typeof product.data.title !== 'string' || !product.data.title.trim()) problems.set(product.id, this._t('products_editor.title_required'));
       }
     });
     return problems;
@@ -189,22 +196,23 @@ class ShoppingListCatalogProducts extends HTMLElement {
       <ha-alert role="status" aria-live="polite" hidden></ha-alert>
       <div class="products-body"></div>
       <div class="footer" hidden>
-        <button type="button" class="link done" hidden><ha-icon icon="mdi:arrow-left"></ha-icon>Back to products</button>
+        <button type="button" class="link done" hidden><ha-icon icon="mdi:arrow-left"></ha-icon>${localizeHtml(this._hass, 'products_editor.back_to_products')}</button>
         <span class="footer-message" role="status" aria-live="polite"></span>
-        <button type="button" class="discard">Discard changes</button>
-        <button type="button" class="save">Save products</button>
+        <button type="button" class="discard">${localizeHtml(this._hass, 'products_editor.discard')}</button>
+        <button type="button" class="save">${localizeHtml(this._hass, 'products_editor.save')}</button>
       </div>
     `;
     const header = this.shadowRoot.querySelector('.products-header');
-    const back = button(this._view ? 'All products' : 'Card settings', 'mdi:arrow-left', 'back', true);
+    const back = button(this._t(this._view ? 'products_editor.all_products' : 'products_editor.card_settings'), 'mdi:arrow-left', 'back', true);
     back.addEventListener('click', () => (this._view ? this._showList() : this._close()));
     const title = document.createElement('span');
     title.className = 'products-title';
-    title.textContent = this._view ? 'Edit product' : `Products${this._title ? `: ${this._title}` : ''}`;
+    title.textContent = this._view ? this._t('products_editor.edit_product')
+      : this._title ? this._t('products_editor.title_named', { title: this._title }) : this._t('products_editor.title');
     header.append(back, title);
     if (this._path && !this._view) {
       const path = this.shadowRoot.querySelector('.products-path');
-      path.textContent = `Saved to ${this._path} in your configuration folder.`;
+      path.textContent = this._t('products_editor.saved_to', { path: this._path });
       path.hidden = false;
     }
     this.shadowRoot.querySelector('.discard').addEventListener('click', () => this._discard());
@@ -234,8 +242,8 @@ class ShoppingListCatalogProducts extends HTMLElement {
       name.className = 'category-name';
       name.type = 'text';
       name.value = category.name;
-      name.placeholder = 'Category name';
-      name.setAttribute('aria-label', 'Category name');
+      name.placeholder = this._t('products_editor.category_name');
+      name.setAttribute('aria-label', this._t('products_editor.category_name'));
       name.addEventListener('input', () => {
         category.name = name.value;
         this._updateProblems();
@@ -243,10 +251,10 @@ class ShoppingListCatalogProducts extends HTMLElement {
       const tools = document.createElement('div');
       tools.className = 'tools';
       tools.append(...this._orderButtons(this._categories, index, 'category'));
-      const remove = button('Delete category', 'mdi:trash-can-outline', 'delete-category');
+      const remove = button(this._t('products_editor.delete_category'), 'mdi:trash-can-outline', 'delete-category');
       remove.addEventListener('click', () => {
         const count = category.products.length;
-        if (count && !window.confirm(`Delete "${category.name.trim() || 'this category'}" and its ${count} ${count === 1 ? 'product' : 'products'}?`)) return;
+        if (count && !window.confirm(this._t('products_editor.delete_category_confirm', { name: category.name.trim() || this._t('products_editor.this_category'), count }))) return;
         this._categories.splice(this._categories.indexOf(category), 1);
         this._rerender();
       });
@@ -257,7 +265,7 @@ class ShoppingListCatalogProducts extends HTMLElement {
       problem.dataset.problemFor = String(category.id);
       section.append(head, problem);
       category.products.forEach((product, productIndex) => section.append(this._productRow(category, product, productIndex)));
-      const add = button('Add product', 'mdi:plus', 'link add-product', true);
+      const add = button(this._t('products_editor.add_product'), 'mdi:plus', 'link add-product', true);
       add.addEventListener('click', () => {
         const product = { id: this._nextId++, data: { title: '' } };
         category.products.push(product);
@@ -269,10 +277,10 @@ class ShoppingListCatalogProducts extends HTMLElement {
     if (!this._categories.length) {
       const empty = document.createElement('p');
       empty.className = 'products-path';
-      empty.textContent = 'No categories yet.';
+      empty.textContent = this._t('products_editor.no_categories');
       body.append(empty);
     }
-    const addCategory = button('Add category', 'mdi:folder-plus-outline', 'link add-category', true);
+    const addCategory = button(this._t('products_editor.add_category'), 'mdi:folder-plus-outline', 'link add-category', true);
     addCategory.addEventListener('click', () => {
       this._categories.push(this._category(''));
       this._rerender();
@@ -289,10 +297,10 @@ class ShoppingListCatalogProducts extends HTMLElement {
     section.setAttribute('aria-labelledby', 'candidates-title');
     const heading = document.createElement('h3');
     heading.id = 'candidates-title';
-    heading.textContent = 'Bought but not in the catalog';
+    heading.textContent = this._t('products_editor.candidates_title');
     const hint = document.createElement('p');
     hint.className = 'candidates-hint';
-    hint.textContent = 'Items checked off on different days that aren\'t products yet.';
+    hint.textContent = this._t('products_editor.candidates_hint');
     section.append(heading, hint);
     for (const candidate of this._candidates) section.append(this._candidateRow(candidate));
     return section;
@@ -309,9 +317,9 @@ class ShoppingListCatalogProducts extends HTMLElement {
     name.textContent = candidate.name;
     const meta = document.createElement('span');
     meta.className = 'product-meta';
-    meta.textContent = `Bought ${candidate.times} times, last on ${shortDate(candidate.last)}`;
+    meta.textContent = this._t('catalog.missing_bought', { count: candidate.times, date: shortDate(candidate.last, this._hass) });
     text.append(name, meta);
-    const dismiss = button(`Dismiss ${candidate.name}`, 'mdi:close', 'dismiss-candidate');
+    const dismiss = button(this._t('products_editor.dismiss', { name: candidate.name }), 'mdi:close', 'dismiss-candidate');
     dismiss.addEventListener('click', () => this._dismissCandidate(candidate));
     const head = document.createElement('div');
     head.className = 'candidate-head';
@@ -320,24 +328,24 @@ class ShoppingListCatalogProducts extends HTMLElement {
     actions.className = 'candidate-actions';
     const target = candidate.variant_of && this._variantTarget(candidate.variant_of);
     if (target) {
-      const variant = button(`Add to ${target.title} as ${candidate.variant_of.variant}`, 'mdi:plus', 'link add-variant', true);
+      const variant = button(this._t('catalog.add_as_variant', { title: target.title, variant: candidate.variant_of.variant }), 'mdi:plus', 'link add-variant', true);
       variant.addEventListener('click', () => this._addVariant(candidate, target));
       actions.append(variant);
     }
     const select = document.createElement('select');
     select.className = 'candidate-category';
-    select.setAttribute('aria-label', `Category for ${candidate.name}`);
+    select.setAttribute('aria-label', this._t('catalog.category_for', { name: candidate.name }));
     const placeholder = document.createElement('option');
     placeholder.value = '';
-    placeholder.textContent = 'Choose a category';
+    placeholder.textContent = this._t('catalog.choose_category');
     select.append(placeholder);
     for (const category of this._categories) {
       const option = document.createElement('option');
       option.value = String(category.id);
-      option.textContent = category.name.trim() || 'Unnamed category';
+      option.textContent = category.name.trim() || this._t('products_editor.unnamed_category');
       select.append(option);
     }
-    const add = button('Add as new product', 'mdi:plus', 'link add-candidate', true);
+    const add = button(this._t('products_editor.add_new_product'), 'mdi:plus', 'link add-candidate', true);
     add.disabled = true;
     select.addEventListener('change', () => { add.disabled = !select.value; });
     add.addEventListener('click', () => {
@@ -390,7 +398,7 @@ class ShoppingListCatalogProducts extends HTMLElement {
       this._resolveCandidate(candidate);
       this._status = null;
     } catch (error) {
-      this._status = { level: 'error', message: error?.message || `${candidate.name} could not be dismissed.` };
+      this._status = { level: 'error', message: error?.message || this._t('products_editor.dismiss_failed', { name: candidate.name }) };
     }
     this._rerender();
   }
@@ -415,20 +423,20 @@ class ShoppingListCatalogProducts extends HTMLElement {
     text.className = 'product-text';
     const name = document.createElement('span');
     name.className = 'product-name';
-    name.textContent = String(product.data.title ?? '').trim() || 'Untitled product';
+    name.textContent = String(product.data.title ?? '').trim() || this._t('products_editor.untitled_product');
     const meta = document.createElement('span');
     meta.className = 'product-meta';
     const variants = variantCount(product.data.types);
-    meta.textContent = [product.data.subtitle, variants ? `${variants} ${variants === 1 ? 'variant' : 'variants'}` : '']
+    meta.textContent = [product.data.subtitle, variants ? this._t('products_editor.variant_count', { count: variants }) : '']
       .filter(Boolean).join(' \u00b7 ');
     text.append(name, meta);
     open.append(text);
-    open.setAttribute('aria-label', `Edit ${name.textContent}`);
+    open.setAttribute('aria-label', this._t('products_editor.edit', { name: name.textContent }));
     open.addEventListener('click', () => this._showProduct(product.id));
     const tools = document.createElement('div');
     tools.className = 'tools';
     tools.append(...this._orderButtons(category.products, index, 'product'));
-    const remove = button('Delete product', 'mdi:trash-can-outline', 'delete-product');
+    const remove = button(this._t('products_editor.delete_product'), 'mdi:trash-can-outline', 'delete-product');
     remove.addEventListener('click', () => {
       category.products.splice(category.products.indexOf(product), 1);
       this._rerender();
@@ -445,7 +453,7 @@ class ShoppingListCatalogProducts extends HTMLElement {
 
   _orderButtons(list, index, kind) {
     return [['up', -1, 'mdi:arrow-up'], ['down', 1, 'mdi:arrow-down']].map(([direction, offset, iconName]) => {
-      const control = button(`Move ${kind} ${direction}`, iconName, `move-${direction}`);
+      const control = button(this._t(`products_editor.move_${kind}_${direction}`), iconName, `move-${direction}`);
       control.disabled = index + offset < 0 || index + offset >= list.length;
       control.addEventListener('click', () => {
         const [entry] = list.splice(index, 1);
@@ -464,13 +472,13 @@ class ShoppingListCatalogProducts extends HTMLElement {
     const body = this.shadowRoot.querySelector('.products-body');
     const label = document.createElement('label');
     label.className = 'product-category';
-    label.append('Category');
+    label.append(this._t('products_editor.category'));
     const select = document.createElement('select');
     select.className = 'category-select';
     for (const entry of this._categories) {
       const option = document.createElement('option');
       option.value = String(entry.id);
-      option.textContent = entry.name.trim() || 'Unnamed category';
+      option.textContent = entry.name.trim() || this._t('products_editor.unnamed_category');
       select.append(option);
     }
     select.addEventListener('change', () => {
@@ -491,7 +499,7 @@ class ShoppingListCatalogProducts extends HTMLElement {
       product.data = event.detail.config;
       this._updateFooter();
     });
-    const remove = button('Delete product', 'mdi:trash-can-outline', 'danger delete-product', true);
+    const remove = button(this._t('products_editor.delete_product'), 'mdi:trash-can-outline', 'danger delete-product', true);
     remove.addEventListener('click', () => {
       const current = this._categories.find(entry => entry.products.includes(product));
       current?.products.splice(current.products.indexOf(product), 1);
@@ -539,9 +547,9 @@ class ShoppingListCatalogProducts extends HTMLElement {
     const dirty = this.dirty;
     const message = footer.querySelector('.footer-message');
     const save = footer.querySelector('.save');
-    message.textContent = this._saving ? 'Saving...'
-      : problems.size ? `Fix ${problems.size} ${problems.size === 1 ? 'problem' : 'problems'} before saving.`
-        : dirty ? 'Unsaved changes' : this._savedAt ? 'All changes saved' : '';
+    message.textContent = this._saving ? this._t('products_editor.saving')
+      : problems.size ? this._t('products_editor.fix_problems', { count: problems.size })
+        : dirty ? this._t('products_editor.unsaved') : this._savedAt ? this._t('products_editor.all_saved') : '';
     save.disabled = this._saving || !dirty || problems.size > 0;
     footer.querySelector('.discard').disabled = this._saving || !dirty;
   }
@@ -553,7 +561,7 @@ class ShoppingListCatalogProducts extends HTMLElement {
     alert.setAttribute('alert-type', this._status.level);
     alert.textContent = this._status.message;
     if (this._status.reload) {
-      const reload = button('Reload', 'mdi:refresh', 'link reload', true);
+      const reload = button(this._t('products_editor.reload'), 'mdi:refresh', 'link reload', true);
       reload.addEventListener('click', () => this._load());
       alert.append(document.createElement('br'), reload);
     }
@@ -574,8 +582,8 @@ class ShoppingListCatalogProducts extends HTMLElement {
       this._status = null;
     } catch (error) {
       this._status = error?.code === 'conflict'
-        ? { level: 'error', message: 'The catalog was changed somewhere else after you opened it. Reload to get the latest version; your unsaved changes here will be lost.', reload: true }
-        : { level: 'error', message: error?.message || 'The catalog could not be saved.' };
+        ? { level: 'error', message: this._t('products_editor.conflict'), reload: true }
+        : { level: 'error', message: error?.message || this._t('products_editor.save_failed') };
     }
     this._saving = false;
     this._renderStatus();
@@ -583,12 +591,12 @@ class ShoppingListCatalogProducts extends HTMLElement {
   }
 
   _discard() {
-    if (!this.dirty || !window.confirm('Discard unsaved product changes?')) return;
+    if (!this.dirty || !window.confirm(this._t('products_editor.discard_confirm'))) return;
     this._load();
   }
 
   _close() {
-    if (this.dirty && !window.confirm('Discard unsaved product changes?')) return;
+    if (this.dirty && !window.confirm(this._t('products_editor.discard_confirm'))) return;
     this.dispatchEvent(new CustomEvent('catalog-products-closed'));
   }
 }

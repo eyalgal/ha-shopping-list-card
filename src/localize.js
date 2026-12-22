@@ -1,9 +1,11 @@
 import en from './translations/en.js';
 import de from './translations/de.js';
+import es from './translations/es.js';
 import fr from './translations/fr.js';
 import nl from './translations/nl.js';
+import sv from './translations/sv.js';
 
-const TRANSLATIONS = { en, de, fr, nl };
+const TRANSLATIONS = { en, de, es, fr, nl, sv };
 
 // The user's Home Assistant language: the profile setting, then the server language.
 export function cardLanguage(hass) {
@@ -54,4 +56,19 @@ export function localizeElements(root, hass) {
   for (const element of root.querySelectorAll('[data-l10n-placeholder]')) {
     element.placeholder = localize(hass, element.dataset.l10nPlaceholder);
   }
+  // Home Assistant fields take their caption from the label attribute.
+  for (const element of root.querySelectorAll('[data-l10n-field]')) {
+    element.setAttribute('label', localize(hass, element.dataset.l10nField));
+  }
+}
+
+const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const escapeHtml = text => String(text).replace(/[&<>"']/g, char => ESCAPES[char]);
+
+// For HTML templates: the text is escaped, then `markup` values (such as <code> snippets) are inserted as HTML.
+export function localizeHtml(hass, key, values = {}, markup = {}) {
+  const tokens = Object.fromEntries(Object.keys(markup).map((name, index) => [name, `\u0001${index}\u0001`]));
+  let text = escapeHtml(localize(hass, key, { ...values, ...tokens }));
+  Object.entries(markup).forEach(([, html], index) => { text = text.replace(`\u0001${index}\u0001`, html); });
+  return text;
 }

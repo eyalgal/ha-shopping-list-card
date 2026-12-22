@@ -107,7 +107,7 @@ function planListAddition(items, text) {
   };
 }
 
-// Card texts shown on the dashboard. Keys ending in _one/_other are picked by count.
+// Card and editor texts. Keys ending in _one/_other are picked by count.
 var en = {
   'card.loading_list': 'Loading list...',
   'card.refresh_list': 'Refresh list',
@@ -224,6 +224,191 @@ var en = {
   'catalog.cancel': 'Cancel',
   'catalog.adding_to_catalog': 'Adding to the catalog...',
   'catalog.request_failed': 'Something went wrong. Try again.',
+
+  'editor.card_mode': 'Card mode',
+  'editor.mode_single': 'Single',
+  'editor.mode_catalog': 'Catalog',
+  'editor.no_todo_title': 'No to-do lists found.',
+  'editor.no_todo_text': 'You need a to-do entity before this card will work.',
+  'editor.learn_more': 'Learn more',
+  'editor.panel_content': 'Content',
+  'editor.todo_entity': 'To-do list entity',
+  'editor.title': 'Title',
+  'editor.subtitle': 'Subtitle',
+  'editor.variants': 'Variants',
+  'editor.types_sort': 'Sort types',
+  'editor.sort_as_listed': 'As listed',
+  'editor.sort_asc': 'Alphabetical (A-Z)',
+  'editor.sort_desc': 'Alphabetical (Z-A)',
+  'editor.image_url_optional': 'Image URL (optional)',
+  'editor.image_url_placeholder': '/local/... or https://...',
+  'editor.image_base_optional': 'Image base path (optional)',
+  'editor.image_hint': 'Upload an image above or paste a URL. Or set a base path and the card will try {file} in several variants (dash, underscore, space, joined) from the title.',
+  'editor.list_prefix_optional': 'List prefix (optional)',
+  'editor.list_prefix_placeholder': 'e.g. Dairy',
+  'editor.list_prefix_helper': 'Stored in the list as \'Prefix - Title\' for category sorting; display is unchanged.',
+  'editor.panel_layout': 'Layout & Display',
+  'editor.layout': 'Layout',
+  'editor.horizontal': 'Horizontal',
+  'editor.vertical': 'Vertical',
+  'editor.show_name': 'Show title and subtitle',
+  'editor.show_name_desc': 'Turn off for an icon-only card.',
+  'editor.colorize': 'Tint background when on',
+  'editor.colorize_desc': 'Subtle wash of the on-color across the card.',
+  'editor.panel_icons': 'Icons & Colors',
+  'editor.off_state': 'Off state',
+  'editor.off_icon': 'Off icon',
+  'editor.off_color': 'Off color',
+  'editor.pick_off_color': 'Pick off color',
+  'editor.on_state': 'On state',
+  'editor.on_icon': 'On icon',
+  'editor.on_color': 'On color',
+  'editor.pick_on_color': 'Pick on color',
+  'editor.color_hint': 'Use an HA color name ({names}...) to follow the theme, or a {hex} value.',
+  'editor.panel_behavior': 'Behavior',
+  'editor.enable_quantity': 'Enable quantity',
+  'editor.enable_quantity_desc': 'Show + / - buttons to track how many of this item you need.',
+  'editor.quantity_step': 'Quantity step',
+  'editor.quantity_step_helper': 'How much +/- adjusts',
+  'editor.quantity_max': 'Quantity max',
+  'editor.quantity_max_helper': 'Optional cap',
+  'editor.keep_zero': 'Keep item at zero',
+  'editor.keep_zero_desc': 'Keep the item as "Name (0)" instead of deleting it, and always show the quantity in parentheses.',
+  'editor.hold_action': 'Hold action',
+  'editor.hold_remove': 'Remove item (default)',
+  'editor.hold_more_info': 'Open more-info',
+  'editor.hold_none': 'None',
+  'editor.haptic': 'Haptic feedback',
+  'editor.haptic_desc': 'Short vibration on tap and hold (mobile only).',
+  'editor.undo': 'Undo button',
+  'editor.undo_desc': 'Briefly show an Undo button on the card after removing an item.',
+  'editor.add_variant': 'Add variant',
+  'editor.variant_name': 'Variant name',
+  'editor.move_up': 'Move up',
+  'editor.move_down': 'Move down',
+  'editor.image_and_icon': 'Image and icon',
+  'editor.remove_variant': 'Remove variant',
+  'editor.image_url': 'Image URL',
+  'editor.icon': 'Icon',
+  'editor.variant_name_required': 'Enter a variant name.',
+  'editor.variant_name_unique': 'Variant names must be unique.',
+
+  'catalog_editor.panel_catalog': 'Catalog',
+  'catalog_editor.catalog_sensor': 'Catalog sensor',
+  'catalog_editor.catalog_attribute': 'Catalog attribute (optional)',
+  'catalog_editor.edit_products': 'Edit products',
+  'catalog_editor.starter': 'Starter JSON',
+  'catalog_editor.starter_title': 'Download starter catalog',
+  'catalog_editor.setup_guide': 'Setup guide',
+  'catalog_editor.todo_list': 'To-do list',
+  'catalog_editor.max_columns': 'Maximum columns',
+  'catalog_editor.columns': 'Columns',
+  'catalog_editor.fixed_columns': 'Fixed columns',
+  'catalog_editor.use_attribute': 'Use attribute: {name}',
+  'catalog_editor.use_category_attributes': 'Use category attributes',
+  'catalog_editor.no_sensor': 'No catalog sensor selected.',
+  'catalog_editor.source_summary': '{categories}, {products}',
+  'catalog_editor.source_categories_one': '{count} category',
+  'catalog_editor.source_categories_other': '{count} categories',
+  'catalog_editor.source_products_one': '{count} product',
+  'catalog_editor.source_products_other': '{count} products',
+  'catalog_editor.no_categories_found': 'No category arrays found in this source.',
+  'catalog_editor.panel_display': 'Display',
+  'catalog_editor.all_categories': 'All categories',
+  'catalog_editor.categories': 'Categories',
+  'catalog_editor.product_order': 'Product order',
+  'catalog_editor.order_catalog': 'As in the catalog',
+  'catalog_editor.order_name': 'By name',
+  'catalog_editor.show_category_tabs': 'Category tabs',
+  'catalog_editor.show_search': 'Search',
+  'catalog_editor.show_item_count': 'Item count',
+  'catalog_editor.show_list_button': 'Shopping list button',
+  'catalog_editor.show_add_button': 'Add item button',
+  'catalog_editor.show_suggested': 'Suggested filter',
+  'catalog_editor.missing_products': 'Products not in the catalog',
+  'catalog_editor.missing_bottom': 'At the bottom of All',
+  'catalog_editor.missing_suggested': 'With the Suggested filter',
+  'catalog_editor.missing_button': 'Toolbar button',
+  'catalog_editor.missing_hidden': 'Hidden',
+  'catalog_editor.panel_store_order': 'Store order',
+  'catalog_editor.store_sort': 'Sort the list by',
+  'catalog_editor.sort_categories': 'Categories',
+  'catalog_editor.sort_items': 'Items',
+  'catalog_editor.show_sort_button': 'Sort button',
+  'catalog_editor.auto_sort': 'Sort automatically when items are added',
+  'catalog_editor.walk_order': 'Walk order',
+  'catalog_editor.use_catalog_order': 'Use catalog order',
+  'catalog_editor.use_learned_order': 'Use learned order',
+  'catalog_editor.trips_one': '{count} trip',
+  'catalog_editor.trips_other': '{count} trips',
+  'catalog_editor.learned_applied': 'Using the order learned from your last {trips}.',
+  'catalog_editor.learned_offer': 'Learned from the order you checked items off in your last {trips}: {order}.',
+  'catalog_editor.order_hint_items': 'Items follow this order. Products inside a category follow the catalog order unless you split the category.',
+  'catalog_editor.order_hint_categories': 'Items are grouped in this order and keep their current order inside each category. Split a category to place its products separately.',
+  'catalog_editor.order_picker': 'Category or product to add',
+  'catalog_editor.order_picker_placeholder': 'Choose a category or product',
+  'catalog_editor.entry_category_one': 'Category \u00b7 {count} product',
+  'catalog_editor.entry_category_other': 'Category \u00b7 {count} products',
+  'catalog_editor.entry_product': 'Product \u00b7 {category}',
+  'catalog_editor.entry_unknown': 'Not in the catalog',
+  'catalog_editor.move_up': 'Move {name} up',
+  'catalog_editor.move_down': 'Move {name} down',
+  'catalog_editor.split': 'Split {name} into products',
+  'catalog_editor.remove': 'Remove {name}',
+  'catalog_editor.panel_defaults': 'Product defaults',
+  'catalog_editor.image_base': 'Image base path',
+  'catalog_editor.quantity_controls': 'Quantity controls',
+  'catalog_editor.quantity_max': 'Quantity maximum',
+  'catalog_editor.keep_zero': 'Keep items at zero',
+
+  'products_editor.loading': 'Loading products...',
+  'products_editor.file_error': '{error} Fix the file, then reopen the editor.',
+  'products_editor.load_failed': 'The catalog could not be loaded.',
+  'products_editor.category_required': 'Enter a category name.',
+  'products_editor.category_unique': 'Category names must be unique.',
+  'products_editor.title_required': 'Enter a title.',
+  'products_editor.back_to_products': 'Back to products',
+  'products_editor.discard': 'Discard changes',
+  'products_editor.save': 'Save products',
+  'products_editor.all_products': 'All products',
+  'products_editor.card_settings': 'Card settings',
+  'products_editor.edit_product': 'Edit product',
+  'products_editor.title': 'Products',
+  'products_editor.title_named': 'Products: {title}',
+  'products_editor.saved_to': 'Saved to {path} in your configuration folder.',
+  'products_editor.category_name': 'Category name',
+  'products_editor.delete_category': 'Delete category',
+  'products_editor.delete_category_confirm_one': 'Delete "{name}" and its {count} product?',
+  'products_editor.delete_category_confirm_other': 'Delete "{name}" and its {count} products?',
+  'products_editor.this_category': 'this category',
+  'products_editor.add_product': 'Add product',
+  'products_editor.no_categories': 'No categories yet.',
+  'products_editor.add_category': 'Add category',
+  'products_editor.candidates_title': 'Bought but not in the catalog',
+  'products_editor.candidates_hint': 'Items checked off on different days that aren\'t products yet.',
+  'products_editor.dismiss': 'Dismiss {name}',
+  'products_editor.unnamed_category': 'Unnamed category',
+  'products_editor.add_new_product': 'Add as new product',
+  'products_editor.dismiss_failed': '{name} could not be dismissed.',
+  'products_editor.untitled_product': 'Untitled product',
+  'products_editor.variant_count_one': '{count} variant',
+  'products_editor.variant_count_other': '{count} variants',
+  'products_editor.edit': 'Edit {name}',
+  'products_editor.delete_product': 'Delete product',
+  'products_editor.move_category_up': 'Move category up',
+  'products_editor.move_category_down': 'Move category down',
+  'products_editor.move_product_up': 'Move product up',
+  'products_editor.move_product_down': 'Move product down',
+  'products_editor.category': 'Category',
+  'products_editor.saving': 'Saving...',
+  'products_editor.fix_problems_one': 'Fix {count} problem before saving.',
+  'products_editor.fix_problems_other': 'Fix {count} problems before saving.',
+  'products_editor.unsaved': 'Unsaved changes',
+  'products_editor.all_saved': 'All changes saved',
+  'products_editor.reload': 'Reload',
+  'products_editor.conflict': 'The catalog was changed somewhere else after you opened it. Reload to get the latest version; your unsaved changes here will be lost.',
+  'products_editor.save_failed': 'The catalog could not be saved.',
+  'products_editor.discard_confirm': 'Discard unsaved product changes?',
 };
 
 var de = {
@@ -341,6 +526,495 @@ var de = {
   'catalog.cancel': 'Abbrechen',
   'catalog.adding_to_catalog': 'Wird zum Katalog hinzugefügt...',
   'catalog.request_failed': 'Etwas ist schiefgelaufen. Versuche es erneut.',
+
+  'editor.card_mode': 'Kartenmodus',
+  'editor.mode_single': 'Einzeln',
+  'editor.mode_catalog': 'Katalog',
+  'editor.no_todo_title': 'Keine To-do-Listen gefunden.',
+  'editor.no_todo_text': 'Du brauchst eine To-do-Entität, damit diese Karte funktioniert.',
+  'editor.learn_more': 'Mehr erfahren',
+  'editor.panel_content': 'Inhalt',
+  'editor.todo_entity': 'To-do-Listen-Entität',
+  'editor.title': 'Titel',
+  'editor.subtitle': 'Untertitel',
+  'editor.variants': 'Varianten',
+  'editor.types_sort': 'Varianten sortieren',
+  'editor.sort_as_listed': 'Wie aufgeführt',
+  'editor.sort_asc': 'Alphabetisch (A-Z)',
+  'editor.sort_desc': 'Alphabetisch (Z-A)',
+  'editor.image_url_optional': 'Bild-URL (optional)',
+  'editor.image_url_placeholder': '/local/... oder https://...',
+  'editor.image_base_optional': 'Bild-Basispfad (optional)',
+  'editor.image_hint': 'Lade oben ein Bild hoch oder füge eine URL ein. Oder lege einen Basispfad fest, dann probiert die Karte {file} in mehreren Varianten aus dem Titel (Bindestrich, Unterstrich, Leerzeichen, zusammengeschrieben).',
+  'editor.list_prefix_optional': 'Listenpräfix (optional)',
+  'editor.list_prefix_placeholder': 'z. B. Milchprodukte',
+  'editor.list_prefix_helper': 'Wird zur Sortierung nach Kategorie als \'Präfix - Titel\' in der Liste gespeichert; die Anzeige bleibt unverändert.',
+  'editor.panel_layout': 'Layout & Anzeige',
+  'editor.layout': 'Layout',
+  'editor.horizontal': 'Horizontal',
+  'editor.vertical': 'Vertikal',
+  'editor.show_name': 'Titel und Untertitel anzeigen',
+  'editor.show_name_desc': 'Ausschalten für eine Karte nur mit Symbol.',
+  'editor.colorize': 'Hintergrund einfärben, wenn an',
+  'editor.colorize_desc': 'Dezenter Schimmer der An-Farbe über die ganze Karte.',
+  'editor.panel_icons': 'Symbole & Farben',
+  'editor.off_state': 'Aus-Zustand',
+  'editor.off_icon': 'Aus-Symbol',
+  'editor.off_color': 'Aus-Farbe',
+  'editor.pick_off_color': 'Aus-Farbe wählen',
+  'editor.on_state': 'An-Zustand',
+  'editor.on_icon': 'An-Symbol',
+  'editor.on_color': 'An-Farbe',
+  'editor.pick_on_color': 'An-Farbe wählen',
+  'editor.color_hint': 'Verwende einen HA-Farbnamen ({names}...), um dem Theme zu folgen, oder einen {hex}-Wert.',
+  'editor.panel_behavior': 'Verhalten',
+  'editor.enable_quantity': 'Menge aktivieren',
+  'editor.enable_quantity_desc': 'Zeigt + / - Schaltflächen, um festzuhalten, wie viel du von diesem Eintrag brauchst.',
+  'editor.quantity_step': 'Mengenschritt',
+  'editor.quantity_step_helper': 'Wie viel +/- ändert',
+  'editor.quantity_max': 'Maximale Menge',
+  'editor.quantity_max_helper': 'Optionale Obergrenze',
+  'editor.keep_zero': 'Eintrag bei null behalten',
+  'editor.keep_zero_desc': 'Behält den Eintrag als "Name (0)", statt ihn zu löschen, und zeigt die Menge immer in Klammern an.',
+  'editor.hold_action': 'Halten-Aktion',
+  'editor.hold_remove': 'Eintrag entfernen (Standard)',
+  'editor.hold_more_info': 'Weitere Informationen öffnen',
+  'editor.hold_none': 'Keine',
+  'editor.haptic': 'Haptisches Feedback',
+  'editor.haptic_desc': 'Kurze Vibration beim Tippen und Halten (nur mobil).',
+  'editor.undo': 'Rückgängig-Schaltfläche',
+  'editor.undo_desc': 'Zeigt nach dem Entfernen eines Eintrags kurz eine Rückgängig-Schaltfläche auf der Karte.',
+  'editor.add_variant': 'Variante hinzufügen',
+  'editor.variant_name': 'Variantenname',
+  'editor.move_up': 'Nach oben verschieben',
+  'editor.move_down': 'Nach unten verschieben',
+  'editor.image_and_icon': 'Bild und Symbol',
+  'editor.remove_variant': 'Variante entfernen',
+  'editor.image_url': 'Bild-URL',
+  'editor.icon': 'Symbol',
+  'editor.variant_name_required': 'Gib einen Variantennamen ein.',
+  'editor.variant_name_unique': 'Variantennamen müssen eindeutig sein.',
+
+  'catalog_editor.panel_catalog': 'Katalog',
+  'catalog_editor.catalog_sensor': 'Katalog-Sensor',
+  'catalog_editor.catalog_attribute': 'Katalog-Attribut (optional)',
+  'catalog_editor.edit_products': 'Produkte bearbeiten',
+  'catalog_editor.starter': 'Start-JSON',
+  'catalog_editor.starter_title': 'Startkatalog herunterladen',
+  'catalog_editor.setup_guide': 'Einrichtungsanleitung',
+  'catalog_editor.todo_list': 'To-do-Liste',
+  'catalog_editor.max_columns': 'Maximale Spalten',
+  'catalog_editor.columns': 'Spalten',
+  'catalog_editor.fixed_columns': 'Feste Spalten',
+  'catalog_editor.use_attribute': 'Attribut verwenden: {name}',
+  'catalog_editor.use_category_attributes': 'Kategorie-Attribute verwenden',
+  'catalog_editor.no_sensor': 'Kein Katalog-Sensor ausgewählt.',
+  'catalog_editor.source_summary': '{categories}, {products}',
+  'catalog_editor.source_categories_one': '{count} Kategorie',
+  'catalog_editor.source_categories_other': '{count} Kategorien',
+  'catalog_editor.source_products_one': '{count} Produkt',
+  'catalog_editor.source_products_other': '{count} Produkte',
+  'catalog_editor.no_categories_found': 'In dieser Quelle wurden keine Kategorie-Arrays gefunden.',
+  'catalog_editor.panel_display': 'Anzeige',
+  'catalog_editor.all_categories': 'Alle Kategorien',
+  'catalog_editor.categories': 'Kategorien',
+  'catalog_editor.product_order': 'Produktreihenfolge',
+  'catalog_editor.order_catalog': 'Wie im Katalog',
+  'catalog_editor.order_name': 'Nach Name',
+  'catalog_editor.show_category_tabs': 'Kategorie-Tabs',
+  'catalog_editor.show_search': 'Suche',
+  'catalog_editor.show_item_count': 'Anzahl der Einträge',
+  'catalog_editor.show_list_button': 'Einkaufslisten-Schaltfläche',
+  'catalog_editor.show_add_button': 'Hinzufügen-Schaltfläche',
+  'catalog_editor.show_suggested': 'Filter „Vorgeschlagen“',
+  'catalog_editor.missing_products': 'Produkte, die nicht im Katalog sind',
+  'catalog_editor.missing_bottom': 'Unten bei „Alle“',
+  'catalog_editor.missing_suggested': 'Mit dem Filter „Vorgeschlagen“',
+  'catalog_editor.missing_button': 'Schaltfläche in der Symbolleiste',
+  'catalog_editor.missing_hidden': 'Ausgeblendet',
+  'catalog_editor.panel_store_order': 'Ladenreihenfolge',
+  'catalog_editor.store_sort': 'Liste sortieren nach',
+  'catalog_editor.sort_categories': 'Kategorien',
+  'catalog_editor.sort_items': 'Einträgen',
+  'catalog_editor.show_sort_button': 'Sortieren-Schaltfläche',
+  'catalog_editor.auto_sort': 'Automatisch sortieren, wenn Einträge hinzugefügt werden',
+  'catalog_editor.walk_order': 'Laufreihenfolge',
+  'catalog_editor.use_catalog_order': 'Katalogreihenfolge verwenden',
+  'catalog_editor.use_learned_order': 'Gelernte Reihenfolge verwenden',
+  'catalog_editor.trips_one': 'deinem letzten Einkauf',
+  'catalog_editor.trips_other': 'deinen letzten {count} Einkäufen',
+  'catalog_editor.learned_applied': 'Verwendet die Reihenfolge, die aus {trips} gelernt wurde.',
+  'catalog_editor.learned_offer': 'Gelernt aus der Reihenfolge, in der du Einträge bei {trips} abgehakt hast: {order}.',
+  'catalog_editor.order_hint_items': 'Einträge folgen dieser Reihenfolge. Produkte innerhalb einer Kategorie folgen der Katalogreihenfolge, außer du teilst die Kategorie auf.',
+  'catalog_editor.order_hint_categories': 'Einträge werden in dieser Reihenfolge gruppiert und behalten innerhalb jeder Kategorie ihre aktuelle Reihenfolge. Teile eine Kategorie auf, um ihre Produkte einzeln zu platzieren.',
+  'catalog_editor.order_picker': 'Kategorie oder Produkt zum Hinzufügen',
+  'catalog_editor.order_picker_placeholder': 'Wähle eine Kategorie oder ein Produkt',
+  'catalog_editor.entry_category_one': 'Kategorie \u00b7 {count} Produkt',
+  'catalog_editor.entry_category_other': 'Kategorie \u00b7 {count} Produkte',
+  'catalog_editor.entry_product': 'Produkt \u00b7 {category}',
+  'catalog_editor.entry_unknown': 'Nicht im Katalog',
+  'catalog_editor.move_up': '{name} nach oben verschieben',
+  'catalog_editor.move_down': '{name} nach unten verschieben',
+  'catalog_editor.split': '{name} in Produkte aufteilen',
+  'catalog_editor.remove': '{name} entfernen',
+  'catalog_editor.panel_defaults': 'Produkt-Standardwerte',
+  'catalog_editor.image_base': 'Bild-Basispfad',
+  'catalog_editor.quantity_controls': 'Mengensteuerung',
+  'catalog_editor.quantity_max': 'Maximale Menge',
+  'catalog_editor.keep_zero': 'Einträge bei null behalten',
+
+  'products_editor.loading': 'Produkte werden geladen...',
+  'products_editor.file_error': '{error} Korrigiere die Datei und öffne den Editor dann erneut.',
+  'products_editor.load_failed': 'Der Katalog konnte nicht geladen werden.',
+  'products_editor.category_required': 'Gib einen Kategorienamen ein.',
+  'products_editor.category_unique': 'Kategorienamen müssen eindeutig sein.',
+  'products_editor.title_required': 'Gib einen Titel ein.',
+  'products_editor.back_to_products': 'Zurück zu den Produkten',
+  'products_editor.discard': 'Änderungen verwerfen',
+  'products_editor.save': 'Produkte speichern',
+  'products_editor.all_products': 'Alle Produkte',
+  'products_editor.card_settings': 'Karteneinstellungen',
+  'products_editor.edit_product': 'Produkt bearbeiten',
+  'products_editor.title': 'Produkte',
+  'products_editor.title_named': 'Produkte: {title}',
+  'products_editor.saved_to': 'Gespeichert in {path} in deinem Konfigurationsordner.',
+  'products_editor.category_name': 'Kategoriename',
+  'products_editor.delete_category': 'Kategorie löschen',
+  'products_editor.delete_category_confirm_one': '"{name}" und das enthaltene Produkt löschen?',
+  'products_editor.delete_category_confirm_other': '"{name}" und die {count} enthaltenen Produkte löschen?',
+  'products_editor.this_category': 'diese Kategorie',
+  'products_editor.add_product': 'Produkt hinzufügen',
+  'products_editor.no_categories': 'Noch keine Kategorien.',
+  'products_editor.add_category': 'Kategorie hinzufügen',
+  'products_editor.candidates_title': 'Gekauft, aber nicht im Katalog',
+  'products_editor.candidates_hint': 'An verschiedenen Tagen abgehakte Einträge, die noch keine Produkte sind.',
+  'products_editor.dismiss': '{name} ausblenden',
+  'products_editor.unnamed_category': 'Unbenannte Kategorie',
+  'products_editor.add_new_product': 'Als neues Produkt hinzufügen',
+  'products_editor.dismiss_failed': '{name} konnte nicht ausgeblendet werden.',
+  'products_editor.untitled_product': 'Unbenanntes Produkt',
+  'products_editor.variant_count_one': '{count} Variante',
+  'products_editor.variant_count_other': '{count} Varianten',
+  'products_editor.edit': '{name} bearbeiten',
+  'products_editor.delete_product': 'Produkt löschen',
+  'products_editor.move_category_up': 'Kategorie nach oben verschieben',
+  'products_editor.move_category_down': 'Kategorie nach unten verschieben',
+  'products_editor.move_product_up': 'Produkt nach oben verschieben',
+  'products_editor.move_product_down': 'Produkt nach unten verschieben',
+  'products_editor.category': 'Kategorie',
+  'products_editor.saving': 'Wird gespeichert...',
+  'products_editor.fix_problems_one': 'Behebe vor dem Speichern {count} Problem.',
+  'products_editor.fix_problems_other': 'Behebe vor dem Speichern {count} Probleme.',
+  'products_editor.unsaved': 'Ungespeicherte Änderungen',
+  'products_editor.all_saved': 'Alle Änderungen gespeichert',
+  'products_editor.reload': 'Neu laden',
+  'products_editor.conflict': 'Der Katalog wurde an anderer Stelle geändert, nachdem du ihn geöffnet hast. Lade neu, um die aktuelle Version zu erhalten; deine ungespeicherten Änderungen hier gehen dabei verloren.',
+  'products_editor.save_failed': 'Der Katalog konnte nicht gespeichert werden.',
+  'products_editor.discard_confirm': 'Ungespeicherte Produktänderungen verwerfen?',
+};
+
+// Spanish card and editor texts. Keys ending in _one/_other are picked by count.
+var es = {
+  'card.loading_list': 'Cargando lista...',
+  'card.refresh_list': 'Actualizar lista',
+  'card.refresh_failed': 'No se pudo actualizar la lista.',
+  'card.decrease_quantity': 'Reducir cantidad',
+  'card.increase_quantity': 'Aumentar cantidad',
+  'card.quantity': 'Cantidad: {count}',
+  'card.toggle_types': 'Mostrar u ocultar variantes',
+  'card.wait_reconnect': 'Espera a que la lista de tareas se vuelva a conectar.',
+  'card.update_failed': 'No se pudo actualizar la lista de tareas.',
+
+  'undo.restoring': 'Restaurando artículos...',
+  'undo.removed_item': 'Eliminado: {name}',
+  'undo.removed_items': '{count} artículos eliminados',
+  'undo.label': 'Deshacer: {message}',
+  'undo.failed': 'No se pudo deshacer la eliminación.',
+
+  'store.disconnected': 'Desconectado de Home Assistant.',
+  'store.entity_not_found': 'Entidad no encontrada: {entity}',
+  'store.list_unavailable': 'La lista de tareas no está disponible.',
+  'store.live_unavailable': 'Las actualizaciones en directo no están disponibles. Reconectando...',
+  'store.live_reconnecting': 'Las actualizaciones en directo se están reconectando...',
+  'store.invalid_list': 'Home Assistant devolvió una lista de tareas no válida.',
+  'store.refresh_retrying': 'No se pudo actualizar la lista de tareas. Reintentando...',
+  'store.wait_reconnect': 'Espera a que la lista de tareas se vuelva a conectar.',
+  'store.undo_changed': 'La lista ha cambiado desde la eliminación. Deshacer no sobrescribirá un artículo existente.',
+  'store.undo_no_quantities': 'Esta lista ya no permite restaurar las cantidades de los artículos.',
+  'store.undo_no_restore': 'Esta lista no permite restaurar artículos eliminados.',
+  'store.undo_no_descriptions': 'Esta lista ya no permite restaurar las descripciones de los artículos.',
+  'store.undo_no_due_dates': 'Esta lista ya no permite restaurar las fechas de vencimiento de los artículos.',
+  'store.undo_connection_changed': 'La conexión con la lista ha cambiado. Actualiza la lista antes de volver a intentar Deshacer.',
+  'store.sort_connection_changed': 'La conexión con la lista cambió durante la ordenación.',
+  'store.update_connection_changed': 'La conexión con la lista cambió durante la actualización.',
+  'store.request_rejected': 'Home Assistant rechazó la solicitud.',
+  'store.update_failed_one': 'No se pudo actualizar {count} artículo. {detail}',
+  'store.update_failed_other': 'No se pudieron actualizar {count} artículos. {detail}',
+  'store.update_unconfirmed': 'La actualización no está confirmada. Actualiza la lista antes de volver a intentarlo.',
+
+  'catalog.default_title': 'Compras',
+  'catalog.region': 'Catálogo de compras',
+  'catalog.shopping_list': 'Lista de la compra',
+  'catalog.unavailable': 'El catálogo de productos no está disponible.',
+  'catalog.add_item_to_list': 'Añadir artículo a la lista de la compra',
+  'catalog.open_list': 'Abrir lista de la compra',
+  'catalog.hide_list': 'Ocultar lista de la compra',
+  'catalog.close_list': 'Cerrar lista de la compra',
+  'catalog.loading_list': 'Cargando lista de la compra...',
+  'catalog.open_list_failed': 'No se pudo abrir la lista de la compra. {detail}',
+  'catalog.card_helpers_unavailable': 'Las utilidades de tarjetas de Home Assistant no están disponibles.',
+  'catalog.todo_card_not_created': 'Home Assistant no creó la tarjeta de lista de tareas.',
+  'catalog.todo_card_timeout': 'Se agotó el tiempo al cargar la tarjeta de tareas nativa.',
+  'catalog.retry_list': 'Reintentar cargar la lista de la compra',
+  'catalog.refresh_list': 'Actualizar lista de la compra',
+  'catalog.search_label': 'Buscar en el catálogo',
+  'catalog.search_placeholder': 'Buscar productos',
+  'catalog.clear_search': 'Borrar búsqueda',
+  'catalog.on_list': 'En la lista',
+  'catalog.suggested': 'Sugeridos',
+  'catalog.suggested_hint': 'Productos que sueles comprar por estas fechas',
+  'catalog.categories': 'Categorías de productos',
+  'catalog.all': 'Todo',
+  'catalog.sort': 'Ordenar la lista según la tienda',
+  'catalog.sorting': 'Ordenando lista...',
+  'catalog.sorted': 'La lista está en el orden de la tienda',
+  'catalog.sort_wait_reconnect': 'Espera a que la lista de la compra se vuelva a conectar.',
+  'catalog.sort_busy': 'Espera a que termine la actualización en curso y vuelve a ordenar.',
+  'catalog.sort_moved_one': 'Se movió {count} artículo al orden de la tienda.',
+  'catalog.sort_moved_other': 'Se movieron {count} artículos al orden de la tienda.',
+  'catalog.sort_unchanged': 'La lista ya está en el orden de la tienda.',
+  'catalog.sort_failed': 'No se pudo ordenar la lista. {detail}',
+  'catalog.add_input': 'Artículo para añadir',
+  'catalog.add_placeholder': 'Añadir a la lista de la compra',
+  'catalog.add_submit': 'Añadir artículo',
+  'catalog.add_close': 'Cerrar añadir artículo',
+  'catalog.add_suggestions': 'Sugerencias',
+  'catalog.add_suggestion': 'Añadir {name}',
+  'catalog.add_unsupported': 'Esta lista no permite añadir artículos.',
+  'catalog.add_wait_reconnect': 'Espera a que la lista de la compra se vuelva a conectar.',
+  'catalog.add_pending': 'Este artículo todavía se está actualizando.',
+  'catalog.adding': 'Añadiendo artículo...',
+  'catalog.update_unsupported': 'Esta lista no permite actualizar un artículo existente.',
+  'catalog.added': 'Añadido: {name}.',
+  'catalog.already_on_list': 'Este artículo ya está en la lista.',
+  'catalog.add_failed': 'No se pudo añadir el artículo.',
+  'catalog.empty_categories': 'No hay productos en las categorías seleccionadas.',
+  'catalog.empty': 'El catálogo de productos está vacío.',
+  'catalog.empty_suggested': 'Ahora mismo no hay sugerencias. Aparecerán a medida que marques compras.',
+  'catalog.empty_on_list': 'Ningún producto del catálogo coincide con los filtros de lista seleccionados.',
+  'catalog.empty_search': 'Ningún producto coincide con tu búsqueda.',
+  'catalog.suggestion': 'Sugerido: sueles comprarlo {frequency}, {since}',
+  'catalog.suggestion_daily': 'a diario',
+  'catalog.suggestion_weekly': 'cada semana',
+  'catalog.suggestion_every_one': 'cada día',
+  'catalog.suggestion_every_other': 'cada {count} días',
+  'catalog.suggestion_since_one': 'última compra hace {count} día',
+  'catalog.suggestion_since_other': 'última compra hace {count} días',
+  'catalog.missing_title': 'Aún no están en el catálogo',
+  'catalog.missing_hint': 'Los marcaste en días distintos, pero aún no son productos.',
+  'catalog.missing_new': 'Nuevos: {count}',
+  'catalog.missing_toggle_one': '{count} producto que no está en el catálogo',
+  'catalog.missing_toggle_other': '{count} productos que no están en el catálogo',
+  'catalog.missing_bought_one': 'Comprado {count} vez, la última el {date}',
+  'catalog.missing_bought_other': 'Comprado {count} veces, la última el {date}',
+  'catalog.add_to_list': 'Añadir a la lista',
+  'catalog.add_to_catalog': 'Añadir al catálogo',
+  'catalog.dont_suggest': 'No sugerir',
+  'catalog.stop_suggesting': 'Dejar de sugerir {name}',
+  'catalog.stop_suggesting_confirm': '¿Dejar de sugerir {name}? No volverá a aparecer aquí.',
+  'catalog.add_as_variant': 'Añadir a {title} como {variant}',
+  'catalog.added_to': 'Añadido a {title}.',
+  'catalog.category_for': 'Categoría para {name}',
+  'catalog.choose_category': 'Elige una categoría',
+  'catalog.add': 'Añadir',
+  'catalog.cancel': 'Cancelar',
+  'catalog.adding_to_catalog': 'Añadiendo al catálogo...',
+  'catalog.request_failed': 'Algo salió mal. Inténtalo de nuevo.',
+
+  'editor.card_mode': 'Modo de tarjeta',
+  'editor.mode_single': 'Individual',
+  'editor.mode_catalog': 'Catálogo',
+  'editor.no_todo_title': 'No se encontraron listas de tareas.',
+  'editor.no_todo_text': 'Necesitas una entidad de tareas para que esta tarjeta funcione.',
+  'editor.learn_more': 'Más información',
+  'editor.panel_content': 'Contenido',
+  'editor.todo_entity': 'Entidad de lista de tareas',
+  'editor.title': 'Título',
+  'editor.subtitle': 'Subtítulo',
+  'editor.variants': 'Variantes',
+  'editor.types_sort': 'Ordenar variantes',
+  'editor.sort_as_listed': 'Tal como aparecen',
+  'editor.sort_asc': 'Alfabético (A-Z)',
+  'editor.sort_desc': 'Alfabético (Z-A)',
+  'editor.image_url_optional': 'URL de la imagen (opcional)',
+  'editor.image_url_placeholder': '/local/... o https://...',
+  'editor.image_base_optional': 'Ruta base de imágenes (opcional)',
+  'editor.image_hint': 'Sube una imagen arriba o pega una URL. O define una ruta base y la tarjeta probará {file} en varias variantes del título (con guion, guion bajo, espacio o todo junto).',
+  'editor.list_prefix_optional': 'Prefijo de lista (opcional)',
+  'editor.list_prefix_placeholder': 'p. ej. Lácteos',
+  'editor.list_prefix_helper': 'Se guarda en la lista como \'Prefijo - Título\' para ordenar por categoría; lo que se muestra no cambia.',
+  'editor.panel_layout': 'Diseño y visualización',
+  'editor.layout': 'Diseño',
+  'editor.horizontal': 'Horizontal',
+  'editor.vertical': 'Vertical',
+  'editor.show_name': 'Mostrar título y subtítulo',
+  'editor.show_name_desc': 'Desactívalo para una tarjeta solo con icono.',
+  'editor.colorize': 'Colorear fondo al encender',
+  'editor.colorize_desc': 'Un tono suave del color de encendido sobre la tarjeta.',
+  'editor.panel_icons': 'Iconos y colores',
+  'editor.off_state': 'Estado apagado',
+  'editor.off_icon': 'Icono apagado',
+  'editor.off_color': 'Color apagado',
+  'editor.pick_off_color': 'Elegir color apagado',
+  'editor.on_state': 'Estado encendido',
+  'editor.on_icon': 'Icono encendido',
+  'editor.on_color': 'Color encendido',
+  'editor.pick_on_color': 'Elegir color encendido',
+  'editor.color_hint': 'Usa un nombre de color de HA ({names}...) para seguir el tema, o un valor {hex}.',
+  'editor.panel_behavior': 'Comportamiento',
+  'editor.enable_quantity': 'Activar cantidad',
+  'editor.enable_quantity_desc': 'Muestra botones + / - para indicar cuántas unidades de este artículo necesitas.',
+  'editor.quantity_step': 'Paso de cantidad',
+  'editor.quantity_step_helper': 'Cuánto ajusta +/-',
+  'editor.quantity_max': 'Cantidad máxima',
+  'editor.quantity_max_helper': 'Límite opcional',
+  'editor.keep_zero': 'Mantener artículo en cero',
+  'editor.keep_zero_desc': 'Mantiene el artículo como "Nombre (0)" en lugar de eliminarlo, y muestra siempre la cantidad entre paréntesis.',
+  'editor.hold_action': 'Acción al mantener pulsado',
+  'editor.hold_remove': 'Eliminar artículo (predeterminado)',
+  'editor.hold_more_info': 'Abrir más información',
+  'editor.hold_none': 'Ninguna',
+  'editor.haptic': 'Respuesta háptica',
+  'editor.haptic_desc': 'Vibración breve al tocar y mantener pulsado (solo móvil).',
+  'editor.undo': 'Botón Deshacer',
+  'editor.undo_desc': 'Muestra brevemente un botón Deshacer en la tarjeta tras eliminar un artículo.',
+  'editor.add_variant': 'Añadir variante',
+  'editor.variant_name': 'Nombre de la variante',
+  'editor.move_up': 'Subir',
+  'editor.move_down': 'Bajar',
+  'editor.image_and_icon': 'Imagen e icono',
+  'editor.remove_variant': 'Eliminar variante',
+  'editor.image_url': 'URL de la imagen',
+  'editor.icon': 'Icono',
+  'editor.variant_name_required': 'Introduce un nombre de variante.',
+  'editor.variant_name_unique': 'Los nombres de las variantes deben ser únicos.',
+
+  'catalog_editor.panel_catalog': 'Catálogo',
+  'catalog_editor.catalog_sensor': 'Sensor del catálogo',
+  'catalog_editor.catalog_attribute': 'Atributo del catálogo (opcional)',
+  'catalog_editor.edit_products': 'Editar productos',
+  'catalog_editor.starter': 'JSON inicial',
+  'catalog_editor.starter_title': 'Descargar catálogo inicial',
+  'catalog_editor.setup_guide': 'Guía de configuración',
+  'catalog_editor.todo_list': 'Lista de tareas',
+  'catalog_editor.max_columns': 'Máximo de columnas',
+  'catalog_editor.columns': 'Columnas',
+  'catalog_editor.fixed_columns': 'Columnas fijas',
+  'catalog_editor.use_attribute': 'Usar atributo: {name}',
+  'catalog_editor.use_category_attributes': 'Usar atributos de categoría',
+  'catalog_editor.no_sensor': 'No hay ningún sensor de catálogo seleccionado.',
+  'catalog_editor.source_summary': '{categories}, {products}',
+  'catalog_editor.source_categories_one': '{count} categoría',
+  'catalog_editor.source_categories_other': '{count} categorías',
+  'catalog_editor.source_products_one': '{count} producto',
+  'catalog_editor.source_products_other': '{count} productos',
+  'catalog_editor.no_categories_found': 'No se encontraron listas de categorías en esta fuente.',
+  'catalog_editor.panel_display': 'Visualización',
+  'catalog_editor.all_categories': 'Todas las categorías',
+  'catalog_editor.categories': 'Categorías',
+  'catalog_editor.product_order': 'Orden de productos',
+  'catalog_editor.order_catalog': 'Como en el catálogo',
+  'catalog_editor.order_name': 'Por nombre',
+  'catalog_editor.show_category_tabs': 'Pestañas de categorías',
+  'catalog_editor.show_search': 'Búsqueda',
+  'catalog_editor.show_item_count': 'Número de artículos',
+  'catalog_editor.show_list_button': 'Botón de lista de la compra',
+  'catalog_editor.show_add_button': 'Botón de añadir artículo',
+  'catalog_editor.show_suggested': 'Filtro de sugeridos',
+  'catalog_editor.missing_products': 'Productos que no están en el catálogo',
+  'catalog_editor.missing_bottom': 'Al final de Todo',
+  'catalog_editor.missing_suggested': 'Con el filtro de sugeridos',
+  'catalog_editor.missing_button': 'Botón de la barra de herramientas',
+  'catalog_editor.missing_hidden': 'Oculto',
+  'catalog_editor.panel_store_order': 'Orden de la tienda',
+  'catalog_editor.store_sort': 'Ordenar la lista por',
+  'catalog_editor.sort_categories': 'Categorías',
+  'catalog_editor.sort_items': 'Artículos',
+  'catalog_editor.show_sort_button': 'Botón de ordenar',
+  'catalog_editor.auto_sort': 'Ordenar automáticamente al añadir artículos',
+  'catalog_editor.walk_order': 'Orden de recorrido',
+  'catalog_editor.use_catalog_order': 'Usar orden del catálogo',
+  'catalog_editor.use_learned_order': 'Usar orden aprendido',
+  'catalog_editor.trips_one': '{count} compra',
+  'catalog_editor.trips_other': '{count} compras',
+  'catalog_editor.learned_applied': 'Usando el orden aprendido de tus compras recientes ({trips}).',
+  'catalog_editor.learned_offer': 'Aprendido del orden en que marcaste los artículos en tus compras recientes ({trips}): {order}.',
+  'catalog_editor.order_hint_items': 'Los artículos siguen este orden. Los productos de una categoría siguen el orden del catálogo, salvo que dividas la categoría.',
+  'catalog_editor.order_hint_categories': 'Los artículos se agrupan en este orden y mantienen su orden actual dentro de cada categoría. Divide una categoría para colocar sus productos por separado.',
+  'catalog_editor.order_picker': 'Categoría o producto para añadir',
+  'catalog_editor.order_picker_placeholder': 'Elige una categoría o un producto',
+  'catalog_editor.entry_category_one': 'Categoría \u00b7 {count} producto',
+  'catalog_editor.entry_category_other': 'Categoría \u00b7 {count} productos',
+  'catalog_editor.entry_product': 'Producto \u00b7 {category}',
+  'catalog_editor.entry_unknown': 'No está en el catálogo',
+  'catalog_editor.move_up': 'Subir {name}',
+  'catalog_editor.move_down': 'Bajar {name}',
+  'catalog_editor.split': 'Dividir {name} en productos',
+  'catalog_editor.remove': 'Quitar {name}',
+  'catalog_editor.panel_defaults': 'Valores predeterminados de productos',
+  'catalog_editor.image_base': 'Ruta base de imágenes',
+  'catalog_editor.quantity_controls': 'Controles de cantidad',
+  'catalog_editor.quantity_max': 'Cantidad máxima',
+  'catalog_editor.keep_zero': 'Mantener artículos en cero',
+
+  'products_editor.loading': 'Cargando productos...',
+  'products_editor.file_error': '{error} Corrige el archivo y vuelve a abrir el editor.',
+  'products_editor.load_failed': 'No se pudo cargar el catálogo.',
+  'products_editor.category_required': 'Introduce un nombre de categoría.',
+  'products_editor.category_unique': 'Los nombres de las categorías deben ser únicos.',
+  'products_editor.title_required': 'Introduce un título.',
+  'products_editor.back_to_products': 'Volver a productos',
+  'products_editor.discard': 'Descartar cambios',
+  'products_editor.save': 'Guardar productos',
+  'products_editor.all_products': 'Todos los productos',
+  'products_editor.card_settings': 'Ajustes de la tarjeta',
+  'products_editor.edit_product': 'Editar producto',
+  'products_editor.title': 'Productos',
+  'products_editor.title_named': 'Productos: {title}',
+  'products_editor.saved_to': 'Guardado en {path} dentro de tu carpeta de configuración.',
+  'products_editor.category_name': 'Nombre de la categoría',
+  'products_editor.delete_category': 'Eliminar categoría',
+  'products_editor.delete_category_confirm_one': '¿Eliminar "{name}" y su producto?',
+  'products_editor.delete_category_confirm_other': '¿Eliminar "{name}" y sus {count} productos?',
+  'products_editor.this_category': 'esta categoría',
+  'products_editor.add_product': 'Añadir producto',
+  'products_editor.no_categories': 'Aún no hay categorías.',
+  'products_editor.add_category': 'Añadir categoría',
+  'products_editor.candidates_title': 'Comprados pero no están en el catálogo',
+  'products_editor.candidates_hint': 'Artículos marcados en días distintos que aún no son productos.',
+  'products_editor.dismiss': 'Descartar {name}',
+  'products_editor.unnamed_category': 'Categoría sin nombre',
+  'products_editor.add_new_product': 'Añadir como producto nuevo',
+  'products_editor.dismiss_failed': 'No se pudo descartar {name}.',
+  'products_editor.untitled_product': 'Producto sin título',
+  'products_editor.variant_count_one': '{count} variante',
+  'products_editor.variant_count_other': '{count} variantes',
+  'products_editor.edit': 'Editar {name}',
+  'products_editor.delete_product': 'Eliminar producto',
+  'products_editor.move_category_up': 'Subir categoría',
+  'products_editor.move_category_down': 'Bajar categoría',
+  'products_editor.move_product_up': 'Subir producto',
+  'products_editor.move_product_down': 'Bajar producto',
+  'products_editor.category': 'Categoría',
+  'products_editor.saving': 'Guardando...',
+  'products_editor.fix_problems_one': 'Corrige {count} problema antes de guardar.',
+  'products_editor.fix_problems_other': 'Corrige {count} problemas antes de guardar.',
+  'products_editor.unsaved': 'Cambios sin guardar',
+  'products_editor.all_saved': 'Todos los cambios guardados',
+  'products_editor.reload': 'Recargar',
+  'products_editor.conflict': 'El catálogo se modificó en otro lugar después de abrirlo. Recarga para obtener la última versión; se perderán los cambios que no hayas guardado aquí.',
+  'products_editor.save_failed': 'No se pudo guardar el catálogo.',
+  'products_editor.discard_confirm': '¿Descartar los cambios no guardados de los productos?',
 };
 
 var fr = {
@@ -459,6 +1133,191 @@ var fr = {
   'catalog.cancel': 'Annuler',
   'catalog.adding_to_catalog': 'Ajout au catalogue...',
   'catalog.request_failed': 'Une erreur s\'est produite. Réessayez.',
+
+  'editor.card_mode': 'Mode de la carte',
+  'editor.mode_single': 'Simple',
+  'editor.mode_catalog': 'Catalogue',
+  'editor.no_todo_title': 'Aucune liste de tâches trouvée.',
+  'editor.no_todo_text': 'Une entité de liste de tâches est nécessaire pour que cette carte fonctionne.',
+  'editor.learn_more': 'En savoir plus',
+  'editor.panel_content': 'Contenu',
+  'editor.todo_entity': 'Entité de liste de tâches',
+  'editor.title': 'Titre',
+  'editor.subtitle': 'Sous-titre',
+  'editor.variants': 'Variantes',
+  'editor.types_sort': 'Tri des variantes',
+  'editor.sort_as_listed': 'Ordre de saisie',
+  'editor.sort_asc': 'Alphabétique (A-Z)',
+  'editor.sort_desc': 'Alphabétique (Z-A)',
+  'editor.image_url_optional': 'URL de l\'image (facultatif)',
+  'editor.image_url_placeholder': '/local/... ou https://...',
+  'editor.image_base_optional': 'Chemin de base des images (facultatif)',
+  'editor.image_hint': 'Téléversez une image ci-dessus ou collez une URL. Vous pouvez aussi définir un chemin de base : la carte essaiera alors {file} sous plusieurs variantes du titre (tiret, tiret bas, espace, collé).',
+  'editor.list_prefix_optional': 'Préfixe dans la liste (facultatif)',
+  'editor.list_prefix_placeholder': 'ex. Produits laitiers',
+  'editor.list_prefix_helper': 'Enregistré dans la liste sous la forme \'Préfixe - Titre\' pour le tri par catégorie ; l\'affichage ne change pas.',
+  'editor.panel_layout': 'Disposition et affichage',
+  'editor.layout': 'Disposition',
+  'editor.horizontal': 'Horizontale',
+  'editor.vertical': 'Verticale',
+  'editor.show_name': 'Afficher le titre et le sous-titre',
+  'editor.show_name_desc': 'Désactivez pour une carte avec icône seule.',
+  'editor.colorize': 'Teinter le fond si actif',
+  'editor.colorize_desc': 'Légère teinte de la couleur active sur toute la carte.',
+  'editor.panel_icons': 'Icônes et couleurs',
+  'editor.off_state': 'État inactif',
+  'editor.off_icon': 'Icône inactive',
+  'editor.off_color': 'Couleur inactive',
+  'editor.pick_off_color': 'Choisir la couleur inactive',
+  'editor.on_state': 'État actif',
+  'editor.on_icon': 'Icône active',
+  'editor.on_color': 'Couleur active',
+  'editor.pick_on_color': 'Choisir la couleur active',
+  'editor.color_hint': 'Utilisez un nom de couleur HA ({names}...) pour suivre le thème, ou une valeur {hex}.',
+  'editor.panel_behavior': 'Comportement',
+  'editor.enable_quantity': 'Activer la quantité',
+  'editor.enable_quantity_desc': 'Afficher les boutons + / - pour indiquer la quantité nécessaire de cet élément.',
+  'editor.quantity_step': 'Pas de quantité',
+  'editor.quantity_step_helper': 'Valeur ajoutée ou retirée par +/-',
+  'editor.quantity_max': 'Quantité max.',
+  'editor.quantity_max_helper': 'Limite facultative',
+  'editor.keep_zero': 'Conserver l\'élément à zéro',
+  'editor.keep_zero_desc': 'Conserver l\'élément sous la forme "Nom (0)" au lieu de le supprimer, et toujours afficher la quantité entre parenthèses.',
+  'editor.hold_action': 'Action d\'appui long',
+  'editor.hold_remove': 'Supprimer l\'élément (par défaut)',
+  'editor.hold_more_info': 'Ouvrir Plus d\'infos',
+  'editor.hold_none': 'Aucune',
+  'editor.haptic': 'Retour haptique',
+  'editor.haptic_desc': 'Courte vibration à l\'appui et à l\'appui long (mobile uniquement).',
+  'editor.undo': 'Bouton Annuler',
+  'editor.undo_desc': 'Afficher brièvement un bouton Annuler sur la carte après la suppression d\'un élément.',
+  'editor.add_variant': 'Ajouter une variante',
+  'editor.variant_name': 'Nom de la variante',
+  'editor.move_up': 'Monter',
+  'editor.move_down': 'Descendre',
+  'editor.image_and_icon': 'Image et icône',
+  'editor.remove_variant': 'Supprimer la variante',
+  'editor.image_url': 'URL de l\'image',
+  'editor.icon': 'Icône',
+  'editor.variant_name_required': 'Saisissez un nom de variante.',
+  'editor.variant_name_unique': 'Les noms de variantes doivent être uniques.',
+
+  'catalog_editor.panel_catalog': 'Catalogue',
+  'catalog_editor.catalog_sensor': 'Capteur du catalogue',
+  'catalog_editor.catalog_attribute': 'Attribut du catalogue (facultatif)',
+  'catalog_editor.edit_products': 'Modifier les produits',
+  'catalog_editor.starter': 'JSON de départ',
+  'catalog_editor.starter_title': 'Télécharger un catalogue de départ',
+  'catalog_editor.setup_guide': 'Guide de configuration',
+  'catalog_editor.todo_list': 'Liste de tâches',
+  'catalog_editor.max_columns': 'Nombre maximal de colonnes',
+  'catalog_editor.columns': 'Colonnes',
+  'catalog_editor.fixed_columns': 'Colonnes fixes',
+  'catalog_editor.use_attribute': 'Utiliser l\'attribut : {name}',
+  'catalog_editor.use_category_attributes': 'Utiliser les attributs de catégorie',
+  'catalog_editor.no_sensor': 'Aucun capteur de catalogue sélectionné.',
+  'catalog_editor.source_summary': '{categories}, {products}',
+  'catalog_editor.source_categories_one': '{count} catégorie',
+  'catalog_editor.source_categories_other': '{count} catégories',
+  'catalog_editor.source_products_one': '{count} produit',
+  'catalog_editor.source_products_other': '{count} produits',
+  'catalog_editor.no_categories_found': 'Aucun tableau de catégories trouvé dans cette source.',
+  'catalog_editor.panel_display': 'Affichage',
+  'catalog_editor.all_categories': 'Toutes les catégories',
+  'catalog_editor.categories': 'Catégories',
+  'catalog_editor.product_order': 'Ordre des produits',
+  'catalog_editor.order_catalog': 'Comme dans le catalogue',
+  'catalog_editor.order_name': 'Par nom',
+  'catalog_editor.show_category_tabs': 'Onglets de catégories',
+  'catalog_editor.show_search': 'Recherche',
+  'catalog_editor.show_item_count': 'Nombre d\'éléments',
+  'catalog_editor.show_list_button': 'Bouton de liste de courses',
+  'catalog_editor.show_add_button': 'Bouton d\'ajout d\'élément',
+  'catalog_editor.show_suggested': 'Filtre Suggérés',
+  'catalog_editor.missing_products': 'Produits absents du catalogue',
+  'catalog_editor.missing_bottom': 'En bas de Tout',
+  'catalog_editor.missing_suggested': 'Avec le filtre Suggérés',
+  'catalog_editor.missing_button': 'Bouton de la barre d\'outils',
+  'catalog_editor.missing_hidden': 'Masqués',
+  'catalog_editor.panel_store_order': 'Ordre du magasin',
+  'catalog_editor.store_sort': 'Trier la liste par',
+  'catalog_editor.sort_categories': 'Catégories',
+  'catalog_editor.sort_items': 'Éléments',
+  'catalog_editor.show_sort_button': 'Bouton de tri',
+  'catalog_editor.auto_sort': 'Trier automatiquement lors de l\'ajout d\'éléments',
+  'catalog_editor.walk_order': 'Ordre de parcours',
+  'catalog_editor.use_catalog_order': 'Utiliser l\'ordre du catalogue',
+  'catalog_editor.use_learned_order': 'Utiliser l\'ordre appris',
+  'catalog_editor.trips_one': '{count} course',
+  'catalog_editor.trips_other': '{count} courses',
+  'catalog_editor.learned_applied': 'Utilise l\'ordre appris lors de vos dernières courses ({trips}).',
+  'catalog_editor.learned_offer': 'Appris de l\'ordre dans lequel vous avez coché les éléments lors de vos dernières courses ({trips}) : {order}.',
+  'catalog_editor.order_hint_items': 'Les éléments suivent cet ordre. Les produits d\'une catégorie suivent l\'ordre du catalogue, sauf si vous scindez la catégorie.',
+  'catalog_editor.order_hint_categories': 'Les éléments sont regroupés dans cet ordre et conservent leur ordre actuel au sein de chaque catégorie. Scindez une catégorie pour placer ses produits séparément.',
+  'catalog_editor.order_picker': 'Catégorie ou produit à ajouter',
+  'catalog_editor.order_picker_placeholder': 'Choisissez une catégorie ou un produit',
+  'catalog_editor.entry_category_one': 'Catégorie \u00b7 {count} produit',
+  'catalog_editor.entry_category_other': 'Catégorie \u00b7 {count} produits',
+  'catalog_editor.entry_product': 'Produit \u00b7 {category}',
+  'catalog_editor.entry_unknown': 'Absent du catalogue',
+  'catalog_editor.move_up': 'Monter {name}',
+  'catalog_editor.move_down': 'Descendre {name}',
+  'catalog_editor.split': 'Scinder {name} en produits',
+  'catalog_editor.remove': 'Supprimer {name}',
+  'catalog_editor.panel_defaults': 'Valeurs par défaut des produits',
+  'catalog_editor.image_base': 'Chemin de base des images',
+  'catalog_editor.quantity_controls': 'Contrôles de quantité',
+  'catalog_editor.quantity_max': 'Quantité maximale',
+  'catalog_editor.keep_zero': 'Conserver les éléments à zéro',
+
+  'products_editor.loading': 'Chargement des produits...',
+  'products_editor.file_error': '{error} Corrigez le fichier, puis rouvrez l\'éditeur.',
+  'products_editor.load_failed': 'Impossible de charger le catalogue.',
+  'products_editor.category_required': 'Saisissez un nom de catégorie.',
+  'products_editor.category_unique': 'Les noms de catégories doivent être uniques.',
+  'products_editor.title_required': 'Saisissez un titre.',
+  'products_editor.back_to_products': 'Retour aux produits',
+  'products_editor.discard': 'Abandonner les modifications',
+  'products_editor.save': 'Enregistrer les produits',
+  'products_editor.all_products': 'Tous les produits',
+  'products_editor.card_settings': 'Paramètres de la carte',
+  'products_editor.edit_product': 'Modifier le produit',
+  'products_editor.title': 'Produits',
+  'products_editor.title_named': 'Produits : {title}',
+  'products_editor.saved_to': 'Enregistré dans {path} de votre dossier de configuration.',
+  'products_editor.category_name': 'Nom de la catégorie',
+  'products_editor.delete_category': 'Supprimer la catégorie',
+  'products_editor.delete_category_confirm_one': 'Supprimer "{name}" et son produit ?',
+  'products_editor.delete_category_confirm_other': 'Supprimer "{name}" et ses {count} produits ?',
+  'products_editor.this_category': 'cette catégorie',
+  'products_editor.add_product': 'Ajouter un produit',
+  'products_editor.no_categories': 'Aucune catégorie pour le moment.',
+  'products_editor.add_category': 'Ajouter une catégorie',
+  'products_editor.candidates_title': 'Achetés mais absents du catalogue',
+  'products_editor.candidates_hint': 'Éléments cochés à des jours différents qui ne sont pas encore des produits.',
+  'products_editor.dismiss': 'Ignorer {name}',
+  'products_editor.unnamed_category': 'Catégorie sans nom',
+  'products_editor.add_new_product': 'Ajouter comme nouveau produit',
+  'products_editor.dismiss_failed': 'Impossible d\'ignorer {name}.',
+  'products_editor.untitled_product': 'Produit sans titre',
+  'products_editor.variant_count_one': '{count} variante',
+  'products_editor.variant_count_other': '{count} variantes',
+  'products_editor.edit': 'Modifier {name}',
+  'products_editor.delete_product': 'Supprimer le produit',
+  'products_editor.move_category_up': 'Monter la catégorie',
+  'products_editor.move_category_down': 'Descendre la catégorie',
+  'products_editor.move_product_up': 'Monter le produit',
+  'products_editor.move_product_down': 'Descendre le produit',
+  'products_editor.category': 'Catégorie',
+  'products_editor.saving': 'Enregistrement...',
+  'products_editor.fix_problems_one': 'Corrigez {count} problème avant d\'enregistrer.',
+  'products_editor.fix_problems_other': 'Corrigez {count} problèmes avant d\'enregistrer.',
+  'products_editor.unsaved': 'Modifications non enregistrées',
+  'products_editor.all_saved': 'Toutes les modifications sont enregistrées',
+  'products_editor.reload': 'Recharger',
+  'products_editor.conflict': 'Le catalogue a été modifié ailleurs depuis que vous l\'avez ouvert. Rechargez pour obtenir la dernière version ; vos modifications non enregistrées ici seront perdues.',
+  'products_editor.save_failed': 'Impossible d\'enregistrer le catalogue.',
+  'products_editor.discard_confirm': 'Abandonner les modifications de produits non enregistrées ?',
 };
 
 var nl = {
@@ -576,9 +1435,498 @@ var nl = {
   'catalog.cancel': 'Annuleren',
   'catalog.adding_to_catalog': 'Toevoegen aan de catalogus...',
   'catalog.request_failed': 'Er is iets misgegaan. Probeer het opnieuw.',
+
+  'editor.card_mode': 'Kaartmodus',
+  'editor.mode_single': 'Enkel',
+  'editor.mode_catalog': 'Catalogus',
+  'editor.no_todo_title': 'Geen takenlijsten gevonden.',
+  'editor.no_todo_text': 'Je hebt een takenlijst-entiteit nodig voordat deze kaart werkt.',
+  'editor.learn_more': 'Meer informatie',
+  'editor.panel_content': 'Inhoud',
+  'editor.todo_entity': 'Takenlijst-entiteit',
+  'editor.title': 'Titel',
+  'editor.subtitle': 'Ondertitel',
+  'editor.variants': 'Varianten',
+  'editor.types_sort': 'Varianten sorteren',
+  'editor.sort_as_listed': 'Zoals opgegeven',
+  'editor.sort_asc': 'Alfabetisch (A-Z)',
+  'editor.sort_desc': 'Alfabetisch (Z-A)',
+  'editor.image_url_optional': 'Afbeeldings-URL (optioneel)',
+  'editor.image_url_placeholder': '/local/... of https://...',
+  'editor.image_base_optional': 'Basispad voor afbeeldingen (optioneel)',
+  'editor.image_hint': 'Upload hierboven een afbeelding of plak een URL. Of stel een basispad in; de kaart probeert dan {file} in verschillende varianten (streepje, underscore, spatie, aaneen) op basis van de titel.',
+  'editor.list_prefix_optional': 'Lijstvoorvoegsel (optioneel)',
+  'editor.list_prefix_placeholder': 'bijv. Zuivel',
+  'editor.list_prefix_helper': 'Wordt in de lijst opgeslagen als \'Voorvoegsel - Titel\' om op categorie te sorteren; de weergave blijft gelijk.',
+  'editor.panel_layout': 'Indeling en weergave',
+  'editor.layout': 'Indeling',
+  'editor.horizontal': 'Horizontaal',
+  'editor.vertical': 'Verticaal',
+  'editor.show_name': 'Titel en ondertitel tonen',
+  'editor.show_name_desc': 'Zet uit voor een kaart met alleen een pictogram.',
+  'editor.colorize': 'Achtergrond kleuren wanneer aan',
+  'editor.colorize_desc': 'Subtiele tint van de aan-kleur over de kaart.',
+  'editor.panel_icons': 'Pictogrammen en kleuren',
+  'editor.off_state': 'Uit-status',
+  'editor.off_icon': 'Pictogram bij uit',
+  'editor.off_color': 'Kleur bij uit',
+  'editor.pick_off_color': 'Kleur bij uit kiezen',
+  'editor.on_state': 'Aan-status',
+  'editor.on_icon': 'Pictogram bij aan',
+  'editor.on_color': 'Kleur bij aan',
+  'editor.pick_on_color': 'Kleur bij aan kiezen',
+  'editor.color_hint': 'Gebruik een HA-kleurnaam ({names}...) om het thema te volgen, of een {hex}-waarde.',
+  'editor.panel_behavior': 'Gedrag',
+  'editor.enable_quantity': 'Aantal inschakelen',
+  'editor.enable_quantity_desc': 'Toon + / - knoppen om bij te houden hoeveel je van dit item nodig hebt.',
+  'editor.quantity_step': 'Stapgrootte',
+  'editor.quantity_step_helper': 'Hoeveel +/- verandert',
+  'editor.quantity_max': 'Maximaal aantal',
+  'editor.quantity_max_helper': 'Optionele limiet',
+  'editor.keep_zero': 'Item op nul houden',
+  'editor.keep_zero_desc': 'Houd het item als "Naam (0)" in plaats van het te verwijderen, en toon het aantal altijd tussen haakjes.',
+  'editor.hold_action': 'Actie bij vasthouden',
+  'editor.hold_remove': 'Item verwijderen (standaard)',
+  'editor.hold_more_info': 'Meer info openen',
+  'editor.hold_none': 'Geen',
+  'editor.haptic': 'Haptische feedback',
+  'editor.haptic_desc': 'Korte trilling bij tikken en vasthouden (alleen mobiel).',
+  'editor.undo': 'Knop Ongedaan maken',
+  'editor.undo_desc': 'Toon na het verwijderen van een item kort een knop Ongedaan maken op de kaart.',
+  'editor.add_variant': 'Variant toevoegen',
+  'editor.variant_name': 'Naam van variant',
+  'editor.move_up': 'Omhoog',
+  'editor.move_down': 'Omlaag',
+  'editor.image_and_icon': 'Afbeelding en pictogram',
+  'editor.remove_variant': 'Variant verwijderen',
+  'editor.image_url': 'Afbeeldings-URL',
+  'editor.icon': 'Pictogram',
+  'editor.variant_name_required': 'Voer een naam voor de variant in.',
+  'editor.variant_name_unique': 'Namen van varianten moeten uniek zijn.',
+
+  'catalog_editor.panel_catalog': 'Catalogus',
+  'catalog_editor.catalog_sensor': 'Catalogussensor',
+  'catalog_editor.catalog_attribute': 'Catalogusattribuut (optioneel)',
+  'catalog_editor.edit_products': 'Producten bewerken',
+  'catalog_editor.starter': 'Start-JSON',
+  'catalog_editor.starter_title': 'Startcatalogus downloaden',
+  'catalog_editor.setup_guide': 'Installatiehandleiding',
+  'catalog_editor.todo_list': 'Takenlijst',
+  'catalog_editor.max_columns': 'Maximaal aantal kolommen',
+  'catalog_editor.columns': 'Kolommen',
+  'catalog_editor.fixed_columns': 'Vast aantal kolommen',
+  'catalog_editor.use_attribute': 'Attribuut gebruiken: {name}',
+  'catalog_editor.use_category_attributes': 'Categorieattributen gebruiken',
+  'catalog_editor.no_sensor': 'Geen catalogussensor gekozen.',
+  'catalog_editor.source_summary': '{categories}, {products}',
+  'catalog_editor.source_categories_one': '{count} categorie',
+  'catalog_editor.source_categories_other': '{count} categorieën',
+  'catalog_editor.source_products_one': '{count} product',
+  'catalog_editor.source_products_other': '{count} producten',
+  'catalog_editor.no_categories_found': 'Geen categorielijsten gevonden in deze bron.',
+  'catalog_editor.panel_display': 'Weergave',
+  'catalog_editor.all_categories': 'Alle categorieën',
+  'catalog_editor.categories': 'Categorieën',
+  'catalog_editor.product_order': 'Productvolgorde',
+  'catalog_editor.order_catalog': 'Zoals in de catalogus',
+  'catalog_editor.order_name': 'Op naam',
+  'catalog_editor.show_category_tabs': 'Categorietabbladen',
+  'catalog_editor.show_search': 'Zoeken',
+  'catalog_editor.show_item_count': 'Aantal items',
+  'catalog_editor.show_list_button': 'Knop boodschappenlijst',
+  'catalog_editor.show_add_button': 'Knop item toevoegen',
+  'catalog_editor.show_suggested': 'Filter Voorgesteld',
+  'catalog_editor.missing_products': 'Producten niet in de catalogus',
+  'catalog_editor.missing_bottom': 'Onderaan bij Alles',
+  'catalog_editor.missing_suggested': 'Bij het filter Voorgesteld',
+  'catalog_editor.missing_button': 'Knop in werkbalk',
+  'catalog_editor.missing_hidden': 'Verborgen',
+  'catalog_editor.panel_store_order': 'Winkelvolgorde',
+  'catalog_editor.store_sort': 'Lijst sorteren op',
+  'catalog_editor.sort_categories': 'Categorieën',
+  'catalog_editor.sort_items': 'Items',
+  'catalog_editor.show_sort_button': 'Sorteerknop',
+  'catalog_editor.auto_sort': 'Automatisch sorteren bij toevoegen van items',
+  'catalog_editor.walk_order': 'Looproute',
+  'catalog_editor.use_catalog_order': 'Catalogusvolgorde gebruiken',
+  'catalog_editor.use_learned_order': 'Geleerde volgorde gebruiken',
+  'catalog_editor.trips_one': '{count} boodschappenronde',
+  'catalog_editor.trips_other': '{count} boodschappenrondes',
+  'catalog_editor.learned_applied': 'De volgorde uit je laatste {trips} wordt gebruikt.',
+  'catalog_editor.learned_offer': 'Geleerd uit de volgorde waarin je items afvinkte in je laatste {trips}: {order}.',
+  'catalog_editor.order_hint_items': 'Items volgen deze volgorde. Producten binnen een categorie volgen de catalogusvolgorde, tenzij je de categorie opsplitst.',
+  'catalog_editor.order_hint_categories': 'Items worden in deze volgorde gegroepeerd en houden binnen elke categorie hun huidige volgorde. Splits een categorie op om de producten apart te plaatsen.',
+  'catalog_editor.order_picker': 'Toe te voegen categorie of product',
+  'catalog_editor.order_picker_placeholder': 'Kies een categorie of product',
+  'catalog_editor.entry_category_one': 'Categorie \u00b7 {count} product',
+  'catalog_editor.entry_category_other': 'Categorie \u00b7 {count} producten',
+  'catalog_editor.entry_product': 'Product \u00b7 {category}',
+  'catalog_editor.entry_unknown': 'Niet in de catalogus',
+  'catalog_editor.move_up': '{name} omhoog',
+  'catalog_editor.move_down': '{name} omlaag',
+  'catalog_editor.split': '{name} opsplitsen in producten',
+  'catalog_editor.remove': '{name} verwijderen',
+  'catalog_editor.panel_defaults': 'Productstandaarden',
+  'catalog_editor.image_base': 'Basispad voor afbeeldingen',
+  'catalog_editor.quantity_controls': 'Aantalknoppen',
+  'catalog_editor.quantity_max': 'Maximaal aantal',
+  'catalog_editor.keep_zero': 'Items op nul houden',
+
+  'products_editor.loading': 'Producten laden...',
+  'products_editor.file_error': '{error} Herstel het bestand en open de editor opnieuw.',
+  'products_editor.load_failed': 'Kan de catalogus niet laden.',
+  'products_editor.category_required': 'Voer een categorienaam in.',
+  'products_editor.category_unique': 'Categorienamen moeten uniek zijn.',
+  'products_editor.title_required': 'Voer een titel in.',
+  'products_editor.back_to_products': 'Terug naar producten',
+  'products_editor.discard': 'Wijzigingen negeren',
+  'products_editor.save': 'Producten opslaan',
+  'products_editor.all_products': 'Alle producten',
+  'products_editor.card_settings': 'Kaartinstellingen',
+  'products_editor.edit_product': 'Product bewerken',
+  'products_editor.title': 'Producten',
+  'products_editor.title_named': 'Producten: {title}',
+  'products_editor.saved_to': 'Opgeslagen in {path} in je configuratiemap.',
+  'products_editor.category_name': 'Categorienaam',
+  'products_editor.delete_category': 'Categorie verwijderen',
+  'products_editor.delete_category_confirm_one': '"{name}" en het bijbehorende product verwijderen?',
+  'products_editor.delete_category_confirm_other': '"{name}" en de {count} bijbehorende producten verwijderen?',
+  'products_editor.this_category': 'deze categorie',
+  'products_editor.add_product': 'Product toevoegen',
+  'products_editor.no_categories': 'Nog geen categorieën.',
+  'products_editor.add_category': 'Categorie toevoegen',
+  'products_editor.candidates_title': 'Gekocht maar niet in de catalogus',
+  'products_editor.candidates_hint': 'Items die op verschillende dagen zijn afgevinkt, maar nog geen producten zijn.',
+  'products_editor.dismiss': '{name} negeren',
+  'products_editor.unnamed_category': 'Naamloze categorie',
+  'products_editor.add_new_product': 'Toevoegen als nieuw product',
+  'products_editor.dismiss_failed': 'Kan {name} niet negeren.',
+  'products_editor.untitled_product': 'Naamloos product',
+  'products_editor.variant_count_one': '{count} variant',
+  'products_editor.variant_count_other': '{count} varianten',
+  'products_editor.edit': '{name} bewerken',
+  'products_editor.delete_product': 'Product verwijderen',
+  'products_editor.move_category_up': 'Categorie omhoog',
+  'products_editor.move_category_down': 'Categorie omlaag',
+  'products_editor.move_product_up': 'Product omhoog',
+  'products_editor.move_product_down': 'Product omlaag',
+  'products_editor.category': 'Categorie',
+  'products_editor.saving': 'Opslaan...',
+  'products_editor.fix_problems_one': 'Los {count} probleem op voordat je opslaat.',
+  'products_editor.fix_problems_other': 'Los {count} problemen op voordat je opslaat.',
+  'products_editor.unsaved': 'Niet-opgeslagen wijzigingen',
+  'products_editor.all_saved': 'Alle wijzigingen opgeslagen',
+  'products_editor.reload': 'Opnieuw laden',
+  'products_editor.conflict': 'De catalogus is ergens anders gewijzigd nadat je hem opende. Laad opnieuw om de nieuwste versie te krijgen; je niet-opgeslagen wijzigingen hier gaan verloren.',
+  'products_editor.save_failed': 'Kan de catalogus niet opslaan.',
+  'products_editor.discard_confirm': 'Niet-opgeslagen productwijzigingen negeren?',
 };
 
-const TRANSLATIONS = { en, de, fr, nl };
+// Swedish card and editor texts. Keys ending in _one/_other are picked by count.
+var sv = {
+  'card.loading_list': 'Läser in listan...',
+  'card.refresh_list': 'Uppdatera listan',
+  'card.refresh_failed': 'Kunde inte uppdatera listan.',
+  'card.decrease_quantity': 'Minska antal',
+  'card.increase_quantity': 'Öka antal',
+  'card.quantity': 'Antal: {count}',
+  'card.toggle_types': 'Visa eller dölj varianter',
+  'card.wait_reconnect': 'Vänta tills att göra-listan har återanslutit.',
+  'card.update_failed': 'Kunde inte uppdatera att göra-listan.',
+
+  'undo.restoring': 'Återställer artiklar...',
+  'undo.removed_item': 'Tog bort {name}',
+  'undo.removed_items': 'Tog bort {count} artiklar',
+  'undo.label': 'Ångra: {message}',
+  'undo.failed': 'Kunde inte ångra borttagningen.',
+
+  'store.disconnected': 'Frånkopplad från Home Assistant.',
+  'store.entity_not_found': 'Entiteten hittades inte: {entity}',
+  'store.list_unavailable': 'Att göra-listan är inte tillgänglig.',
+  'store.live_unavailable': 'Liveuppdateringar är inte tillgängliga. Återansluter...',
+  'store.live_reconnecting': 'Liveuppdateringar återansluter...',
+  'store.invalid_list': 'Home Assistant returnerade en ogiltig att göra-lista.',
+  'store.refresh_retrying': 'Kunde inte uppdatera att göra-listan. Försöker igen...',
+  'store.wait_reconnect': 'Vänta tills att göra-listan har återanslutit.',
+  'store.undo_changed': 'Listan har ändrats sedan borttagningen. Ångra skriver inte över en befintlig artikel.',
+  'store.undo_no_quantities': 'Den här listan stöder inte längre återställning av antal.',
+  'store.undo_no_restore': 'Den här listan stöder inte återställning av borttagna artiklar.',
+  'store.undo_no_descriptions': 'Den här listan stöder inte längre återställning av beskrivningar.',
+  'store.undo_no_due_dates': 'Den här listan stöder inte längre återställning av förfallodatum.',
+  'store.undo_connection_changed': 'Anslutningen till listan har ändrats. Uppdatera listan innan du försöker ångra igen.',
+  'store.sort_connection_changed': 'Anslutningen till listan ändrades under sorteringen.',
+  'store.update_connection_changed': 'Anslutningen till listan ändrades under uppdateringen.',
+  'store.request_rejected': 'Home Assistant avvisade begäran.',
+  'store.update_failed_one': 'Kunde inte uppdatera {count} artikel. {detail}',
+  'store.update_failed_other': 'Kunde inte uppdatera {count} artiklar. {detail}',
+  'store.update_unconfirmed': 'Uppdateringen är inte bekräftad. Uppdatera listan innan du försöker igen.',
+
+  'catalog.default_title': 'Handla',
+  'catalog.region': 'Inköpskatalog',
+  'catalog.shopping_list': 'Inköpslista',
+  'catalog.unavailable': 'Produktkatalogen är inte tillgänglig.',
+  'catalog.add_item_to_list': 'Lägg till artikel i inköpslistan',
+  'catalog.open_list': 'Öppna inköpslistan',
+  'catalog.hide_list': 'Dölj inköpslistan',
+  'catalog.close_list': 'Stäng inköpslistan',
+  'catalog.loading_list': 'Läser in inköpslistan...',
+  'catalog.open_list_failed': 'Kunde inte öppna inköpslistan. {detail}',
+  'catalog.card_helpers_unavailable': 'Home Assistants korthjälpare är inte tillgängliga.',
+  'catalog.todo_card_not_created': 'Home Assistant skapade inte att göra-listkortet.',
+  'catalog.todo_card_timeout': 'Det tog för lång tid att läsa in det inbyggda att göra-kortet.',
+  'catalog.retry_list': 'Försök läsa in inköpslistan igen',
+  'catalog.refresh_list': 'Uppdatera inköpslistan',
+  'catalog.search_label': 'Sök i katalogen',
+  'catalog.search_placeholder': 'Sök produkter',
+  'catalog.clear_search': 'Rensa sökning',
+  'catalog.on_list': 'På listan',
+  'catalog.suggested': 'Förslag',
+  'catalog.suggested_hint': 'Produkter du brukar köpa ungefär nu',
+  'catalog.categories': 'Produktkategorier',
+  'catalog.all': 'Alla',
+  'catalog.sort': 'Sortera listan i butiksordning',
+  'catalog.sorting': 'Sorterar listan...',
+  'catalog.sorted': 'Listan är i butiksordning',
+  'catalog.sort_wait_reconnect': 'Vänta tills inköpslistan har återanslutit.',
+  'catalog.sort_busy': 'Vänta tills den pågående uppdateringen är klar och sortera sedan igen.',
+  'catalog.sort_moved_one': 'Flyttade en artikel till butiksordning.',
+  'catalog.sort_moved_other': 'Flyttade {count} artiklar till butiksordning.',
+  'catalog.sort_unchanged': 'Listan är redan i butiksordning.',
+  'catalog.sort_failed': 'Kunde inte sortera listan. {detail}',
+  'catalog.add_input': 'Artikel att lägga till',
+  'catalog.add_placeholder': 'Lägg till i inköpslistan',
+  'catalog.add_submit': 'Lägg till artikel',
+  'catalog.add_close': 'Stäng Lägg till artikel',
+  'catalog.add_suggestions': 'Förslag',
+  'catalog.add_suggestion': 'Lägg till {name}',
+  'catalog.add_unsupported': 'Den här listan stöder inte att artiklar läggs till.',
+  'catalog.add_wait_reconnect': 'Vänta tills inköpslistan har återanslutit.',
+  'catalog.add_pending': 'Den här artikeln håller fortfarande på att uppdateras.',
+  'catalog.adding': 'Lägger till artikel...',
+  'catalog.update_unsupported': 'Den här listan stöder inte att en befintlig artikel uppdateras.',
+  'catalog.added': 'Lade till {name}.',
+  'catalog.already_on_list': 'Den här artikeln finns redan på listan.',
+  'catalog.add_failed': 'Kunde inte lägga till artikeln.',
+  'catalog.empty_categories': 'Inga produkter i de valda kategorierna.',
+  'catalog.empty': 'Produktkatalogen är tom.',
+  'catalog.empty_suggested': 'Inga förslag just nu. De dyker upp när du bockar av inköp.',
+  'catalog.empty_on_list': 'Inga katalogprodukter matchar de valda listfiltren.',
+  'catalog.empty_search': 'Inga produkter matchar din sökning.',
+  'catalog.suggestion': 'Förslag: du brukar köpa detta {frequency}, {since}',
+  'catalog.suggestion_daily': 'varje dag',
+  'catalog.suggestion_weekly': 'varje vecka',
+  'catalog.suggestion_every_one': 'varje dag',
+  'catalog.suggestion_every_other': 'med {count} dagars mellanrum',
+  'catalog.suggestion_since_one': 'senast köpt för en dag sedan',
+  'catalog.suggestion_since_other': 'senast köpt för {count} dagar sedan',
+  'catalog.missing_title': 'Inte i katalogen än',
+  'catalog.missing_hint': 'Du har bockat av de här på olika dagar, men de är inte produkter än.',
+  'catalog.missing_new': '{count} nya',
+  'catalog.missing_toggle_one': '{count} produkt finns inte i katalogen',
+  'catalog.missing_toggle_other': '{count} produkter finns inte i katalogen',
+  'catalog.missing_bought_one': 'Köpt {count} gång, senast {date}',
+  'catalog.missing_bought_other': 'Köpt {count} gånger, senast {date}',
+  'catalog.add_to_list': 'Lägg till i listan',
+  'catalog.add_to_catalog': 'Lägg till i katalogen',
+  'catalog.dont_suggest': 'Föreslå inte',
+  'catalog.stop_suggesting': 'Sluta föreslå {name}',
+  'catalog.stop_suggesting_confirm': 'Sluta föreslå {name}? Den visas inte här igen.',
+  'catalog.add_as_variant': 'Lägg till i {title} som {variant}',
+  'catalog.added_to': 'Tillagd i {title}.',
+  'catalog.category_for': 'Kategori för {name}',
+  'catalog.choose_category': 'Välj en kategori',
+  'catalog.add': 'Lägg till',
+  'catalog.cancel': 'Avbryt',
+  'catalog.adding_to_catalog': 'Lägger till i katalogen...',
+  'catalog.request_failed': 'Något gick fel. Försök igen.',
+
+  'editor.card_mode': 'Kortläge',
+  'editor.mode_single': 'Enskild',
+  'editor.mode_catalog': 'Katalog',
+  'editor.no_todo_title': 'Inga att göra-listor hittades.',
+  'editor.no_todo_text': 'Du behöver en att göra-entitet för att kortet ska fungera.',
+  'editor.learn_more': 'Läs mer',
+  'editor.panel_content': 'Innehåll',
+  'editor.todo_entity': 'Att göra-listentitet',
+  'editor.title': 'Titel',
+  'editor.subtitle': 'Underrubrik',
+  'editor.variants': 'Varianter',
+  'editor.types_sort': 'Sortera varianter',
+  'editor.sort_as_listed': 'Som listade',
+  'editor.sort_asc': 'Alfabetisk (A-Ö)',
+  'editor.sort_desc': 'Alfabetisk (Ö-A)',
+  'editor.image_url_optional': 'Bild-URL (valfritt)',
+  'editor.image_url_placeholder': '/local/... eller https://...',
+  'editor.image_base_optional': 'Bassökväg för bilder (valfritt)',
+  'editor.image_hint': 'Ladda upp en bild ovan eller klistra in en URL. Eller ange en bassökväg så provar kortet {file} i flera varianter (bindestreck, understreck, mellanslag, ihopskrivet) utifrån titeln.',
+  'editor.list_prefix_optional': 'Listprefix (valfritt)',
+  'editor.list_prefix_placeholder': 't.ex. Mejeri',
+  'editor.list_prefix_helper': 'Sparas i listan som \'Prefix - Titel\' för kategorisortering; visningen ändras inte.',
+  'editor.panel_layout': 'Layout och visning',
+  'editor.layout': 'Layout',
+  'editor.horizontal': 'Horisontell',
+  'editor.vertical': 'Vertikal',
+  'editor.show_name': 'Visa titel och underrubrik',
+  'editor.show_name_desc': 'Stäng av för ett kort med bara ikon.',
+  'editor.colorize': 'Tona bakgrunden när på',
+  'editor.colorize_desc': 'Diskret ton av på-färgen över hela kortet.',
+  'editor.panel_icons': 'Ikoner och färger',
+  'editor.off_state': 'Av-läge',
+  'editor.off_icon': 'Ikon för av',
+  'editor.off_color': 'Färg för av',
+  'editor.pick_off_color': 'Välj färg för av',
+  'editor.on_state': 'På-läge',
+  'editor.on_icon': 'Ikon för på',
+  'editor.on_color': 'Färg för på',
+  'editor.pick_on_color': 'Välj färg för på',
+  'editor.color_hint': 'Använd ett HA-färgnamn ({names}...) för att följa temat, eller ett {hex}-värde.',
+  'editor.panel_behavior': 'Beteende',
+  'editor.enable_quantity': 'Aktivera antal',
+  'editor.enable_quantity_desc': 'Visa knapparna + / - för att hålla koll på hur många av den här artikeln du behöver.',
+  'editor.quantity_step': 'Antalssteg',
+  'editor.quantity_step_helper': 'Hur mycket +/- ändrar',
+  'editor.quantity_max': 'Max antal',
+  'editor.quantity_max_helper': 'Valfri övre gräns',
+  'editor.keep_zero': 'Behåll artikeln vid noll',
+  'editor.keep_zero_desc': 'Behåll artikeln som "Namn (0)" i stället för att ta bort den, och visa alltid antalet inom parentes.',
+  'editor.hold_action': 'Håll-åtgärd',
+  'editor.hold_remove': 'Ta bort artikel (standard)',
+  'editor.hold_more_info': 'Öppna mer info',
+  'editor.hold_none': 'Ingen',
+  'editor.haptic': 'Haptisk återkoppling',
+  'editor.haptic_desc': 'Kort vibration vid tryck och håll (endast mobil).',
+  'editor.undo': 'Ångra-knapp',
+  'editor.undo_desc': 'Visa kort en Ångra-knapp på kortet efter att en artikel tagits bort.',
+  'editor.add_variant': 'Lägg till variant',
+  'editor.variant_name': 'Variantnamn',
+  'editor.move_up': 'Flytta upp',
+  'editor.move_down': 'Flytta ned',
+  'editor.image_and_icon': 'Bild och ikon',
+  'editor.remove_variant': 'Ta bort variant',
+  'editor.image_url': 'Bild-URL',
+  'editor.icon': 'Ikon',
+  'editor.variant_name_required': 'Ange ett variantnamn.',
+  'editor.variant_name_unique': 'Variantnamn måste vara unika.',
+
+  'catalog_editor.panel_catalog': 'Katalog',
+  'catalog_editor.catalog_sensor': 'Katalogsensor',
+  'catalog_editor.catalog_attribute': 'Katalogattribut (valfritt)',
+  'catalog_editor.edit_products': 'Redigera produkter',
+  'catalog_editor.starter': 'Start-JSON',
+  'catalog_editor.starter_title': 'Ladda ned startkatalog',
+  'catalog_editor.setup_guide': 'Installationsguide',
+  'catalog_editor.todo_list': 'Att göra-lista',
+  'catalog_editor.max_columns': 'Max antal kolumner',
+  'catalog_editor.columns': 'Kolumner',
+  'catalog_editor.fixed_columns': 'Fast antal kolumner',
+  'catalog_editor.use_attribute': 'Använd attribut: {name}',
+  'catalog_editor.use_category_attributes': 'Använd kategoriattribut',
+  'catalog_editor.no_sensor': 'Ingen katalogsensor vald.',
+  'catalog_editor.source_summary': '{categories}, {products}',
+  'catalog_editor.source_categories_one': '{count} kategori',
+  'catalog_editor.source_categories_other': '{count} kategorier',
+  'catalog_editor.source_products_one': '{count} produkt',
+  'catalog_editor.source_products_other': '{count} produkter',
+  'catalog_editor.no_categories_found': 'Inga kategorilistor hittades i den här källan.',
+  'catalog_editor.panel_display': 'Visning',
+  'catalog_editor.all_categories': 'Alla kategorier',
+  'catalog_editor.categories': 'Kategorier',
+  'catalog_editor.product_order': 'Produktordning',
+  'catalog_editor.order_catalog': 'Som i katalogen',
+  'catalog_editor.order_name': 'Efter namn',
+  'catalog_editor.show_category_tabs': 'Kategoriflikar',
+  'catalog_editor.show_search': 'Sök',
+  'catalog_editor.show_item_count': 'Antal artiklar',
+  'catalog_editor.show_list_button': 'Knapp för inköpslistan',
+  'catalog_editor.show_add_button': 'Knapp för att lägga till artikel',
+  'catalog_editor.show_suggested': 'Förslagsfilter',
+  'catalog_editor.missing_products': 'Produkter som inte finns i katalogen',
+  'catalog_editor.missing_bottom': 'Längst ned under Alla',
+  'catalog_editor.missing_suggested': 'Med förslagsfiltret',
+  'catalog_editor.missing_button': 'Knapp i verktygsfältet',
+  'catalog_editor.missing_hidden': 'Dold',
+  'catalog_editor.panel_store_order': 'Butiksordning',
+  'catalog_editor.store_sort': 'Sortera listan efter',
+  'catalog_editor.sort_categories': 'Kategorier',
+  'catalog_editor.sort_items': 'Artiklar',
+  'catalog_editor.show_sort_button': 'Sorteringsknapp',
+  'catalog_editor.auto_sort': 'Sortera automatiskt när artiklar läggs till',
+  'catalog_editor.walk_order': 'Gångordning',
+  'catalog_editor.use_catalog_order': 'Använd katalogordning',
+  'catalog_editor.use_learned_order': 'Använd inlärd ordning',
+  'catalog_editor.trips_one': '{count} inköpstur',
+  'catalog_editor.trips_other': '{count} inköpsturer',
+  'catalog_editor.learned_applied': 'Använder ordningen som lärts in från dina senaste {trips}.',
+  'catalog_editor.learned_offer': 'Inlärt från ordningen du bockade av artiklar i under dina senaste {trips}: {order}.',
+  'catalog_editor.order_hint_items': 'Artiklarna följer den här ordningen. Produkter inom en kategori följer katalogordningen om du inte delar upp kategorin.',
+  'catalog_editor.order_hint_categories': 'Artiklarna grupperas i den här ordningen och behåller sin nuvarande ordning inom varje kategori. Dela upp en kategori för att placera dess produkter separat.',
+  'catalog_editor.order_picker': 'Kategori eller produkt att lägga till',
+  'catalog_editor.order_picker_placeholder': 'Välj en kategori eller produkt',
+  'catalog_editor.entry_category_one': 'Kategori \u00b7 {count} produkt',
+  'catalog_editor.entry_category_other': 'Kategori \u00b7 {count} produkter',
+  'catalog_editor.entry_product': 'Produkt \u00b7 {category}',
+  'catalog_editor.entry_unknown': 'Finns inte i katalogen',
+  'catalog_editor.move_up': 'Flytta upp {name}',
+  'catalog_editor.move_down': 'Flytta ned {name}',
+  'catalog_editor.split': 'Dela upp {name} i produkter',
+  'catalog_editor.remove': 'Ta bort {name}',
+  'catalog_editor.panel_defaults': 'Produktstandarder',
+  'catalog_editor.image_base': 'Bassökväg för bilder',
+  'catalog_editor.quantity_controls': 'Antalsknappar',
+  'catalog_editor.quantity_max': 'Max antal',
+  'catalog_editor.keep_zero': 'Behåll artiklar vid noll',
+
+  'products_editor.loading': 'Läser in produkter...',
+  'products_editor.file_error': '{error} Rätta filen och öppna sedan redigeraren igen.',
+  'products_editor.load_failed': 'Katalogen kunde inte läsas in.',
+  'products_editor.category_required': 'Ange ett kategorinamn.',
+  'products_editor.category_unique': 'Kategorinamn måste vara unika.',
+  'products_editor.title_required': 'Ange en titel.',
+  'products_editor.back_to_products': 'Tillbaka till produkter',
+  'products_editor.discard': 'Ignorera ändringar',
+  'products_editor.save': 'Spara produkter',
+  'products_editor.all_products': 'Alla produkter',
+  'products_editor.card_settings': 'Kortinställningar',
+  'products_editor.edit_product': 'Redigera produkt',
+  'products_editor.title': 'Produkter',
+  'products_editor.title_named': 'Produkter: {title}',
+  'products_editor.saved_to': 'Sparas i {path} i din konfigurationsmapp.',
+  'products_editor.category_name': 'Kategorinamn',
+  'products_editor.delete_category': 'Ta bort kategori',
+  'products_editor.delete_category_confirm_one': 'Ta bort "{name}" och dess {count} produkt?',
+  'products_editor.delete_category_confirm_other': 'Ta bort "{name}" och dess {count} produkter?',
+  'products_editor.this_category': 'den här kategorin',
+  'products_editor.add_product': 'Lägg till produkt',
+  'products_editor.no_categories': 'Inga kategorier än.',
+  'products_editor.add_category': 'Lägg till kategori',
+  'products_editor.candidates_title': 'Köpt men inte i katalogen',
+  'products_editor.candidates_hint': 'Artiklar som bockats av på olika dagar men som inte är produkter än.',
+  'products_editor.dismiss': 'Avfärda {name}',
+  'products_editor.unnamed_category': 'Namnlös kategori',
+  'products_editor.add_new_product': 'Lägg till som ny produkt',
+  'products_editor.dismiss_failed': '{name} kunde inte avfärdas.',
+  'products_editor.untitled_product': 'Namnlös produkt',
+  'products_editor.variant_count_one': '{count} variant',
+  'products_editor.variant_count_other': '{count} varianter',
+  'products_editor.edit': 'Redigera {name}',
+  'products_editor.delete_product': 'Ta bort produkt',
+  'products_editor.move_category_up': 'Flytta upp kategori',
+  'products_editor.move_category_down': 'Flytta ned kategori',
+  'products_editor.move_product_up': 'Flytta upp produkt',
+  'products_editor.move_product_down': 'Flytta ned produkt',
+  'products_editor.category': 'Kategori',
+  'products_editor.saving': 'Sparar...',
+  'products_editor.fix_problems_one': 'Åtgärda {count} problem innan du sparar.',
+  'products_editor.fix_problems_other': 'Åtgärda {count} problem innan du sparar.',
+  'products_editor.unsaved': 'Osparade ändringar',
+  'products_editor.all_saved': 'Alla ändringar sparade',
+  'products_editor.reload': 'Läs in igen',
+  'products_editor.conflict': 'Katalogen ändrades någon annanstans efter att du öppnade den. Läs in igen för att hämta den senaste versionen; dina osparade ändringar här går förlorade.',
+  'products_editor.save_failed': 'Katalogen kunde inte sparas.',
+  'products_editor.discard_confirm': 'Ignorera osparade produktändringar?',
+};
+
+const TRANSLATIONS = { en, de, es, fr, nl, sv };
 
 // The user's Home Assistant language: the profile setting, then the server language.
 function cardLanguage(hass) {
@@ -629,6 +1977,21 @@ function localizeElements(root, hass) {
   for (const element of root.querySelectorAll('[data-l10n-placeholder]')) {
     element.placeholder = localize(hass, element.dataset.l10nPlaceholder);
   }
+  // Home Assistant fields take their caption from the label attribute.
+  for (const element of root.querySelectorAll('[data-l10n-field]')) {
+    element.setAttribute('label', localize(hass, element.dataset.l10nField));
+  }
+}
+
+const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const escapeHtml$1 = text => String(text).replace(/[&<>"']/g, char => ESCAPES[char]);
+
+// For HTML templates: the text is escaped, then `markup` values (such as <code> snippets) are inserted as HTML.
+function localizeHtml(hass, key, values = {}, markup = {}) {
+  const tokens = Object.fromEntries(Object.keys(markup).map((name, index) => [name, `\u0001${index}\u0001`]));
+  let text = escapeHtml$1(localize(hass, key, { ...values, ...tokens }));
+  Object.entries(markup).forEach(([, html], index) => { text = text.replace(`\u0001${index}\u0001`, html); });
+  return text;
 }
 
 const stores = new WeakMap();
@@ -1466,8 +2829,8 @@ class ShoppingListVariantsEditor extends HTMLElement {
           .variant-media { padding-left: 0; }
         }
       </style>
-      <div class="variant-list" role="list" aria-label="Variants"></div>
-      <button type="button" class="add-variant"><ha-icon icon="mdi:plus"></ha-icon>Add variant</button>
+      <div class="variant-list" role="list" aria-label="Variants" data-l10n-label="editor.variants"></div>
+      <button type="button" class="add-variant"><ha-icon icon="mdi:plus"></ha-icon><span data-l10n="editor.add_variant">Add variant</span></button>
     `;
     this._list = this.shadowRoot.querySelector('.variant-list');
     this.shadowRoot.querySelector('.add-variant').addEventListener('click', () => {
@@ -1481,6 +2844,11 @@ class ShoppingListVariantsEditor extends HTMLElement {
 
   set hass(hass) {
     this._hass = hass;
+    if (cardLanguage(hass) !== this._language) {
+      this._language = cardLanguage(hass);
+      localizeElements(this.shadowRoot, hass);
+      this._validate();
+    }
     this.shadowRoot.querySelectorAll('ha-icon-picker, ha-picture-upload').forEach(control => {
       control.hass = hass;
     });
@@ -1520,22 +2888,23 @@ class ShoppingListVariantsEditor extends HTMLElement {
     row.className = 'variant-row';
     row.setAttribute('role', 'listitem');
     row.dataset.rowId = String(entry.id);
+    const t = key => localizeHtml(this._hass, key);
     row.innerHTML = `
       <div class="variant-main">
         <span class="variant-preview" aria-hidden="true"><img alt="" hidden><ha-icon icon="mdi:tag-outline"></ha-icon></span>
-        <input class="variant-name" data-field="name" type="text" required aria-label="Variant name" placeholder="Variant name">
+        <input class="variant-name" data-field="name" type="text" required aria-label="${t('editor.variant_name')}" placeholder="${t('editor.variant_name')}" data-l10n-label="editor.variant_name" data-l10n-placeholder="editor.variant_name">
         <div class="variant-tools">
-          <button type="button" data-action="up" aria-label="Move up" title="Move up"><ha-icon icon="mdi:arrow-up"></ha-icon></button>
-          <button type="button" data-action="down" aria-label="Move down" title="Move down"><ha-icon icon="mdi:arrow-down"></ha-icon></button>
-          <button type="button" data-action="media" aria-label="Image and icon" title="Image and icon" aria-expanded="false" aria-controls="media-${entry.id}"><ha-icon icon="mdi:chevron-down"></ha-icon></button>
-          <button type="button" data-action="remove" aria-label="Remove variant" title="Remove variant"><ha-icon icon="mdi:trash-can-outline"></ha-icon></button>
+          <button type="button" data-action="up" aria-label="${t('editor.move_up')}" title="${t('editor.move_up')}" data-l10n-label="editor.move_up"><ha-icon icon="mdi:arrow-up"></ha-icon></button>
+          <button type="button" data-action="down" aria-label="${t('editor.move_down')}" title="${t('editor.move_down')}" data-l10n-label="editor.move_down"><ha-icon icon="mdi:arrow-down"></ha-icon></button>
+          <button type="button" data-action="media" aria-label="${t('editor.image_and_icon')}" title="${t('editor.image_and_icon')}" data-l10n-label="editor.image_and_icon" aria-expanded="false" aria-controls="media-${entry.id}"><ha-icon icon="mdi:chevron-down"></ha-icon></button>
+          <button type="button" data-action="remove" aria-label="${t('editor.remove_variant')}" title="${t('editor.remove_variant')}" data-l10n-label="editor.remove_variant"><ha-icon icon="mdi:trash-can-outline"></ha-icon></button>
         </div>
       </div>
       <div class="variant-error" id="error-${entry.id}" role="alert" hidden></div>
       <div class="variant-media" id="media-${entry.id}" hidden>
         <ha-picture-upload data-field="upload"></ha-picture-upload>
-        <${this._textField} data-field="image" label="Image URL" placeholder="/local/... or https://..."></${this._textField}>
-        <ha-icon-picker data-field="icon" label="Icon"></ha-icon-picker>
+        <${this._textField} data-field="image" label="${t('editor.image_url')}" placeholder="${t('editor.image_url_placeholder')}" data-l10n-field="editor.image_url" data-l10n-placeholder="editor.image_url_placeholder"></${this._textField}>
+        <ha-icon-picker data-field="icon" label="${t('editor.icon')}" data-l10n-field="editor.icon"></ha-icon-picker>
       </div>
     `;
     entry.element = row;
@@ -1646,8 +3015,8 @@ class ShoppingListVariantsEditor extends HTMLElement {
     const names = this._entries.map(entry => entry.data.name.trim().toLowerCase());
     let valid = true;
     this._entries.forEach((entry, index) => {
-      const message = !names[index] ? 'Enter a variant name.'
-        : names.indexOf(names[index]) !== names.lastIndexOf(names[index]) ? 'Variant names must be unique.' : '';
+      const message = !names[index] ? localize(this._hass, 'editor.variant_name_required')
+        : names.indexOf(names[index]) !== names.lastIndexOf(names[index]) ? localize(this._hass, 'editor.variant_name_unique') : '';
       const error = entry.element.querySelector('.variant-error');
       error.textContent = message;
       error.hidden = !message;
@@ -1711,10 +3080,12 @@ function variantList(types) {
   return entries.filter(entry => String(typeof entry === 'string' ? entry : entry?.name ?? '').trim());
 }
 
-function shortDate$1(value) {
+function shortDate$1(value, hass) {
   const [year, month, day] = String(value).split('-').map(Number);
   const date = new Date(year, month - 1, day);
-  return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  if (Number.isNaN(date.getTime())) return String(value);
+  try { return date.toLocaleDateString(cardLanguage(hass), { month: 'short', day: 'numeric' }); }
+  catch { return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
 }
 
 class ShoppingListCatalogProducts extends HTMLElement {
@@ -1729,6 +3100,10 @@ class ShoppingListCatalogProducts extends HTMLElement {
     for (const type of ['config-changed', 'value-changed']) this.addEventListener(type, event => event.stopPropagation());
   }
 
+  _t(key, values) {
+    return localize(this._hass, key, values);
+  }
+
   set hass(hass) {
     this._hass = hass;
     const editor = this.shadowRoot.querySelector('shopping-list-card-editor');
@@ -1740,7 +3115,7 @@ class ShoppingListCatalogProducts extends HTMLElement {
     this._entityId = entityId;
     this._defaults = productDefaults(config || {});
     this._view = null;
-    this._status = { level: 'info', message: 'Loading products...' };
+    this._status = { level: 'info', message: this._t('products_editor.loading') };
     this._render();
     await this._load();
   }
@@ -1758,7 +3133,7 @@ class ShoppingListCatalogProducts extends HTMLElement {
       this._revision = result.revision;
       if (result.error) {
         this._categories = [];
-        this._status = { level: 'error', message: `${result.error} Fix the file, then reopen the editor.` };
+        this._status = { level: 'error', message: this._t('products_editor.file_error', { error: result.error }) };
       } else {
         this._categories = Object.entries(result.catalog || {}).map(([name, products]) => this._category(name, products));
         this._loaded = true;
@@ -1767,7 +3142,7 @@ class ShoppingListCatalogProducts extends HTMLElement {
         await this._loadCandidates();
       }
     } catch (error) {
-      this._status = { level: 'error', message: error?.message || 'The catalog could not be loaded.' };
+      this._status = { level: 'error', message: error?.message || this._t('products_editor.load_failed') };
     }
     this._view = null;
     this._render();
@@ -1800,10 +3175,10 @@ class ShoppingListCatalogProducts extends HTMLElement {
     const names = this._categories.map(category => category.name.trim());
     this._categories.forEach((category, index) => {
       const name = names[index];
-      if (!name) problems.set(category.id, 'Enter a category name.');
-      else if (names.indexOf(name) !== index) problems.set(category.id, 'Category names must be unique.');
+      if (!name) problems.set(category.id, this._t('products_editor.category_required'));
+      else if (names.indexOf(name) !== index) problems.set(category.id, this._t('products_editor.category_unique'));
       for (const product of category.products) {
-        if (typeof product.data.title !== 'string' || !product.data.title.trim()) problems.set(product.id, 'Enter a title.');
+        if (typeof product.data.title !== 'string' || !product.data.title.trim()) problems.set(product.id, this._t('products_editor.title_required'));
       }
     });
     return problems;
@@ -1866,22 +3241,23 @@ class ShoppingListCatalogProducts extends HTMLElement {
       <ha-alert role="status" aria-live="polite" hidden></ha-alert>
       <div class="products-body"></div>
       <div class="footer" hidden>
-        <button type="button" class="link done" hidden><ha-icon icon="mdi:arrow-left"></ha-icon>Back to products</button>
+        <button type="button" class="link done" hidden><ha-icon icon="mdi:arrow-left"></ha-icon>${localizeHtml(this._hass, 'products_editor.back_to_products')}</button>
         <span class="footer-message" role="status" aria-live="polite"></span>
-        <button type="button" class="discard">Discard changes</button>
-        <button type="button" class="save">Save products</button>
+        <button type="button" class="discard">${localizeHtml(this._hass, 'products_editor.discard')}</button>
+        <button type="button" class="save">${localizeHtml(this._hass, 'products_editor.save')}</button>
       </div>
     `;
     const header = this.shadowRoot.querySelector('.products-header');
-    const back = button(this._view ? 'All products' : 'Card settings', 'mdi:arrow-left', 'back', true);
+    const back = button(this._t(this._view ? 'products_editor.all_products' : 'products_editor.card_settings'), 'mdi:arrow-left', 'back', true);
     back.addEventListener('click', () => (this._view ? this._showList() : this._close()));
     const title = document.createElement('span');
     title.className = 'products-title';
-    title.textContent = this._view ? 'Edit product' : `Products${this._title ? `: ${this._title}` : ''}`;
+    title.textContent = this._view ? this._t('products_editor.edit_product')
+      : this._title ? this._t('products_editor.title_named', { title: this._title }) : this._t('products_editor.title');
     header.append(back, title);
     if (this._path && !this._view) {
       const path = this.shadowRoot.querySelector('.products-path');
-      path.textContent = `Saved to ${this._path} in your configuration folder.`;
+      path.textContent = this._t('products_editor.saved_to', { path: this._path });
       path.hidden = false;
     }
     this.shadowRoot.querySelector('.discard').addEventListener('click', () => this._discard());
@@ -1911,8 +3287,8 @@ class ShoppingListCatalogProducts extends HTMLElement {
       name.className = 'category-name';
       name.type = 'text';
       name.value = category.name;
-      name.placeholder = 'Category name';
-      name.setAttribute('aria-label', 'Category name');
+      name.placeholder = this._t('products_editor.category_name');
+      name.setAttribute('aria-label', this._t('products_editor.category_name'));
       name.addEventListener('input', () => {
         category.name = name.value;
         this._updateProblems();
@@ -1920,10 +3296,10 @@ class ShoppingListCatalogProducts extends HTMLElement {
       const tools = document.createElement('div');
       tools.className = 'tools';
       tools.append(...this._orderButtons(this._categories, index, 'category'));
-      const remove = button('Delete category', 'mdi:trash-can-outline', 'delete-category');
+      const remove = button(this._t('products_editor.delete_category'), 'mdi:trash-can-outline', 'delete-category');
       remove.addEventListener('click', () => {
         const count = category.products.length;
-        if (count && !window.confirm(`Delete "${category.name.trim() || 'this category'}" and its ${count} ${count === 1 ? 'product' : 'products'}?`)) return;
+        if (count && !window.confirm(this._t('products_editor.delete_category_confirm', { name: category.name.trim() || this._t('products_editor.this_category'), count }))) return;
         this._categories.splice(this._categories.indexOf(category), 1);
         this._rerender();
       });
@@ -1934,7 +3310,7 @@ class ShoppingListCatalogProducts extends HTMLElement {
       problem.dataset.problemFor = String(category.id);
       section.append(head, problem);
       category.products.forEach((product, productIndex) => section.append(this._productRow(category, product, productIndex)));
-      const add = button('Add product', 'mdi:plus', 'link add-product', true);
+      const add = button(this._t('products_editor.add_product'), 'mdi:plus', 'link add-product', true);
       add.addEventListener('click', () => {
         const product = { id: this._nextId++, data: { title: '' } };
         category.products.push(product);
@@ -1946,10 +3322,10 @@ class ShoppingListCatalogProducts extends HTMLElement {
     if (!this._categories.length) {
       const empty = document.createElement('p');
       empty.className = 'products-path';
-      empty.textContent = 'No categories yet.';
+      empty.textContent = this._t('products_editor.no_categories');
       body.append(empty);
     }
-    const addCategory = button('Add category', 'mdi:folder-plus-outline', 'link add-category', true);
+    const addCategory = button(this._t('products_editor.add_category'), 'mdi:folder-plus-outline', 'link add-category', true);
     addCategory.addEventListener('click', () => {
       this._categories.push(this._category(''));
       this._rerender();
@@ -1966,10 +3342,10 @@ class ShoppingListCatalogProducts extends HTMLElement {
     section.setAttribute('aria-labelledby', 'candidates-title');
     const heading = document.createElement('h3');
     heading.id = 'candidates-title';
-    heading.textContent = 'Bought but not in the catalog';
+    heading.textContent = this._t('products_editor.candidates_title');
     const hint = document.createElement('p');
     hint.className = 'candidates-hint';
-    hint.textContent = 'Items checked off on different days that aren\'t products yet.';
+    hint.textContent = this._t('products_editor.candidates_hint');
     section.append(heading, hint);
     for (const candidate of this._candidates) section.append(this._candidateRow(candidate));
     return section;
@@ -1986,9 +3362,9 @@ class ShoppingListCatalogProducts extends HTMLElement {
     name.textContent = candidate.name;
     const meta = document.createElement('span');
     meta.className = 'product-meta';
-    meta.textContent = `Bought ${candidate.times} times, last on ${shortDate$1(candidate.last)}`;
+    meta.textContent = this._t('catalog.missing_bought', { count: candidate.times, date: shortDate$1(candidate.last, this._hass) });
     text.append(name, meta);
-    const dismiss = button(`Dismiss ${candidate.name}`, 'mdi:close', 'dismiss-candidate');
+    const dismiss = button(this._t('products_editor.dismiss', { name: candidate.name }), 'mdi:close', 'dismiss-candidate');
     dismiss.addEventListener('click', () => this._dismissCandidate(candidate));
     const head = document.createElement('div');
     head.className = 'candidate-head';
@@ -1997,24 +3373,24 @@ class ShoppingListCatalogProducts extends HTMLElement {
     actions.className = 'candidate-actions';
     const target = candidate.variant_of && this._variantTarget(candidate.variant_of);
     if (target) {
-      const variant = button(`Add to ${target.title} as ${candidate.variant_of.variant}`, 'mdi:plus', 'link add-variant', true);
+      const variant = button(this._t('catalog.add_as_variant', { title: target.title, variant: candidate.variant_of.variant }), 'mdi:plus', 'link add-variant', true);
       variant.addEventListener('click', () => this._addVariant(candidate, target));
       actions.append(variant);
     }
     const select = document.createElement('select');
     select.className = 'candidate-category';
-    select.setAttribute('aria-label', `Category for ${candidate.name}`);
+    select.setAttribute('aria-label', this._t('catalog.category_for', { name: candidate.name }));
     const placeholder = document.createElement('option');
     placeholder.value = '';
-    placeholder.textContent = 'Choose a category';
+    placeholder.textContent = this._t('catalog.choose_category');
     select.append(placeholder);
     for (const category of this._categories) {
       const option = document.createElement('option');
       option.value = String(category.id);
-      option.textContent = category.name.trim() || 'Unnamed category';
+      option.textContent = category.name.trim() || this._t('products_editor.unnamed_category');
       select.append(option);
     }
-    const add = button('Add as new product', 'mdi:plus', 'link add-candidate', true);
+    const add = button(this._t('products_editor.add_new_product'), 'mdi:plus', 'link add-candidate', true);
     add.disabled = true;
     select.addEventListener('change', () => { add.disabled = !select.value; });
     add.addEventListener('click', () => {
@@ -2067,7 +3443,7 @@ class ShoppingListCatalogProducts extends HTMLElement {
       this._resolveCandidate(candidate);
       this._status = null;
     } catch (error) {
-      this._status = { level: 'error', message: error?.message || `${candidate.name} could not be dismissed.` };
+      this._status = { level: 'error', message: error?.message || this._t('products_editor.dismiss_failed', { name: candidate.name }) };
     }
     this._rerender();
   }
@@ -2092,20 +3468,20 @@ class ShoppingListCatalogProducts extends HTMLElement {
     text.className = 'product-text';
     const name = document.createElement('span');
     name.className = 'product-name';
-    name.textContent = String(product.data.title ?? '').trim() || 'Untitled product';
+    name.textContent = String(product.data.title ?? '').trim() || this._t('products_editor.untitled_product');
     const meta = document.createElement('span');
     meta.className = 'product-meta';
     const variants = variantCount(product.data.types);
-    meta.textContent = [product.data.subtitle, variants ? `${variants} ${variants === 1 ? 'variant' : 'variants'}` : '']
+    meta.textContent = [product.data.subtitle, variants ? this._t('products_editor.variant_count', { count: variants }) : '']
       .filter(Boolean).join(' \u00b7 ');
     text.append(name, meta);
     open.append(text);
-    open.setAttribute('aria-label', `Edit ${name.textContent}`);
+    open.setAttribute('aria-label', this._t('products_editor.edit', { name: name.textContent }));
     open.addEventListener('click', () => this._showProduct(product.id));
     const tools = document.createElement('div');
     tools.className = 'tools';
     tools.append(...this._orderButtons(category.products, index, 'product'));
-    const remove = button('Delete product', 'mdi:trash-can-outline', 'delete-product');
+    const remove = button(this._t('products_editor.delete_product'), 'mdi:trash-can-outline', 'delete-product');
     remove.addEventListener('click', () => {
       category.products.splice(category.products.indexOf(product), 1);
       this._rerender();
@@ -2122,7 +3498,7 @@ class ShoppingListCatalogProducts extends HTMLElement {
 
   _orderButtons(list, index, kind) {
     return [['up', -1, 'mdi:arrow-up'], ['down', 1, 'mdi:arrow-down']].map(([direction, offset, iconName]) => {
-      const control = button(`Move ${kind} ${direction}`, iconName, `move-${direction}`);
+      const control = button(this._t(`products_editor.move_${kind}_${direction}`), iconName, `move-${direction}`);
       control.disabled = index + offset < 0 || index + offset >= list.length;
       control.addEventListener('click', () => {
         const [entry] = list.splice(index, 1);
@@ -2141,13 +3517,13 @@ class ShoppingListCatalogProducts extends HTMLElement {
     const body = this.shadowRoot.querySelector('.products-body');
     const label = document.createElement('label');
     label.className = 'product-category';
-    label.append('Category');
+    label.append(this._t('products_editor.category'));
     const select = document.createElement('select');
     select.className = 'category-select';
     for (const entry of this._categories) {
       const option = document.createElement('option');
       option.value = String(entry.id);
-      option.textContent = entry.name.trim() || 'Unnamed category';
+      option.textContent = entry.name.trim() || this._t('products_editor.unnamed_category');
       select.append(option);
     }
     select.addEventListener('change', () => {
@@ -2168,7 +3544,7 @@ class ShoppingListCatalogProducts extends HTMLElement {
       product.data = event.detail.config;
       this._updateFooter();
     });
-    const remove = button('Delete product', 'mdi:trash-can-outline', 'danger delete-product', true);
+    const remove = button(this._t('products_editor.delete_product'), 'mdi:trash-can-outline', 'danger delete-product', true);
     remove.addEventListener('click', () => {
       const current = this._categories.find(entry => entry.products.includes(product));
       current?.products.splice(current.products.indexOf(product), 1);
@@ -2216,9 +3592,9 @@ class ShoppingListCatalogProducts extends HTMLElement {
     const dirty = this.dirty;
     const message = footer.querySelector('.footer-message');
     const save = footer.querySelector('.save');
-    message.textContent = this._saving ? 'Saving...'
-      : problems.size ? `Fix ${problems.size} ${problems.size === 1 ? 'problem' : 'problems'} before saving.`
-        : dirty ? 'Unsaved changes' : this._savedAt ? 'All changes saved' : '';
+    message.textContent = this._saving ? this._t('products_editor.saving')
+      : problems.size ? this._t('products_editor.fix_problems', { count: problems.size })
+        : dirty ? this._t('products_editor.unsaved') : this._savedAt ? this._t('products_editor.all_saved') : '';
     save.disabled = this._saving || !dirty || problems.size > 0;
     footer.querySelector('.discard').disabled = this._saving || !dirty;
   }
@@ -2230,7 +3606,7 @@ class ShoppingListCatalogProducts extends HTMLElement {
     alert.setAttribute('alert-type', this._status.level);
     alert.textContent = this._status.message;
     if (this._status.reload) {
-      const reload = button('Reload', 'mdi:refresh', 'link reload', true);
+      const reload = button(this._t('products_editor.reload'), 'mdi:refresh', 'link reload', true);
       reload.addEventListener('click', () => this._load());
       alert.append(document.createElement('br'), reload);
     }
@@ -2251,8 +3627,8 @@ class ShoppingListCatalogProducts extends HTMLElement {
       this._status = null;
     } catch (error) {
       this._status = error?.code === 'conflict'
-        ? { level: 'error', message: 'The catalog was changed somewhere else after you opened it. Reload to get the latest version; your unsaved changes here will be lost.', reload: true }
-        : { level: 'error', message: error?.message || 'The catalog could not be saved.' };
+        ? { level: 'error', message: this._t('products_editor.conflict'), reload: true }
+        : { level: 'error', message: error?.message || this._t('products_editor.save_failed') };
     }
     this._saving = false;
     this._renderStatus();
@@ -2260,12 +3636,12 @@ class ShoppingListCatalogProducts extends HTMLElement {
   }
 
   _discard() {
-    if (!this.dirty || !window.confirm('Discard unsaved product changes?')) return;
+    if (!this.dirty || !window.confirm(this._t('products_editor.discard_confirm'))) return;
     this._load();
   }
 
   _close() {
-    if (this.dirty && !window.confirm('Discard unsaved product changes?')) return;
+    if (this.dirty && !window.confirm(this._t('products_editor.discard_confirm'))) return;
     this.dispatchEvent(new CustomEvent('catalog-products-closed'));
   }
 }
@@ -2379,14 +3755,14 @@ function planStoreSort(items, groups, config) {
 }
 
 const MISSING_OPTIONS = [
-  { value: 'bottom', label: 'At the bottom of All' },
-  { value: 'suggested', label: 'With the Suggested filter' },
-  { value: 'button', label: 'Toolbar button' },
-  { value: 'hidden', label: 'Hidden' },
+  { value: 'bottom', key: 'catalog_editor.missing_bottom' },
+  { value: 'suggested', key: 'catalog_editor.missing_suggested' },
+  { value: 'button', key: 'catalog_editor.missing_button' },
+  { value: 'hidden', key: 'catalog_editor.missing_hidden' },
 ];
 const SORT_OPTIONS = [
-  { value: 'category', label: 'Categories' },
-  { value: 'item', label: 'Items' },
+  { value: 'category', key: 'catalog_editor.sort_categories' },
+  { value: 'item', key: 'catalog_editor.sort_items' },
 ];
 const SELECTS = { product_order: ['catalog', 'name'], missing_products: MISSING_OPTIONS.map(option => option.value), store_sort: SORT_OPTIONS.map(option => option.value) };
 const SHOWN = ['show_category_tabs', 'show_search', 'show_title', 'show_item_count', 'show_list_button', 'show_add_button', 'show_undo', 'show_suggested', 'show_sort_button'];
@@ -2432,6 +3808,7 @@ class ShoppingListCatalogEditor extends HTMLElement {
 
   _render() {
     const field = !customElements.get('ha-textfield') && customElements.get('ha-input') ? 'ha-input' : 'ha-textfield';
+    const t = (key, values) => localizeHtml(this._hass, key, values);
     this.shadowRoot.innerHTML = `
       <style>
         :host { display: block; min-width: 0; }
@@ -2480,92 +3857,92 @@ class ShoppingListCatalogEditor extends HTMLElement {
         .store-order select { flex: 1; min-width: 0; height: 36px; padding: 0 8px; font: inherit; font-size: 14px; color: var(--primary-text-color); background: var(--input-fill-color, rgba(127,127,127,.08)); border: 1px solid var(--divider-color, #aaa); border-radius: 4px; }
       </style>
       <div class="catalog-form">
-        <ha-expansion-panel header="Catalog" outlined expanded>
+        <ha-expansion-panel header="${t('catalog_editor.panel_catalog')}" outlined expanded>
           <div class="catalog-panel">
-            <ha-entity-picker id="catalog_entity" label="Catalog sensor" required></ha-entity-picker>
-            <${field} id="catalog_attribute" label="Catalog attribute (optional)"></${field}>
+            <ha-entity-picker id="catalog_entity" label="${t('catalog_editor.catalog_sensor')}" required></ha-entity-picker>
+            <${field} id="catalog_attribute" label="${t('catalog_editor.catalog_attribute')}"></${field}>
             <ha-alert class="catalog-source-status" role="status" aria-live="polite"></ha-alert>
             <div class="catalog-setup-actions">
-              <button class="catalog-edit-products" type="button" hidden><ha-icon icon="mdi:pencil"></ha-icon>Edit products</button>
+              <button class="catalog-edit-products" type="button" hidden><ha-icon icon="mdi:pencil"></ha-icon>${t('catalog_editor.edit_products')}</button>
               <button class="catalog-use-source" type="button" hidden></button>
-              <button class="catalog-starter" type="button" title="Download starter catalog"><ha-icon icon="mdi:download"></ha-icon>Starter JSON</button>
-              <a class="catalog-guide" href="https://github.com/eyalgal/ha-shopping-list-card/blob/main/examples/auto-generated-grid/README.md" target="_blank" rel="noopener noreferrer"><ha-icon icon="mdi:open-in-new"></ha-icon>Setup guide</a>
+              <button class="catalog-starter" type="button" title="${t('catalog_editor.starter_title')}"><ha-icon icon="mdi:download"></ha-icon>${t('catalog_editor.starter')}</button>
+              <a class="catalog-guide" href="https://github.com/eyalgal/ha-shopping-list-card/blob/main/examples/auto-generated-grid/README.md" target="_blank" rel="noopener noreferrer"><ha-icon icon="mdi:open-in-new"></ha-icon>${t('catalog_editor.setup_guide')}</a>
             </div>
-            <ha-entity-picker id="todo_list" label="To-do list" required></ha-entity-picker>
+            <ha-entity-picker id="todo_list" label="${t('catalog_editor.todo_list')}" required></ha-entity-picker>
             <div class="catalog-fields">
-              <${field} id="title" label="Title" placeholder="Shopping"></${field}>
-              <${field} id="columns" label="Maximum columns" type="number" min="1" max="6"></${field}>
+              <${field} id="title" label="${t('editor.title')}" placeholder="${t('catalog.default_title')}"></${field}>
+              <${field} id="columns" label="${t('catalog_editor.max_columns')}" type="number" min="1" max="6"></${field}>
             </div>
-            <label class="catalog-toggle"><ha-switch id="fixed_columns"></ha-switch><span>Fixed columns</span></label>
+            <label class="catalog-toggle"><ha-switch id="fixed_columns"></ha-switch><span>${t('catalog_editor.fixed_columns')}</span></label>
           </div>
         </ha-expansion-panel>
-        <ha-expansion-panel header="Display" outlined>
+        <ha-expansion-panel header="${t('catalog_editor.panel_display')}" outlined>
           <div class="catalog-panel">
-            <label class="catalog-toggle"><input type="checkbox" class="catalog-all-categories">All categories</label>
+            <label class="catalog-toggle"><input type="checkbox" class="catalog-all-categories">${t('catalog_editor.all_categories')}</label>
             <fieldset class="catalog-category-options" hidden>
-              <legend>Categories</legend>
+              <legend>${t('catalog_editor.categories')}</legend>
               <div class="catalog-category-choices"></div>
             </fieldset>
-            <ha-select id="product_order" label="Product order" naturalMenuWidth fixedMenuPosition>
-              <mwc-list-item value="catalog">As in the catalog</mwc-list-item>
-              <mwc-list-item value="name">By name</mwc-list-item>
+            <ha-select id="product_order" label="${t('catalog_editor.product_order')}" naturalMenuWidth fixedMenuPosition>
+              <mwc-list-item value="catalog">${t('catalog_editor.order_catalog')}</mwc-list-item>
+              <mwc-list-item value="name">${t('catalog_editor.order_name')}</mwc-list-item>
             </ha-select>
-            <label class="catalog-toggle"><ha-switch id="show_category_tabs"></ha-switch><span>Category tabs</span></label>
-            <label class="catalog-toggle"><ha-switch id="show_search"></ha-switch><span>Search</span></label>
-            <label class="catalog-toggle"><ha-switch id="show_title"></ha-switch><span>Title</span></label>
-            <label class="catalog-toggle"><ha-switch id="show_item_count"></ha-switch><span>Item count</span></label>
-            <label class="catalog-toggle"><ha-switch id="show_list_button"></ha-switch><span>Shopping list button</span></label>
-            <label class="catalog-toggle"><ha-switch id="show_add_button"></ha-switch><span>Add item button</span></label>
-            <label class="catalog-toggle"><ha-switch id="show_undo"></ha-switch><span>Undo button</span></label>
-            <label class="catalog-toggle"><ha-switch id="show_suggested"></ha-switch><span>Suggested filter</span></label>
-            <ha-select id="missing_products" label="Products not in the catalog" naturalMenuWidth fixedMenuPosition>
-              <mwc-list-item value="bottom">At the bottom of All</mwc-list-item>
-              <mwc-list-item value="suggested">With the Suggested filter</mwc-list-item>
-              <mwc-list-item value="button">Toolbar button</mwc-list-item>
-              <mwc-list-item value="hidden">Hidden</mwc-list-item>
+            <label class="catalog-toggle"><ha-switch id="show_category_tabs"></ha-switch><span>${t('catalog_editor.show_category_tabs')}</span></label>
+            <label class="catalog-toggle"><ha-switch id="show_search"></ha-switch><span>${t('catalog_editor.show_search')}</span></label>
+            <label class="catalog-toggle"><ha-switch id="show_title"></ha-switch><span>${t('editor.title')}</span></label>
+            <label class="catalog-toggle"><ha-switch id="show_item_count"></ha-switch><span>${t('catalog_editor.show_item_count')}</span></label>
+            <label class="catalog-toggle"><ha-switch id="show_list_button"></ha-switch><span>${t('catalog_editor.show_list_button')}</span></label>
+            <label class="catalog-toggle"><ha-switch id="show_add_button"></ha-switch><span>${t('catalog_editor.show_add_button')}</span></label>
+            <label class="catalog-toggle"><ha-switch id="show_undo"></ha-switch><span>${t('editor.undo')}</span></label>
+            <label class="catalog-toggle"><ha-switch id="show_suggested"></ha-switch><span>${t('catalog_editor.show_suggested')}</span></label>
+            <ha-select id="missing_products" label="${t('catalog_editor.missing_products')}" naturalMenuWidth fixedMenuPosition>
+              <mwc-list-item value="bottom">${t('catalog_editor.missing_bottom')}</mwc-list-item>
+              <mwc-list-item value="suggested">${t('catalog_editor.missing_suggested')}</mwc-list-item>
+              <mwc-list-item value="button">${t('catalog_editor.missing_button')}</mwc-list-item>
+              <mwc-list-item value="hidden">${t('catalog_editor.missing_hidden')}</mwc-list-item>
             </ha-select>
           </div>
         </ha-expansion-panel>
-        <ha-expansion-panel header="Store order" outlined>
+        <ha-expansion-panel header="${t('catalog_editor.panel_store_order')}" outlined>
           <div class="catalog-panel">
-            <ha-select id="store_sort" label="Sort the list by" naturalMenuWidth fixedMenuPosition>
-              <mwc-list-item value="category">Categories</mwc-list-item>
-              <mwc-list-item value="item">Items</mwc-list-item>
+            <ha-select id="store_sort" label="${t('catalog_editor.store_sort')}" naturalMenuWidth fixedMenuPosition>
+              <mwc-list-item value="category">${t('catalog_editor.sort_categories')}</mwc-list-item>
+              <mwc-list-item value="item">${t('catalog_editor.sort_items')}</mwc-list-item>
             </ha-select>
-            <label class="catalog-toggle"><ha-switch id="show_sort_button"></ha-switch><span>Sort button</span></label>
-            <label class="catalog-toggle"><ha-switch id="auto_sort"></ha-switch><span>Sort automatically when items are added</span></label>
+            <label class="catalog-toggle"><ha-switch id="show_sort_button"></ha-switch><span>${t('catalog_editor.show_sort_button')}</span></label>
+            <label class="catalog-toggle"><ha-switch id="auto_sort"></ha-switch><span>${t('catalog_editor.auto_sort')}</span></label>
             <div class="store-order">
               <div class="store-order-head">
-                <span class="store-order-title">Walk order</span>
-                <button class="store-order-reset" type="button" hidden>Use catalog order</button>
+                <span class="store-order-title">${t('catalog_editor.walk_order')}</span>
+                <button class="store-order-reset" type="button" hidden>${t('catalog_editor.use_catalog_order')}</button>
               </div>
               <p class="store-order-hint"></p>
               <div class="store-order-learned" hidden>
                 <span class="store-order-learned-text"></span>
-                <button class="store-order-use-learned" type="button"><ha-icon icon="mdi:auto-fix"></ha-icon>Use learned order</button>
+                <button class="store-order-use-learned" type="button"><ha-icon icon="mdi:auto-fix"></ha-icon>${t('catalog_editor.use_learned_order')}</button>
               </div>
-              <ol class="store-order-list" aria-label="Walk order"></ol>
+              <ol class="store-order-list" aria-label="${t('catalog_editor.walk_order')}"></ol>
               <div class="store-order-add">
-                <select class="store-order-picker" aria-label="Category or product to add"></select>
-                <button class="store-order-add-button" type="button"><ha-icon icon="mdi:plus"></ha-icon>Add</button>
+                <select class="store-order-picker" aria-label="${t('catalog_editor.order_picker')}"></select>
+                <button class="store-order-add-button" type="button"><ha-icon icon="mdi:plus"></ha-icon>${t('catalog.add')}</button>
               </div>
             </div>
           </div>
         </ha-expansion-panel>
-        <ha-expansion-panel header="Product defaults" outlined>
+        <ha-expansion-panel header="${t('catalog_editor.panel_defaults')}" outlined>
           <div class="catalog-panel">
-            <ha-select id="layout" label="Layout" naturalMenuWidth fixedMenuPosition>
-              <mwc-list-item value="vertical">Vertical</mwc-list-item>
-              <mwc-list-item value="horizontal">Horizontal</mwc-list-item>
+            <ha-select id="layout" label="${t('editor.layout')}" naturalMenuWidth fixedMenuPosition>
+              <mwc-list-item value="vertical">${t('editor.vertical')}</mwc-list-item>
+              <mwc-list-item value="horizontal">${t('editor.horizontal')}</mwc-list-item>
             </ha-select>
-            <${field} id="image_base" label="Image base path" placeholder="/local/images/shopping-list/"></${field}>
-            <${field} id="list_prefix" label="List prefix (optional)"></${field}>
-            <label class="catalog-toggle"><ha-switch id="enable_quantity"></ha-switch><span>Quantity controls</span></label>
+            <${field} id="image_base" label="${t('catalog_editor.image_base')}" placeholder="/local/images/shopping-list/"></${field}>
+            <${field} id="list_prefix" label="${t('editor.list_prefix_optional')}"></${field}>
+            <label class="catalog-toggle"><ha-switch id="enable_quantity"></ha-switch><span>${t('catalog_editor.quantity_controls')}</span></label>
             <div class="catalog-fields">
-              <${field} id="quantity_step" label="Quantity step" type="number" min="1"></${field}>
-              <${field} id="quantity_max" label="Quantity maximum" type="number" min="1"></${field}>
+              <${field} id="quantity_step" label="${t('editor.quantity_step')}" type="number" min="1"></${field}>
+              <${field} id="quantity_max" label="${t('catalog_editor.quantity_max')}" type="number" min="1"></${field}>
             </div>
-            <label class="catalog-toggle"><ha-switch id="keep_at_zero"></ha-switch><span>Keep items at zero</span></label>
+            <label class="catalog-toggle"><ha-switch id="keep_at_zero"></ha-switch><span>${t('catalog_editor.keep_zero')}</span></label>
           </div>
         </ha-expansion-panel>
       </div>
@@ -2576,10 +3953,13 @@ class ShoppingListCatalogEditor extends HTMLElement {
       picker.allowCustomEntity = false;
     }
     const layout = this.shadowRoot.getElementById('layout');
-    layout.options = [{ value: 'vertical', label: 'Vertical' }, { value: 'horizontal', label: 'Horizontal' }];
-    this.shadowRoot.getElementById('product_order').options = [{ value: 'catalog', label: 'As in the catalog' }, { value: 'name', label: 'By name' }];
-    this.shadowRoot.getElementById('missing_products').options = MISSING_OPTIONS;
-    this.shadowRoot.getElementById('store_sort').options = SORT_OPTIONS;
+    const label = key => localize(this._hass, key);
+    layout.options = [{ value: 'vertical', label: label('editor.vertical') }, { value: 'horizontal', label: label('editor.horizontal') }];
+    this.shadowRoot.getElementById('product_order').options = [
+      { value: 'catalog', label: label('catalog_editor.order_catalog') }, { value: 'name', label: label('catalog_editor.order_name') },
+    ];
+    this.shadowRoot.getElementById('missing_products').options = MISSING_OPTIONS.map(entry => ({ value: entry.value, label: label(entry.key) }));
+    this.shadowRoot.getElementById('store_sort').options = SORT_OPTIONS.map(entry => ({ value: entry.value, label: label(entry.key) }));
     this.shadowRoot.querySelector('.catalog-starter').addEventListener('click', () => this._downloadStarter());
     this.shadowRoot.querySelector('.catalog-edit-products').addEventListener('click', () => this._openProducts());
     this.shadowRoot.querySelector('.catalog-use-source').addEventListener('click', () => {
@@ -2649,7 +4029,7 @@ class ShoppingListCatalogEditor extends HTMLElement {
     this.shadowRoot.getElementById('enable_quantity').checked = options.enable_quantity !== false;
     this.shadowRoot.getElementById('keep_at_zero').checked = options.remove_zero === false;
     this.shadowRoot.getElementById('fixed_columns').checked = config.fixed_columns === true;
-    this.shadowRoot.getElementById('columns').setAttribute('label', config.fixed_columns ? 'Columns' : 'Maximum columns');
+    this.shadowRoot.getElementById('columns').setAttribute('label', localize(this._hass, config.fixed_columns ? 'catalog_editor.columns' : 'catalog_editor.max_columns'));
     for (const option of SHOWN) {
       this.shadowRoot.getElementById(option).checked = config[option] !== false;
     }
@@ -2666,8 +4046,9 @@ class ShoppingListCatalogEditor extends HTMLElement {
     useSource.hidden = !this._detectedSource
       || (this._detectedSource.catalog_attribute || '') === (this._config.catalog_attribute || '');
     useSource.textContent = this._detectedSource?.catalog_attribute
-      ? `Use attribute: ${this._detectedSource.catalog_attribute}` : 'Use category attributes';
-    let message = 'No catalog sensor selected.';
+      ? localize(this._hass, 'catalog_editor.use_attribute', { name: this._detectedSource.catalog_attribute })
+      : localize(this._hass, 'catalog_editor.use_category_attributes');
+    let message = localize(this._hass, 'catalog_editor.no_sensor');
     let level = 'info';
     this._storeCatalog = [];
     if (this._config.catalog_entity) {
@@ -2677,8 +4058,11 @@ class ShoppingListCatalogEditor extends HTMLElement {
         available = groups.map(group => group.name);
         const count = groups.reduce((total, group) => total + group.products.length, 0);
         message = available.length
-          ? `${available.length} ${available.length === 1 ? 'category' : 'categories'}, ${count} ${count === 1 ? 'product' : 'products'}`
-          : 'No category arrays found in this source.';
+          ? localize(this._hass, 'catalog_editor.source_summary', {
+            categories: localize(this._hass, 'catalog_editor.source_categories', { count: available.length }),
+            products: localize(this._hass, 'catalog_editor.source_products', { count }),
+          })
+          : localize(this._hass, 'catalog_editor.no_categories_found');
         level = available.length && count ? 'success' : 'warning';
       } catch (error) {
         message = error.message;
@@ -2743,10 +4127,10 @@ class ShoppingListCatalogEditor extends HTMLElement {
     panel.hidden = !learned;
     if (!learned) return;
     const applied = JSON.stringify(this._config.store_order) === JSON.stringify(learned.order);
-    const trips = `${learned.trips} ${learned.trips === 1 ? 'trip' : 'trips'}`;
+    const trips = localize(this._hass, 'catalog_editor.trips', { count: learned.trips });
     this.shadowRoot.querySelector('.store-order-learned-text').textContent = applied
-      ? `Using the order learned from your last ${trips}.`
-      : `Learned from the order you checked items off in your last ${trips}: ${learned.order.join(', ')}.`;
+      ? localize(this._hass, 'catalog_editor.learned_applied', { trips })
+      : localize(this._hass, 'catalog_editor.learned_offer', { trips, order: learned.order.join(', ') });
     this.shadowRoot.querySelector('.store-order-use-learned').hidden = applied;
   }
 
@@ -2763,9 +4147,9 @@ class ShoppingListCatalogEditor extends HTMLElement {
     const key = entry.toLocaleLowerCase();
     const catalog = this._storeCatalog || [];
     const category = catalog.find(group => group.name.toLocaleLowerCase() === key);
-    if (category) return { category, meta: `Category \u00b7 ${category.products.length} ${category.products.length === 1 ? 'product' : 'products'}` };
+    if (category) return { category, meta: localize(this._hass, 'catalog_editor.entry_category', { count: category.products.length }) };
     const owner = catalog.find(group => [...group.products, ...(group.titles || [])].some(product => product.toLocaleLowerCase() === key));
-    return { meta: owner ? `Product \u00b7 ${owner.name}` : 'Not in the catalog' };
+    return { meta: owner ? localize(this._hass, 'catalog_editor.entry_product', { category: owner.name }) : localize(this._hass, 'catalog_editor.entry_unknown') };
   }
 
   _renderStoreOrder(pickerOnly = false) {
@@ -2781,8 +4165,8 @@ class ShoppingListCatalogEditor extends HTMLElement {
       this._storeOrderSignature = signature;
       this.shadowRoot.querySelector('.store-order-reset').hidden = !Array.isArray(this._config.store_order);
       this.shadowRoot.querySelector('.store-order-hint').textContent = byItem
-        ? 'Items follow this order. Products inside a category follow the catalog order unless you split the category.'
-        : 'Items are grouped in this order and keep their current order inside each category. Split a category to place its products separately.';
+        ? localize(this._hass, 'catalog_editor.order_hint_items')
+        : localize(this._hass, 'catalog_editor.order_hint_categories');
       const list = this.shadowRoot.querySelector('.store-order-list');
       const focus = this._storeOrderFocus;
       this._storeOrderFocus = null;
@@ -2792,12 +4176,12 @@ class ShoppingListCatalogEditor extends HTMLElement {
         (row?.querySelector(`.${focus.className}:not(:disabled)`) || row?.querySelector('button:not(:disabled)'))?.focus();
       }
       const previous = picker.value;
-      const options = [option('Choose a category or product', '')];
+      const options = [option(localize(this._hass, 'catalog_editor.order_picker_placeholder'), '')];
       options[0].disabled = true;
       const categories = catalog.filter(group => !listed.has(group.name.toLocaleLowerCase()));
       if (categories.length) {
         const group = document.createElement('optgroup');
-        group.label = 'Categories';
+        group.label = localize(this._hass, 'catalog_editor.categories');
         group.append(...categories.map(category => option(category.name, category.name)));
         options.push(group);
       }
@@ -2837,7 +4221,7 @@ class ShoppingListCatalogEditor extends HTMLElement {
       this._setStoreOrder(next);
     };
     for (const [direction, offset, iconName] of [['up', -1, 'mdi:arrow-up'], ['down', 1, 'mdi:arrow-down']]) {
-      const move = iconButton(`Move ${entry} ${direction}`, iconName, `store-order-${direction}`);
+      const move = iconButton(localize(this._hass, `catalog_editor.move_${direction}`, { name: entry }), iconName, `store-order-${direction}`);
       move.disabled = index + offset < 0 || index + offset >= order.length;
       move.addEventListener('click', () => {
         const next = [...order];
@@ -2847,7 +4231,7 @@ class ShoppingListCatalogEditor extends HTMLElement {
       tools.append(move);
     }
     if (category?.products.length) {
-      const split = iconButton(`Split ${entry} into products`, 'mdi:arrow-split-horizontal', 'store-order-split');
+      const split = iconButton(localize(this._hass, 'catalog_editor.split', { name: entry }), 'mdi:arrow-split-horizontal', 'store-order-split');
       split.addEventListener('click', () => {
         const listed = new Set(order.map(value => value.toLocaleLowerCase()));
         const products = category.products.filter(product => !listed.has(product.toLocaleLowerCase()));
@@ -2859,7 +4243,7 @@ class ShoppingListCatalogEditor extends HTMLElement {
       spacer.className = 'store-order-spacer';
       tools.append(spacer);
     }
-    const remove = iconButton(`Remove ${entry}`, 'mdi:close', 'store-order-remove');
+    const remove = iconButton(localize(this._hass, 'catalog_editor.remove', { name: entry }), 'mdi:close', 'store-order-remove');
     remove.addEventListener('click', () => {
       edit(order.filter((_, position) => position !== index), Math.min(index, order.length - 2), 'store-order-remove');
     });
@@ -3006,6 +4390,8 @@ class ShoppingListCardEditor extends HTMLElement {
     // each other's helper attribute (`helper` vs `hint`), so we set both.
     const TF = (!customElements.get('ha-textfield') && customElements.get('ha-input'))
       ? 'ha-input' : 'ha-textfield';
+    const t = (key, values, markup) => localizeHtml(this._hass, key, values, markup);
+    const code = text => `<code>${text}</code>`;
 
     this.shadowRoot.innerHTML = `
       <style>
@@ -3097,122 +4483,122 @@ class ShoppingListCardEditor extends HTMLElement {
       <div class="card-config">
         ${!hasTodoEntities ? `
           <div class="info-box">
-            <strong>No to-do lists found.</strong>
-            You need a to-do entity before this card will work.
-            <a href="https://www.home-assistant.io/integrations/todo/" target="_blank" rel="noopener">Learn more</a>
+            <strong>${t('editor.no_todo_title')}</strong>
+            ${t('editor.no_todo_text')}
+            <a href="https://www.home-assistant.io/integrations/todo/" target="_blank" rel="noopener">${t('editor.learn_more')}</a>
           </div>
         ` : ''}
 
-        <ha-expansion-panel outlined expanded header="Content" data-panel="content">
+        <ha-expansion-panel outlined expanded header="${t('editor.panel_content')}" data-panel="content">
           <div class="panel-body">
-            <ha-entity-picker id="todo_list" label="To-do list entity" required ${this._productDefaults ? 'hidden' : ''}></ha-entity-picker>
+            <ha-entity-picker id="todo_list" label="${t('editor.todo_entity')}" required ${this._productDefaults ? 'hidden' : ''}></ha-entity-picker>
             <div class="row">
-              <${TF} id="title" label="Title" required></${TF}>
-              <${TF} id="subtitle" label="Subtitle"></${TF}>
+              <${TF} id="title" label="${t('editor.title')}" required></${TF}>
+              <${TF} id="subtitle" label="${t('editor.subtitle')}"></${TF}>
             </div>
             <div class="types-field">
-              <span class="types-label">Variants</span>
+              <span class="types-label">${t('editor.variants')}</span>
               <shopping-list-variants-editor id="types"></shopping-list-variants-editor>
             </div>
-            <ha-select id="types_sort" label="Sort types" naturalMenuWidth fixedMenuPosition>
-              <mwc-list-item value="none">As listed</mwc-list-item>
-              <mwc-list-item value="asc">Alphabetical (A-Z)</mwc-list-item>
-              <mwc-list-item value="desc">Alphabetical (Z-A)</mwc-list-item>
+            <ha-select id="types_sort" label="${t('editor.types_sort')}" naturalMenuWidth fixedMenuPosition>
+              <mwc-list-item value="none">${t('editor.sort_as_listed')}</mwc-list-item>
+              <mwc-list-item value="asc">${t('editor.sort_asc')}</mwc-list-item>
+              <mwc-list-item value="desc">${t('editor.sort_desc')}</mwc-list-item>
             </ha-select>
             <ha-picture-upload id="image_upload"></ha-picture-upload>
             <div class="image-fallback">
-              <${TF} id="image" label="Image URL (optional)" placeholder="/local/... or https://..."></${TF}>
-              <${TF} id="image_base" label="Image base path (optional)" placeholder="/local/images/shopping-list/"></${TF}>
-              <div class="hint">Upload an image above or paste a URL. Or set a base path and the card will try <code>title.png</code> in several variants (dash, underscore, space, joined) from the title.</div>
+              <${TF} id="image" label="${t('editor.image_url_optional')}" placeholder="${t('editor.image_url_placeholder')}"></${TF}>
+              <${TF} id="image_base" label="${t('editor.image_base_optional')}" placeholder="/local/images/shopping-list/"></${TF}>
+              <div class="hint">${t('editor.image_hint', {}, { file: code('title.png') })}</div>
             </div>
-            <${TF} id="list_prefix" label="List prefix (optional)" placeholder="e.g. Dairy" helper="Stored in the list as 'Prefix - Title' for category sorting; display is unchanged." hint="Stored in the list as 'Prefix - Title' for category sorting; display is unchanged."></${TF}>
+            <${TF} id="list_prefix" label="${t('editor.list_prefix_optional')}" placeholder="${t('editor.list_prefix_placeholder')}" helper="${t('editor.list_prefix_helper')}" hint="${t('editor.list_prefix_helper')}"></${TF}>
           </div>
         </ha-expansion-panel>
 
-        <ha-expansion-panel outlined header="Layout &amp; Display" data-panel="layout">
+        <ha-expansion-panel outlined header="${t('editor.panel_layout')}" data-panel="layout">
           <div class="panel-body">
-            <ha-select id="layout" label="Layout" naturalMenuWidth fixedMenuPosition>
-              <mwc-list-item value="horizontal">Horizontal</mwc-list-item>
-              <mwc-list-item value="vertical">Vertical</mwc-list-item>
+            <ha-select id="layout" label="${t('editor.layout')}" naturalMenuWidth fixedMenuPosition>
+              <mwc-list-item value="horizontal">${t('editor.horizontal')}</mwc-list-item>
+              <mwc-list-item value="vertical">${t('editor.vertical')}</mwc-list-item>
             </ha-select>
             <label class="toggle-row">
               <ha-switch id="show_name"></ha-switch>
               <div class="toggle-text">
-                <span class="toggle-title">Show title and subtitle</span>
-                <span class="toggle-desc">Turn off for an icon-only card.</span>
+                <span class="toggle-title">${t('editor.show_name')}</span>
+                <span class="toggle-desc">${t('editor.show_name_desc')}</span>
               </div>
             </label>
             <label class="toggle-row">
               <ha-switch id="colorize_background"></ha-switch>
               <div class="toggle-text">
-                <span class="toggle-title">Tint background when on</span>
-                <span class="toggle-desc">Subtle wash of the on-color across the card.</span>
+                <span class="toggle-title">${t('editor.colorize')}</span>
+                <span class="toggle-desc">${t('editor.colorize_desc')}</span>
               </div>
             </label>
           </div>
         </ha-expansion-panel>
 
-        <ha-expansion-panel outlined header="Icons &amp; Colors" data-panel="icons">
+        <ha-expansion-panel outlined header="${t('editor.panel_icons')}" data-panel="icons">
           <div class="panel-body">
             <div class="color-group">
-              <span class="color-group-label">Off state</span>
-              <ha-icon-picker id="off_icon" label="Off icon"></ha-icon-picker>
+              <span class="color-group-label">${t('editor.off_state')}</span>
+              <ha-icon-picker id="off_icon" label="${t('editor.off_icon')}"></ha-icon-picker>
               <div class="color-row">
-                <${TF} id="off_color" label="Off color"></${TF}>
-                <input type="color" class="swatch" id="off_color_picker" title="Pick off color" />
+                <${TF} id="off_color" label="${t('editor.off_color')}"></${TF}>
+                <input type="color" class="swatch" id="off_color_picker" title="${t('editor.pick_off_color')}" />
               </div>
             </div>
             <div class="color-group">
-              <span class="color-group-label">On state</span>
-              <ha-icon-picker id="on_icon" label="On icon"></ha-icon-picker>
+              <span class="color-group-label">${t('editor.on_state')}</span>
+              <ha-icon-picker id="on_icon" label="${t('editor.on_icon')}"></ha-icon-picker>
               <div class="color-row">
-                <${TF} id="on_color" label="On color"></${TF}>
-                <input type="color" class="swatch" id="on_color_picker" title="Pick on color" />
+                <${TF} id="on_color" label="${t('editor.on_color')}"></${TF}>
+                <input type="color" class="swatch" id="on_color_picker" title="${t('editor.pick_on_color')}" />
               </div>
             </div>
             <div class="hint">
-              Use an HA color name (<code>red</code>, <code>blue</code>, <code>green</code>...) to follow the theme, or a <code>#hex</code> value.
+              ${t('editor.color_hint', {}, { names: `${code('red')}, ${code('blue')}, ${code('green')}`, hex: code('#hex') })}
             </div>
           </div>
         </ha-expansion-panel>
 
-        <ha-expansion-panel outlined header="Behavior" data-panel="behavior">
+        <ha-expansion-panel outlined header="${t('editor.panel_behavior')}" data-panel="behavior">
           <div class="panel-body">
             <label class="toggle-row">
               <ha-switch id="enable_quantity"></ha-switch>
               <div class="toggle-text">
-                <span class="toggle-title">Enable quantity</span>
-                <span class="toggle-desc">Show + / - buttons to track how many of this item you need.</span>
+                <span class="toggle-title">${t('editor.enable_quantity')}</span>
+                <span class="toggle-desc">${t('editor.enable_quantity_desc')}</span>
               </div>
             </label>
             <div class="row">
-              <${TF} id="quantity_step" label="Quantity step" type="number" min="1" max="99" helper="How much +/- adjusts" hint="How much +/- adjusts"></${TF}>
-              <${TF} id="quantity_max" label="Quantity max" type="number" min="1" max="999" helper="Optional cap" hint="Optional cap"></${TF}>
+              <${TF} id="quantity_step" label="${t('editor.quantity_step')}" type="number" min="1" max="99" helper="${t('editor.quantity_step_helper')}" hint="${t('editor.quantity_step_helper')}"></${TF}>
+              <${TF} id="quantity_max" label="${t('editor.quantity_max')}" type="number" min="1" max="999" helper="${t('editor.quantity_max_helper')}" hint="${t('editor.quantity_max_helper')}"></${TF}>
             </div>
             <label class="toggle-row">
               <ha-switch id="keep_at_zero"></ha-switch>
               <div class="toggle-text">
-                <span class="toggle-title">Keep item at zero</span>
-                <span class="toggle-desc">Keep the item as "Name (0)" instead of deleting it, and always show the quantity in parentheses.</span>
+                <span class="toggle-title">${t('editor.keep_zero')}</span>
+                <span class="toggle-desc">${t('editor.keep_zero_desc')}</span>
               </div>
             </label>
-            <ha-select id="hold_action" label="Hold action" naturalMenuWidth fixedMenuPosition>
-              <mwc-list-item value="default">Remove item (default)</mwc-list-item>
-              <mwc-list-item value="more-info">Open more-info</mwc-list-item>
-              <mwc-list-item value="none">None</mwc-list-item>
+            <ha-select id="hold_action" label="${t('editor.hold_action')}" naturalMenuWidth fixedMenuPosition>
+              <mwc-list-item value="default">${t('editor.hold_remove')}</mwc-list-item>
+              <mwc-list-item value="more-info">${t('editor.hold_more_info')}</mwc-list-item>
+              <mwc-list-item value="none">${t('editor.hold_none')}</mwc-list-item>
             </ha-select>
             <label class="toggle-row">
               <ha-switch id="haptic"></ha-switch>
               <div class="toggle-text">
-                <span class="toggle-title">Haptic feedback</span>
-                <span class="toggle-desc">Short vibration on tap and hold (mobile only).</span>
+                <span class="toggle-title">${t('editor.haptic')}</span>
+                <span class="toggle-desc">${t('editor.haptic_desc')}</span>
               </div>
             </label>
             <label class="toggle-row">
               <ha-switch id="show_undo"></ha-switch>
               <div class="toggle-text">
-                <span class="toggle-title">Undo button</span>
-                <span class="toggle-desc">Briefly show an Undo button on the card after removing an item.</span>
+                <span class="toggle-title">${t('editor.undo')}</span>
+                <span class="toggle-desc">${t('editor.undo_desc')}</span>
               </div>
             </label>
           </div>
@@ -3273,18 +4659,18 @@ class ShoppingListCardEditor extends HTMLElement {
     // old one, then normalize the event shape.
     const SELECT_OPTIONS = {
       layout: [
-        { value: 'horizontal', label: 'Horizontal' },
-        { value: 'vertical', label: 'Vertical' },
+        { value: 'horizontal', label: localize(this._hass, 'editor.horizontal') },
+        { value: 'vertical', label: localize(this._hass, 'editor.vertical') },
       ],
       hold_action: [
-        { value: 'default', label: 'Remove item (default)' },
-        { value: 'more-info', label: 'Open more-info' },
-        { value: 'none', label: 'None' },
+        { value: 'default', label: localize(this._hass, 'editor.hold_remove') },
+        { value: 'more-info', label: localize(this._hass, 'editor.hold_more_info') },
+        { value: 'none', label: localize(this._hass, 'editor.hold_none') },
       ],
       types_sort: [
-        { value: 'none', label: 'As listed' },
-        { value: 'asc', label: 'Alphabetical (A-Z)' },
-        { value: 'desc', label: 'Alphabetical (Z-A)' },
+        { value: 'none', label: localize(this._hass, 'editor.sort_as_listed') },
+        { value: 'asc', label: localize(this._hass, 'editor.sort_asc') },
+        { value: 'desc', label: localize(this._hass, 'editor.sort_desc') },
       ],
     };
     this.shadowRoot.querySelectorAll('ha-select').forEach(el => {
@@ -3352,6 +4738,7 @@ class ShoppingListCardEditor extends HTMLElement {
 
   _renderModeSelector() {
     const container = document.createElement('div');
+    const t = key => localizeHtml(this._hass, key);
     container.innerHTML = `
       <style>
         .card-mode { min-width: 0; padding: 0; margin: 0 0 16px; border: 0; }
@@ -3364,10 +4751,10 @@ class ShoppingListCardEditor extends HTMLElement {
         .card-mode input:focus-visible + span { outline: 2px solid var(--primary-color); outline-offset: 2px; }
       </style>
       <fieldset class="card-mode">
-        <legend>Card mode</legend>
+        <legend>${t('editor.card_mode')}</legend>
         <div class="card-mode-options">
-          <label><input type="radio" name="card-mode" value="single"><span>Single</span></label>
-          <label><input type="radio" name="card-mode" value="catalog"><span>Catalog</span></label>
+          <label><input type="radio" name="card-mode" value="single"><span>${t('editor.mode_single')}</span></label>
+          <label><input type="radio" name="card-mode" value="catalog"><span>${t('editor.mode_catalog')}</span></label>
         </div>
       </fieldset>
     `;
