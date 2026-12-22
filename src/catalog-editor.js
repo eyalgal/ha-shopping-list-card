@@ -63,7 +63,7 @@ class ShoppingListCatalogEditor extends HTMLElement {
         :host { display: block; min-width: 0; }
         .catalog-form { display: flex; flex-direction: column; gap: 12px; }
         ha-expansion-panel { border: 1px solid var(--divider-color); border-radius: 8px; --expansion-panel-summary-padding: 0 16px; --expansion-panel-content-padding: 0; }
-        .catalog-panel { display: grid; gap: 16px; padding: 0 16px 16px; }
+        .catalog-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 0 16px 16px; }
         ha-entity-picker, ha-textfield, ha-input, ha-select { display: block; width: 100%; min-width: 0; }
         .catalog-fields { display: flex; gap: 12px; flex-wrap: wrap; }
         .catalog-fields > * { flex: 1 1 120px; min-width: 0; }
@@ -80,7 +80,7 @@ class ShoppingListCatalogEditor extends HTMLElement {
         .catalog-setup-actions button, .catalog-setup-actions a { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 4px 8px; border: 0; border-radius: 4px; background: transparent; color: var(--primary-color); font: inherit; font-size: 13px; text-decoration: none; cursor: pointer; }
         .catalog-setup-actions button:focus-visible, .catalog-setup-actions a:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
         .catalog-setup-actions ha-icon { --mdc-icon-size: 20px; }
-        .store-order { display: grid; gap: 6px; }
+        .store-order { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
         .store-order-head { display: flex; align-items: center; gap: 8px; }
         .store-order-title { flex: 1; font-size: 14px; font-weight: 500; color: var(--primary-text-color); }
         .store-order-hint { margin: 0; font-size: 12px; color: var(--secondary-text-color); }

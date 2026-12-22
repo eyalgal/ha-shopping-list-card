@@ -22,6 +22,7 @@ The check command lints, builds, and runs the regression tests. The root `shoppi
 | `src/editor.js`, `src/variants-editor.js` | Public visual editor and variant rows |
 | `src/catalog-card.js`, `src/catalog-model.js`, `src/catalog-editor.js` | Catalog rendering, source validation, and configuration |
 | `src/card-defaults.js`, `src/card-styles.js` | Defaults and styling |
+| `src/localize.js`, `src/translations/` | Language choice and one text table per language |
 
 ## Browser Fixtures
 
@@ -35,6 +36,10 @@ Tests use mocked Home Assistant services and never connect to a real shopping li
 Add `&lang=nl` (or `?lang=nl` on its own) to any fixture to render the card in another Home Assistant language.
 
 The fixtures render the actual built card with fake list data and simulated Home Assistant controls. They are not a substitute for installed-card or physical-device testing. Use synthetic products for documentation screenshots; do not expose household lists or credentials.
+
+## Adding a Language
+
+Copy `src/translations/en.js` to a file named after the Home Assistant language code, such as `it.js`, and translate every text. Keep each `{placeholder}` and provide both `_one` and `_other` forms where English has them. Use Home Assistant's own terms for that language where they exist. Then import the table in `src/localize.js` and add it to the list in `tests/localize.test.mjs`, which checks that no text or placeholder is missing.
 
 ## Release Device Checks
 

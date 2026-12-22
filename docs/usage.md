@@ -194,4 +194,6 @@ This protection is not a transaction across devices. Simultaneous edits on separ
 
 ## Languages
 
+<img src="images/languages-card.png" alt="The catalog card in Dutch: Boodschappen with Producten zoeken, Op de lijst and Voorgesteld, quick add suggesting Appel and Zoete aardappel, and a Nog niet in de catalogus section with Hummus and Tortilla" width="720"/>
+
 The card and its visual editors follow the language set in your Home Assistant profile. English, Dutch, French, German, Spanish, and Swedish are included; other languages fall back to English. Product names, titles, and category names come from your configuration and are never translated. Configuration errors and catalog source errors are in English.
