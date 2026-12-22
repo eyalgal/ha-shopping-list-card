@@ -945,10 +945,10 @@ var es = {
   'catalog_editor.walk_order': 'Orden de recorrido',
   'catalog_editor.use_catalog_order': 'Usar orden del catálogo',
   'catalog_editor.use_learned_order': 'Usar orden aprendido',
-  'catalog_editor.trips_one': '{count} compra',
-  'catalog_editor.trips_other': '{count} compras',
-  'catalog_editor.learned_applied': 'Usando el orden aprendido de tus compras recientes ({trips}).',
-  'catalog_editor.learned_offer': 'Aprendido del orden en que marcaste los artículos en tus compras recientes ({trips}): {order}.',
+  'catalog_editor.trips_one': 'tu última compra',
+  'catalog_editor.trips_other': 'tus últimas {count} compras',
+  'catalog_editor.learned_applied': 'Usando el orden aprendido de {trips}.',
+  'catalog_editor.learned_offer': 'Aprendido del orden en que marcaste los artículos en {trips}: {order}.',
   'catalog_editor.order_hint_items': 'Los artículos siguen este orden. Los productos de una categoría siguen el orden del catálogo, salvo que dividas la categoría.',
   'catalog_editor.order_hint_categories': 'Los artículos se agrupan en este orden y mantienen su orden actual dentro de cada categoría. Divide una categoría para colocar sus productos por separado.',
   'catalog_editor.order_picker': 'Categoría o producto para añadir',
@@ -3814,7 +3814,7 @@ class ShoppingListCatalogEditor extends HTMLElement {
         :host { display: block; min-width: 0; }
         .catalog-form { display: flex; flex-direction: column; gap: 12px; }
         ha-expansion-panel { border: 1px solid var(--divider-color); border-radius: 8px; --expansion-panel-summary-padding: 0 16px; --expansion-panel-content-padding: 0; }
-        .catalog-panel { display: grid; gap: 16px; padding: 0 16px 16px; }
+        .catalog-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 0 16px 16px; }
         ha-entity-picker, ha-textfield, ha-input, ha-select { display: block; width: 100%; min-width: 0; }
         .catalog-fields { display: flex; gap: 12px; flex-wrap: wrap; }
         .catalog-fields > * { flex: 1 1 120px; min-width: 0; }
@@ -3831,7 +3831,7 @@ class ShoppingListCatalogEditor extends HTMLElement {
         .catalog-setup-actions button, .catalog-setup-actions a { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 4px 8px; border: 0; border-radius: 4px; background: transparent; color: var(--primary-color); font: inherit; font-size: 13px; text-decoration: none; cursor: pointer; }
         .catalog-setup-actions button:focus-visible, .catalog-setup-actions a:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
         .catalog-setup-actions ha-icon { --mdc-icon-size: 20px; }
-        .store-order { display: grid; gap: 6px; }
+        .store-order { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
         .store-order-head { display: flex; align-items: center; gap: 8px; }
         .store-order-title { flex: 1; font-size: 14px; font-weight: 500; color: var(--primary-text-color); }
         .store-order-hint { margin: 0; font-size: 12px; color: var(--secondary-text-color); }
@@ -6193,7 +6193,7 @@ if (!customElements.get('shopping-list-catalog')) {
  */
 
 
-const CARD_VERSION = '3.4.0';
+const CARD_VERSION = '3.5.0';
 
 function escapeHtml(str) {
   if (str == null) return '';

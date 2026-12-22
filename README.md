@@ -26,6 +26,7 @@ With the companion [Shopping List Catalog](https://github.com/eyalgal/ha-shoppin
 - **Sort by store:** one tap puts the to-do list in your walk order, by category or by item, with an optional automatic sort.
 - **Edit products in Home Assistant:** with Shopping List Catalog, keep one catalog per store and edit it from the card editor.
 - **Shared across dashboards:** selections stay in your existing to-do integration, with live updates through Home Assistant.
+- **Your language:** the card and its editor follow your Home Assistant language, in English, Dutch, French, German, Spanish, and Swedish.
 
 ## Get Started
 

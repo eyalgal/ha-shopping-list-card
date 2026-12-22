@@ -22,7 +22,7 @@ import './catalog-card.js';
 import './undo-control.js';
 import { cardLanguage, localize } from './localize.js';
 
-const CARD_VERSION = '3.4.0';
+const CARD_VERSION = '3.5.0';
 
 function escapeHtml(str) {
   if (str == null) return '';
