@@ -117,7 +117,7 @@ export default {
   'catalog.request_failed': 'Algo salió mal. Inténtalo de nuevo.',
 
   'editor.card_mode': 'Modo de tarjeta',
-  'editor.mode_single': 'Individual',
+  'editor.mode_single': 'Un solo artículo',
   'editor.mode_catalog': 'Catálogo',
   'editor.no_todo_title': 'No se encontraron listas de tareas.',
   'editor.no_todo_text': 'Necesitas una entidad de tareas para que esta tarjeta funcione.',

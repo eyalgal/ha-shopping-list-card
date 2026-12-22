@@ -117,7 +117,7 @@ export default {
   'catalog.request_failed': 'Något gick fel. Försök igen.',
 
   'editor.card_mode': 'Kortläge',
-  'editor.mode_single': 'Enskild',
+  'editor.mode_single': 'Enskild artikel',
   'editor.mode_catalog': 'Katalog',
   'editor.no_todo_title': 'Inga att göra-listor hittades.',
   'editor.no_todo_text': 'Du behöver en att göra-entitet för att kortet ska fungera.',

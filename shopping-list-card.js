@@ -832,7 +832,7 @@ var es = {
   'catalog.request_failed': 'Algo salió mal. Inténtalo de nuevo.',
 
   'editor.card_mode': 'Modo de tarjeta',
-  'editor.mode_single': 'Individual',
+  'editor.mode_single': 'Un solo artículo',
   'editor.mode_catalog': 'Catálogo',
   'editor.no_todo_title': 'No se encontraron listas de tareas.',
   'editor.no_todo_text': 'Necesitas una entidad de tareas para que esta tarjeta funcione.',
@@ -1741,7 +1741,7 @@ var sv = {
   'catalog.request_failed': 'Något gick fel. Försök igen.',
 
   'editor.card_mode': 'Kortläge',
-  'editor.mode_single': 'Enskild',
+  'editor.mode_single': 'Enskild artikel',
   'editor.mode_catalog': 'Katalog',
   'editor.no_todo_title': 'Inga att göra-listor hittades.',
   'editor.no_todo_text': 'Du behöver en att göra-entitet för att kortet ska fungera.',
