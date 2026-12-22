@@ -1,4 +1,5 @@
 import { matchItem } from './item-model.js';
+import { localize } from './localize.js';
 
 const stores = new WeakMap();
 const UNDO_TIMEOUT = 10000;
@@ -72,10 +73,10 @@ class TodoStore {
   }
 
   _availabilityError() {
-    if (this.hass.connected === false) return 'Disconnected from Home Assistant.';
+    if (this.hass.connected === false) return localize(this.hass, 'store.disconnected');
     const entity = this.hass.states?.[this.entityId];
-    if (!entity) return `Entity not found: ${this.entityId}`;
-    if (entity.state === 'unavailable' || entity.state === 'unknown') return 'The to-do list is unavailable.';
+    if (!entity) return localize(this.hass, 'store.entity_not_found', { entity: this.entityId });
+    if (entity.state === 'unavailable' || entity.state === 'unknown') return localize(this.hass, 'store.list_unavailable');
     return null;
   }
 
@@ -131,7 +132,7 @@ class TodoStore {
       if (!current()) return;
       this._subscription = null;
       this.status = 'reconnecting';
-      this.error = 'Live updates are unavailable. Reconnecting...';
+      this.error = localize(this.hass, 'store.live_unavailable');
       this._scheduleRetry();
       this._notify();
       void this._fetch().catch(() => {});
@@ -193,7 +194,7 @@ class TodoStore {
   }
 
   async _fetch(minimumWriteRevision = 0) {
-    if (!this._current(this._generation)) throw new Error(this.error || 'The to-do list is unavailable.');
+    if (!this._current(this._generation)) throw new Error(this.error || localize(this.hass, 'store.list_unavailable'));
     if (this._request) {
       if (this._request.writeRevision >= minimumWriteRevision) return this._request.promise;
       await this._request.promise.catch(() => {});
@@ -209,13 +210,13 @@ class TodoStore {
       try {
         const result = await this.hass.callWS({ type: 'todo/item/list', entity_id: this.entityId });
         if (!this._current(request.generation)) return this.items;
-        if (!Array.isArray(result?.items)) throw new Error('Home Assistant returned an invalid to-do list.');
+        if (!Array.isArray(result?.items)) throw new Error(localize(this.hass, 'store.invalid_list'));
         this._confirmedWriteRevision = Math.max(this._confirmedWriteRevision, request.writeRevision);
         if (request.revision === this._revision) {
           this._setItems(result.items);
           this._revision++;
           this.status = this._subscription?.received ? 'ready' : 'reconnecting';
-          this.error = this.status === 'ready' ? null : 'Live updates are reconnecting...';
+          this.error = this.status === 'ready' ? null : localize(this.hass, 'store.live_reconnecting');
           if (this.status === 'ready') this._clearRetry();
           this._notify();
         }
@@ -223,7 +224,7 @@ class TodoStore {
       } catch (error) {
         if (this._current(request.generation)) {
           this.status = 'error';
-          this.error = 'Could not refresh the to-do list. Retrying...';
+          this.error = localize(this.hass, 'store.refresh_retrying');
           this._scheduleRetry();
           this._notify();
         }
@@ -289,13 +290,13 @@ class TodoStore {
   _restoreAction(record) {
     const features = this.hass.states?.[this.entityId]?.attributes?.supported_features;
     const supports = feature => features === undefined || (features & feature) !== 0;
-    const changed = () => new Error('The list changed since this removal. Undo will not overwrite an existing item.');
+    const changed = () => new Error(localize(this.hass, 'store.undo_changed'));
     if (record.after !== undefined) {
       const current = this._allItems.find(item => record.item.uid
         ? item.uid === record.item.uid : item.summary === record.after);
       if (!current || current.status !== 'needs_action' || current.summary !== record.after
         || current.description !== record.item.description || current.due !== record.item.due) throw changed();
-      if (!supports(4)) throw new Error('This list no longer supports restoring item quantities.');
+      if (!supports(4)) throw new Error(localize(this.hass, 'store.undo_no_quantities'));
       return {
         key: record.key, record, service: 'update_item',
         data: { item: current.uid || current.summary, rename: record.item.summary },
@@ -305,15 +306,15 @@ class TodoStore {
     }
     if (matchItem(this.items, record.key, {}).present
       || (record.item.uid && this._allItems.some(item => item.uid === record.item.uid))) throw changed();
-    if (!supports(1)) throw new Error('This list does not support restoring removed items.');
+    if (!supports(1)) throw new Error(localize(this.hass, 'store.undo_no_restore'));
     const data = { item: record.item.summary };
     if (record.item.description != null) {
-      if (!supports(64)) throw new Error('This list no longer supports restoring item descriptions.');
+      if (!supports(64)) throw new Error(localize(this.hass, 'store.undo_no_descriptions'));
       data.description = record.item.description;
     }
     if (record.item.due != null) {
       const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(record.item.due);
-      if (!supports(dateOnly ? 16 : 32)) throw new Error('This list no longer supports restoring item due dates.');
+      if (!supports(dateOnly ? 16 : 32)) throw new Error(localize(this.hass, 'store.undo_no_due_dates'));
       data[dateOnly ? 'due_date' : 'due_datetime'] = record.item.due;
     }
     return {
@@ -323,7 +324,7 @@ class TodoStore {
   }
 
   async undoLastRemoval(expectedId = this._undo?.id) {
-    if (!this.ready) throw new Error(this.error || 'Wait for the to-do list to reconnect.');
+    if (!this.ready) throw new Error(this.error || localize(this.hass, 'store.wait_reconnect'));
     if (!this._undo || this._undo.id !== expectedId || this._undoBusy || this.pending.size) return false;
     const batch = this._undo;
     const generation = this._generation;
@@ -333,7 +334,7 @@ class TodoStore {
     try {
       if (this._request) await this._request.promise;
       await this._fetch();
-      if (!this._current(generation)) throw new Error('The list connection changed. Refresh before trying Undo again.');
+      if (!this._current(generation)) throw new Error(localize(this.hass, 'store.undo_connection_changed'));
       actions = batch.records.map(record => this._restoreAction(record));
       return await this.execute(actions.map(action => action.key), () => actions, { isUndo: true });
     } finally {
@@ -354,7 +355,7 @@ class TodoStore {
 
   // Moves items one at a time, since each move is relative to the list after the previous one.
   async move(planSteps) {
-    if (!this.ready) throw new Error(this.error || 'Wait for the to-do list to reconnect.');
+    if (!this.ready) throw new Error(this.error || localize(this.hass, 'store.wait_reconnect'));
     if (this._undoBusy || this.pending.size) return null;
     const steps = planSteps(this.items);
     if (!steps.length) return 0;
@@ -364,7 +365,7 @@ class TodoStore {
     this._notify();
     try {
       for (const step of steps) {
-        if (!this._current(generation)) throw new Error('The list connection changed while sorting.');
+        if (!this._current(generation)) throw new Error(localize(this.hass, 'store.sort_connection_changed'));
         await hass.callWS({ type: 'todo/item/move', entity_id: this.entityId, ...step });
       }
       return steps.length;
@@ -379,7 +380,7 @@ class TodoStore {
   }
 
   async execute(keys, createActions, { isUndo = false } = {}) {
-    if (!this.ready) throw new Error(this.error || 'Wait for the to-do list to reconnect.');
+    if (!this.ready) throw new Error(this.error || localize(this.hass, 'store.wait_reconnect'));
     if (this._undoBusy && !isUndo) return false;
     if (keys.some(key => this.pending.has(key))) return false;
     const actions = createActions(this.items).filter(Boolean);
@@ -399,21 +400,21 @@ class TodoStore {
     try {
       const outcomes = await Promise.allSettled(actions.map(action => Promise.resolve().then(() =>
         hass.callService('todo', action.service, { entity_id: this.entityId, ...action.data }))));
-      if (!this._current(generation)) throw new Error('The list connection changed during the update.');
+      if (!this._current(generation)) throw new Error(localize(hass, 'store.update_connection_changed'));
       const failures = outcomes.filter(outcome => outcome.status === 'rejected');
       const writeRevision = ++this._writeRevision;
       if (failures.length || !actions.every(action => action.confirmed(this.items))) {
         await this._fetch(writeRevision);
       }
-      if (!this._current(generation)) throw new Error('The list connection changed during the update.');
+      if (!this._current(generation)) throw new Error(localize(hass, 'store.update_connection_changed'));
       if (!isUndo) this._rememberRemoval(actions, removals, outcomes, sequence);
       if (failures.length) {
-        const detail = failures[0].reason?.message || 'Home Assistant rejected the request.';
-        throw new Error(`Could not update ${failures.length} item(s). ${detail}`);
+        const detail = failures[0].reason?.message || localize(hass, 'store.request_rejected');
+        throw new Error(localize(hass, 'store.update_failed', { count: failures.length, detail }));
       }
       if (!actions.every(action => action.confirmed(this.items))) {
         this.status = 'error';
-        this.error = 'The update is not confirmed. Refresh the list before trying again.';
+        this.error = localize(hass, 'store.update_unconfirmed');
         throw new Error(this.error);
       }
       return true;

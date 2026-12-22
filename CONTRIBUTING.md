@@ -32,6 +32,8 @@ Tests use mocked Home Assistant services and never connect to a real shopping li
 - `tests/browser.html?editor`: Single variants editor.
 - `tests/browser.html`: Single product cards.
 
+Add `&lang=nl` (or `?lang=nl` on its own) to any fixture to render the card in another Home Assistant language.
+
 The fixtures render the actual built card with fake list data and simulated Home Assistant controls. They are not a substitute for installed-card or physical-device testing. Use synthetic products for documentation screenshots; do not expose household lists or credentials.
 
 ## Release Device Checks

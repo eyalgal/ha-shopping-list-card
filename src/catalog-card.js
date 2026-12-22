@@ -4,15 +4,18 @@ import { buildName, matchItem, planListAddition } from './item-model.js';
 import { MOVE_TODO_ITEM, STORE_SORT_MODES, planStoreSort, readStoreCatalog } from './store-sort.js';
 import './catalog-editor.js';
 import './undo-control.js';
+import { cardLanguage, localize, localizeElements } from './localize.js';
 
 const MISSING_MODES = ['bottom', 'suggested', 'button', 'hidden'];
 const AUTO_SORT_DELAY = 800;
 const SORT_MESSAGE_TIMEOUT = 4000;
 
-function shortDate(value) {
+function shortDate(value, language) {
   const [year, month, day] = String(value).split('-').map(Number);
   const date = new Date(year, month - 1, day);
-  return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  if (Number.isNaN(date.getTime())) return String(value);
+  try { return date.toLocaleDateString(language, { month: 'short', day: 'numeric' }); }
+  catch { return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
 }
 
 function textButton(label, iconName, className) {
@@ -27,11 +30,15 @@ function textButton(label, iconName, className) {
   return button;
 }
 
-function suggestionText(info) {
+function suggestionText(hass, info) {
   const every = Number(info.every) || 0;
   const since = Number(info.since) || 0;
-  const usual = every === 7 ? 'weekly' : every === 1 ? 'daily' : `every ${every} days`;
-  return `Suggested: you usually buy this ${usual}, last bought ${since} ${since === 1 ? 'day' : 'days'} ago`;
+  const frequency = every === 7 ? localize(hass, 'catalog.suggestion_weekly')
+    : every === 1 ? localize(hass, 'catalog.suggestion_daily')
+      : localize(hass, 'catalog.suggestion_every', { count: every });
+  return localize(hass, 'catalog.suggestion', {
+    frequency, since: localize(hass, 'catalog.suggestion_since', { count: since }),
+  });
 }
 
 class ShoppingListCatalogCard extends HTMLElement {
@@ -158,38 +165,38 @@ class ShoppingListCatalogCard extends HTMLElement {
       <div class="catalog-header">
         <h2 class="catalog-title"></h2>
         <span class="catalog-counter" aria-live="polite"></span>
-        <button class="catalog-icon-button catalog-add-toggle" type="button" aria-label="Add item to shopping list" title="Add item to shopping list" aria-expanded="false" aria-controls="catalog-add-form"><ha-icon icon="mdi:plus"></ha-icon></button>
-        <button class="catalog-icon-button catalog-open-list" type="button" aria-label="Open shopping list" title="Open shopping list" aria-expanded="false" aria-controls="catalog-list-panel"><ha-icon icon="mdi:format-list-checks"></ha-icon></button>
+        <button class="catalog-icon-button catalog-add-toggle" type="button" data-l10n-label="catalog.add_item_to_list" aria-label="Add item to shopping list" title="Add item to shopping list" aria-expanded="false" aria-controls="catalog-add-form"><ha-icon icon="mdi:plus"></ha-icon></button>
+        <button class="catalog-icon-button catalog-open-list" type="button" data-l10n-label="catalog.open_list" aria-label="Open shopping list" title="Open shopping list" aria-expanded="false" aria-controls="catalog-list-panel"><ha-icon icon="mdi:format-list-checks"></ha-icon></button>
       </div>
       <div class="catalog-toolbar">
-        <label class="catalog-search"><ha-icon icon="mdi:magnify"></ha-icon><input type="search" aria-label="Search catalog" placeholder="Search products" autocomplete="off"><button class="catalog-icon-button catalog-clear-search" type="button" aria-label="Clear search" title="Clear search" hidden><ha-icon icon="mdi:close"></ha-icon></button></label>
-        <label class="catalog-on-list catalog-only-on-list"><input type="checkbox">On list</label>
-        <label class="catalog-on-list catalog-only-suggested" hidden title="Products you usually buy around now"><input type="checkbox">Suggested</label>
+        <label class="catalog-search"><ha-icon icon="mdi:magnify"></ha-icon><input type="search" data-l10n-label="catalog.search_label" data-l10n-placeholder="catalog.search_placeholder" aria-label="Search catalog" placeholder="Search products" autocomplete="off"><button class="catalog-icon-button catalog-clear-search" type="button" data-l10n-label="catalog.clear_search" aria-label="Clear search" title="Clear search" hidden><ha-icon icon="mdi:close"></ha-icon></button></label>
+        <label class="catalog-on-list catalog-only-on-list"><input type="checkbox"><span data-l10n="catalog.on_list">On list</span></label>
+        <label class="catalog-on-list catalog-only-suggested" hidden data-l10n-title="catalog.suggested_hint" title="Products you usually buy around now"><input type="checkbox"><span data-l10n="catalog.suggested">Suggested</span></label>
         <button class="catalog-missing-toggle" type="button" aria-expanded="false" aria-controls="catalog-missing" hidden><ha-icon icon="mdi:cart-plus"></ha-icon><span class="catalog-missing-toggle-text"></span></button>
         <button class="catalog-icon-button catalog-sort" type="button" aria-label="Sort list in store order" title="Sort list in store order"><ha-icon icon="mdi:sort"></ha-icon></button>
       </div>
       <div class="catalog-sort-message" role="status" aria-live="polite"></div>
-      <form class="catalog-add-form" id="catalog-add-form" aria-label="Add item to shopping list" hidden>
-        <input class="catalog-add-input" type="text" aria-label="Item to add" placeholder="Add to shopping list" required autocomplete="off">
-        <button class="catalog-icon-button catalog-add-submit" type="submit" title="Add item" aria-label="Add item"><ha-icon icon="mdi:plus"></ha-icon></button>
-        <button class="catalog-icon-button catalog-add-close" type="button" title="Close add item" aria-label="Close add item"><ha-icon icon="mdi:close"></ha-icon></button>
-        <div class="catalog-add-suggestions" role="group" aria-label="Suggestions"></div>
+      <form class="catalog-add-form" id="catalog-add-form" data-l10n-label="catalog.add_item_to_list" aria-label="Add item to shopping list" hidden>
+        <input class="catalog-add-input" type="text" data-l10n-label="catalog.add_input" data-l10n-placeholder="catalog.add_placeholder" aria-label="Item to add" placeholder="Add to shopping list" required autocomplete="off">
+        <button class="catalog-icon-button catalog-add-submit" type="submit" data-l10n-label="catalog.add_submit" title="Add item" aria-label="Add item"><ha-icon icon="mdi:plus"></ha-icon></button>
+        <button class="catalog-icon-button catalog-add-close" type="button" data-l10n-label="catalog.add_close" title="Close add item" aria-label="Close add item"><ha-icon icon="mdi:close"></ha-icon></button>
+        <div class="catalog-add-suggestions" role="group" data-l10n-label="catalog.add_suggestions" aria-label="Suggestions"></div>
         <div class="catalog-add-message" role="status" aria-live="polite"></div>
       </form>
       <section class="catalog-list-panel" id="catalog-list-panel" aria-labelledby="catalog-list-title" hidden>
         <div class="catalog-list-header">
           <h3 class="catalog-list-title" id="catalog-list-title"></h3>
-          <button class="catalog-icon-button catalog-close-list" type="button" title="Close shopping list" aria-label="Close shopping list"><ha-icon icon="mdi:close"></ha-icon></button>
+          <button class="catalog-icon-button catalog-close-list" type="button" data-l10n-label="catalog.close_list" title="Close shopping list" aria-label="Close shopping list"><ha-icon icon="mdi:close"></ha-icon></button>
         </div>
         <div class="catalog-list-content"></div>
       </section>
-      <div class="catalog-tabs" role="tablist" aria-label="Product categories"></div>
+      <div class="catalog-tabs" role="tablist" data-l10n-label="catalog.categories" aria-label="Product categories"></div>
       <div class="catalog-status" role="status" aria-live="polite"></div>
       <div class="catalog-content" id="catalog-content" role="tabpanel"></div>
       <p class="catalog-empty" role="status" hidden></p>
       <section class="catalog-missing" id="catalog-missing" aria-labelledby="catalog-missing-title" hidden>
-        <div class="catalog-category-heading"><h3 class="catalog-missing-title" id="catalog-missing-title">Not in the catalog yet</h3><span class="catalog-missing-count"></span></div>
-        <p class="catalog-missing-hint">You checked these off on different days, but they aren't products yet.</p>
+        <div class="catalog-category-heading"><h3 class="catalog-missing-title" id="catalog-missing-title" data-l10n="catalog.missing_title">Not in the catalog yet</h3><span class="catalog-missing-count"></span></div>
+        <p class="catalog-missing-hint" data-l10n="catalog.missing_hint">You checked these off on different days, but they aren't products yet.</p>
         <div class="catalog-missing-list"></div>
       </section>
     `;
@@ -307,7 +314,7 @@ class ShoppingListCatalogCard extends HTMLElement {
     this.style.setProperty('--catalog-medium-columns', String(config.fixed_columns ? columns : Math.min(columns, 3)));
     this.style.setProperty('--catalog-mobile-columns', String(config.fixed_columns ? columns : Math.min(columns, 2)));
     this.style.setProperty('--catalog-narrow-columns', String(config.fixed_columns ? columns : 1));
-    this.shadowRoot.querySelector('.catalog-title').textContent = config.title || 'Shopping';
+    this._renderTitle();
     this.shadowRoot.querySelector('.catalog-title').hidden = config.show_title === false;
     this.shadowRoot.querySelector('.catalog-counter').hidden = config.show_item_count === false;
     this.shadowRoot.querySelector('.catalog-header').hidden = [config.show_title, config.show_item_count,
@@ -320,7 +327,6 @@ class ShoppingListCatalogCard extends HTMLElement {
     }
     if (config.show_category_tabs === false) this._category = null;
     this._content.setAttribute('role', config.show_category_tabs === false ? 'region' : 'tabpanel');
-    this._content.setAttribute('aria-label', config.title || 'Shopping catalog');
     if (config.show_category_tabs === false) this._content.removeAttribute('aria-labelledby');
     this.shadowRoot.querySelector('.catalog-open-list').hidden = config.show_list_button === false;
     this.shadowRoot.querySelector('.catalog-add-toggle').hidden = config.show_add_button === false;
@@ -335,6 +341,22 @@ class ShoppingListCatalogCard extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     this._update();
+  }
+
+  _renderTitle() {
+    if (!this._config) return;
+    this.shadowRoot.querySelector('.catalog-title').textContent = this._config.title || localize(this._hass, 'catalog.default_title');
+    this._content.setAttribute('aria-label', this._config.title || localize(this._hass, 'catalog.region'));
+  }
+
+  // Static texts are rendered in English and translated whenever the Home Assistant language changes.
+  _applyLanguage() {
+    const language = cardLanguage(this._hass);
+    if (language === this._language) return;
+    this._language = language;
+    localizeElements(this.shadowRoot, this._hass);
+    this._renderTitle();
+    this._renderTabs();
   }
 
   connectedCallback() { this._update(); }
@@ -358,6 +380,7 @@ class ShoppingListCatalogCard extends HTMLElement {
 
   _update() {
     if (!this._config || !this._hass) return;
+    this._applyLanguage();
     if (this.isConnected) this._ensureSubscription();
     const entity = this._hass.states?.[this._config.catalog_entity];
     if (this._needsSource || entity !== this._sourceEntity) {
@@ -386,7 +409,7 @@ class ShoppingListCatalogCard extends HTMLElement {
     }
     for (const product of this._products.values()) product.card.hass = this._hass;
     if (this._listCard) this._listCard.hass = this._hass;
-    this.shadowRoot.querySelector('.catalog-list-title').textContent = this._hass.states?.[this._config.todo_list]?.attributes?.friendly_name || 'Shopping list';
+    this.shadowRoot.querySelector('.catalog-list-title').textContent = this._hass.states?.[this._config.todo_list]?.attributes?.friendly_name || localize(this._hass, 'catalog.shopping_list');
     this._updateAddState();
     this._renderSort();
     this._renderStatus();
@@ -440,7 +463,8 @@ class ShoppingListCatalogCard extends HTMLElement {
     button.dataset.unsorted = String(unsorted);
     button.disabled = busy || !this._store?.ready || !this._storeGroups.length;
     button.setAttribute('aria-busy', String(busy));
-    button.title = busy ? 'Sorting list...' : unsorted ? 'Sort list in store order' : 'List is in store order';
+    button.title = localize(this._hass, busy ? 'catalog.sorting' : unsorted ? 'catalog.sort' : 'catalog.sorted');
+    button.setAttribute('aria-label', localize(this._hass, 'catalog.sort'));
   }
 
   _setSortMessage(message, error = false) {
@@ -461,7 +485,7 @@ class ShoppingListCatalogCard extends HTMLElement {
     const store = this._store;
     if (!store || !this._config || this._sortRequest || !this._canSort() || !this._storeGroups.length) return;
     if (!store.ready) {
-      if (!automatic) this._setSortMessage(store.error || 'Wait for the shopping list to reconnect.', true);
+      if (!automatic) this._setSortMessage(store.error || localize(this._hass, 'catalog.sort_wait_reconnect'), true);
       return;
     }
     const request = { store };
@@ -474,11 +498,11 @@ class ShoppingListCatalogCard extends HTMLElement {
       if (this._sortRequest !== request) return;
       if (moved === null && automatic) this._scheduleAutoSort();
       else if (!automatic) {
-        this._setSortMessage(moved === null ? 'Wait for the current update to finish, then sort again.'
-          : moved ? `Moved ${moved} ${moved === 1 ? 'item' : 'items'} into store order.` : 'The list is already in store order.');
+        this._setSortMessage(moved === null ? localize(this._hass, 'catalog.sort_busy')
+          : moved ? localize(this._hass, 'catalog.sort_moved', { count: moved }) : localize(this._hass, 'catalog.sort_unchanged'));
       }
     } catch (error) {
-      if (this._sortRequest === request) this._setSortMessage(`Could not sort the list. ${error?.message || ''}`.trim(), true);
+      if (this._sortRequest === request) this._setSortMessage(localize(this._hass, 'catalog.sort_failed', { detail: error?.message || '' }).trim(), true);
     } finally {
       if (this._sortRequest === request) {
         this._sortRequest = null;
@@ -516,8 +540,9 @@ class ShoppingListCatalogCard extends HTMLElement {
     panel.hidden = !open;
     const button = this.shadowRoot.querySelector('.catalog-open-list');
     button.setAttribute('aria-expanded', String(open));
-    button.setAttribute('aria-label', open ? 'Hide shopping list' : 'Open shopping list');
-    button.title = open ? 'Hide shopping list' : 'Open shopping list';
+    button.dataset.l10nLabel = open ? 'catalog.hide_list' : 'catalog.open_list';
+    button.setAttribute('aria-label', localize(this._hass, button.dataset.l10nLabel));
+    button.title = button.getAttribute('aria-label');
     if (open) void this._loadListCard();
     else {
       this._listRequest?.cancel?.();
@@ -534,7 +559,7 @@ class ShoppingListCatalogCard extends HTMLElement {
     this._listRequest = request;
     const current = () => this._listRequest === request && this.isConnected;
     const container = this.shadowRoot.querySelector('.catalog-list-content');
-    container.textContent = 'Loading shopping list...';
+    container.textContent = localize(this._hass, 'catalog.loading_list');
     this._listCard = null;
     try {
       const config = { type: 'todo-list', entity: request.entityId };
@@ -543,18 +568,18 @@ class ShoppingListCatalogCard extends HTMLElement {
         card = document.createElement('hui-todo-list-card');
         card.setConfig(config);
       } else {
-        if (typeof window.loadCardHelpers !== 'function') throw new Error('Home Assistant card helpers are unavailable.');
+        if (typeof window.loadCardHelpers !== 'function') throw new Error(localize(this._hass, 'catalog.card_helpers_unavailable'));
         const helpers = await window.loadCardHelpers();
         if (!current()) return;
         card = await helpers.createCardElement(config);
       }
       if (!current()) return;
-      if (!(card instanceof HTMLElement)) throw new Error('Home Assistant did not create the to-do list card.');
+      if (!(card instanceof HTMLElement)) throw new Error(localize(this._hass, 'catalog.todo_card_not_created'));
       if (card.localName === 'hui-todo-list-card' && typeof card.setConfig !== 'function') {
         const loaded = await new Promise((resolve, reject) => {
           const timer = setTimeout(() => {
             request.cancel = null;
-            reject(new Error('Loading the native to-do card timed out.'));
+            reject(new Error(localize(this._hass, 'catalog.todo_card_timeout')));
           }, 10000);
           const finish = result => {
             clearTimeout(timer);
@@ -575,11 +600,11 @@ class ShoppingListCatalogCard extends HTMLElement {
       if (!current()) return;
       const alert = document.createElement('ha-alert');
       alert.setAttribute('alert-type', 'error');
-      alert.textContent = `Could not open the shopping list. ${error.message || ''}`;
+      alert.textContent = localize(this._hass, 'catalog.open_list_failed', { detail: error.message || '' }).trim();
       const retry = document.createElement('button');
       retry.className = 'catalog-icon-button';
       retry.type = 'button';
-      retry.title = 'Retry loading shopping list';
+      retry.title = localize(this._hass, 'catalog.retry_list');
       retry.setAttribute('aria-label', retry.title);
       retry.innerHTML = '<ha-icon icon="mdi:refresh"></ha-icon>';
       retry.addEventListener('click', () => { void this._loadListCard(); });
@@ -650,7 +675,7 @@ class ShoppingListCatalogCard extends HTMLElement {
       this._suggestionSignature = signature;
       container.replaceChildren(...names.map(name => {
         const chip = textButton(name, 'mdi:plus', 'catalog-add-suggestion');
-        chip.setAttribute('aria-label', `Add ${name}`);
+        chip.setAttribute('aria-label', localize(this._hass, 'catalog.add_suggestion', { name }));
         chip.addEventListener('click', () => {
           this._addInput.value = name;
           void this._addItem();
@@ -666,33 +691,33 @@ class ShoppingListCatalogCard extends HTMLElement {
     if (!name || this._addRequest || !this.isConnected || this._config?.show_add_button === false) return;
     const store = this._store;
     if (!store?.ready || !this._canAddItems()) {
-      this._setAddMessage(!this._canAddItems() ? 'This list does not support adding items.'
-        : store?.error || 'Wait for the shopping list to reconnect.', true);
+      this._setAddMessage(!this._canAddItems() ? localize(this._hass, 'catalog.add_unsupported')
+        : store?.error || localize(this._hass, 'catalog.add_wait_reconnect'), true);
       return;
     }
     if (store.pending.has(name.toLowerCase())) {
-      this._setAddMessage('This item is still being updated.');
+      this._setAddMessage(localize(this._hass, 'catalog.add_pending'));
       return;
     }
     if (this._snapshot?.undo?.busy) return;
     const request = { store };
     this._addRequest = request;
-    this._setAddMessage('Adding item...');
+    this._setAddMessage(localize(this._hass, 'catalog.adding'));
     this._updateAddState();
     try {
       const added = await store.execute([name.toLowerCase()], items => {
         const action = planListAddition(items, name);
         const features = this._hass.states[this._config.todo_list]?.attributes?.supported_features;
         if (action?.service === 'update_item' && features !== undefined && !(features & 4)) {
-          throw new Error('This list does not support updating an existing item.');
+          throw new Error(localize(this._hass, 'catalog.update_unsupported'));
         }
         return action ? [action] : [];
       });
       if (this._addRequest !== request || this._store !== store) return;
       if (added) this._addInput.value = '';
-      this._setAddMessage(added ? `Added ${name}.` : 'This item is already on the list.');
+      this._setAddMessage(localize(this._hass, added ? 'catalog.added' : 'catalog.already_on_list', { name }));
     } catch (error) {
-      if (this._addRequest === request && this._store === store) this._setAddMessage(error.message || 'Could not add the item.', true);
+      if (this._addRequest === request && this._store === store) this._setAddMessage(error.message || localize(this._hass, 'catalog.add_failed'), true);
     } finally {
       if (this._addRequest === request) {
         this._addRequest = null;
@@ -746,7 +771,7 @@ class ShoppingListCatalogCard extends HTMLElement {
   }
 
   _renderTabs() {
-    const categories = [{ name: null, title: 'All', count: this._products.size }, ...this._groups.map(group => ({ name: group.name, title: group.name, count: group.products.length }))];
+    const categories = [{ name: null, title: localize(this._hass, 'catalog.all'), count: this._products.size }, ...this._groups.map(group => ({ name: group.name, title: group.name, count: group.products.length }))];
     const signature = JSON.stringify(categories);
     if (signature === this._tabSignature) return;
     this._tabSignature = signature;
@@ -819,7 +844,7 @@ class ShoppingListCatalogCard extends HTMLElement {
           && (!this._onList || productOnList(product, items)
             || product.names.some(name => undoKeys.has(name.toLowerCase())))
           && (!this._suggestedOnly || !!suggestion);
-        if (suggestion) record.card.title = suggestionText(suggestion);
+        if (suggestion) record.card.title = suggestionText(this._hass, suggestion);
         else record.card.removeAttribute('title');
         if (!matches && !record.card.hidden) record.card._clearHolds?.();
         record.card.hidden = !matches;
@@ -842,9 +867,10 @@ class ShoppingListCatalogCard extends HTMLElement {
     const empty = this.shadowRoot.querySelector('.catalog-empty');
     empty.hidden = visible > 0 || !!this._sourceError || !this._hass
       || (this._onList && items === null);
-    empty.textContent = !this._products.size ? this._config?.categories ? 'No products in the selected categories.' : 'The product catalog is empty.'
-      : this._suggestedOnly ? 'No suggestions right now. They appear as you check off purchases.'
-      : this._onList ? 'No catalog products match the selected list filters.' : 'No products match your search.';
+    empty.textContent = localize(this._hass, !this._products.size
+      ? this._config?.categories ? 'catalog.empty_categories' : 'catalog.empty'
+      : this._suggestedOnly ? 'catalog.empty_suggested'
+        : this._onList ? 'catalog.empty_on_list' : 'catalog.empty_search');
     this._renderMissing();
   }
 
@@ -863,7 +889,7 @@ class ShoppingListCatalogCard extends HTMLElement {
     const admin = !!this._hass?.user?.is_admin;
     const categories = this._groups.map(group => group.name);
     const list = this._missing.querySelector('.catalog-missing-list');
-    const signature = JSON.stringify([all, admin, categories]);
+    const signature = JSON.stringify([all, admin, categories, cardLanguage(this._hass)]);
     if (signature !== this._missingSignature) {
       this._missingSignature = signature;
       list.replaceChildren(...all.map(item => this._missingRow(item, admin, categories)));
@@ -873,8 +899,8 @@ class ShoppingListCatalogCard extends HTMLElement {
     if (!all.length) this._missingOpen = false;
     const toggle = this.shadowRoot.querySelector('.catalog-missing-toggle');
     toggle.hidden = mode !== 'button' || !all.length;
-    toggle.querySelector('.catalog-missing-toggle-text').textContent = `${all.length} new`;
-    toggle.setAttribute('aria-label', `${all.length} ${all.length === 1 ? 'product' : 'products'} not in the catalog`);
+    toggle.querySelector('.catalog-missing-toggle-text').textContent = localize(this._hass, 'catalog.missing_new', { count: all.length });
+    toggle.setAttribute('aria-label', localize(this._hass, 'catalog.missing_toggle', { count: all.length }));
     toggle.title = toggle.getAttribute('aria-label');
     toggle.setAttribute('aria-expanded', String(this._missingOpen));
     const terms = searchText(this._query).trim().split(/\s+/).filter(Boolean);
@@ -888,7 +914,7 @@ class ShoppingListCatalogCard extends HTMLElement {
       const onList = !!items && matchItem(items, item.name, {}).present;
       const addList = row.querySelector('.catalog-missing-add-list');
       addList.querySelector('ha-icon').setAttribute('icon', onList ? 'mdi:check' : 'mdi:plus');
-      addList.querySelector('span').textContent = onList ? 'On list' : 'Add to list';
+      addList.querySelector('span').textContent = localize(this._hass, onList ? 'catalog.on_list' : 'catalog.add_to_list');
       addList.disabled = onList || !!state.busy || !this._store?.ready || !this._canAddItems();
       const form = row.querySelector('.catalog-missing-form');
       if (form) {
@@ -932,12 +958,12 @@ class ShoppingListCatalogCard extends HTMLElement {
     name.textContent = item.name;
     const meta = document.createElement('span');
     meta.className = 'catalog-missing-meta';
-    meta.textContent = `Bought ${item.times} ${item.times === 1 ? 'time' : 'times'}, last on ${shortDate(item.last)}`;
+    meta.textContent = localize(this._hass, 'catalog.missing_bought', { count: item.times, date: shortDate(item.last, cardLanguage(this._hass)) });
     text.append(name, meta);
     head.append(text);
     const actions = document.createElement('div');
     actions.className = 'catalog-missing-actions';
-    const addList = textButton('Add to list', 'mdi:plus', 'catalog-missing-add-list');
+    const addList = textButton(localize(this._hass, 'catalog.add_to_list'), 'mdi:plus', 'catalog-missing-add-list');
     addList.addEventListener('click', () => { void this._addMissingToList(item, state()); });
     actions.append(addList);
     const message = document.createElement('div');
@@ -949,17 +975,17 @@ class ShoppingListCatalogCard extends HTMLElement {
     }
     const place = item.variant_of && categories.includes(item.variant_of.category) ? item.variant_of : null;
     if (place || categories.length) {
-      const toCatalog = textButton('Add to catalog', 'mdi:playlist-plus', 'catalog-missing-catalog');
+      const toCatalog = textButton(localize(this._hass, 'catalog.add_to_catalog'), 'mdi:playlist-plus', 'catalog-missing-catalog');
       toCatalog.addEventListener('click', () => {
         state().formOpen = !state().formOpen;
         this._renderMissing();
       });
       actions.append(toCatalog);
     }
-    const dismiss = textButton('Don\'t suggest', 'mdi:eye-off-outline', 'quiet catalog-missing-dismiss');
-    dismiss.title = `Stop suggesting ${item.name}`;
+    const dismiss = textButton(localize(this._hass, 'catalog.dont_suggest'), 'mdi:eye-off-outline', 'quiet catalog-missing-dismiss');
+    dismiss.title = localize(this._hass, 'catalog.stop_suggesting', { name: item.name });
     dismiss.addEventListener('click', () => {
-      if (!window.confirm(`Stop suggesting ${item.name}? It won't appear here again.`)) return;
+      if (!window.confirm(localize(this._hass, 'catalog.stop_suggesting_confirm', { name: item.name }))) return;
       void this._missingRequest(item, state(), { type: 'dismiss' }, '');
     });
     actions.append(dismiss);
@@ -971,9 +997,9 @@ class ShoppingListCatalogCard extends HTMLElement {
     form.className = 'catalog-missing-form';
     form.hidden = true;
     if (place) {
-      const variant = textButton(`Add to ${place.title} as ${place.variant}`, 'mdi:plus', 'catalog-missing-variant');
+      const variant = textButton(localize(this._hass, 'catalog.add_as_variant', { title: place.title, variant: place.variant }), 'mdi:plus', 'catalog-missing-variant');
       variant.addEventListener('click', () => {
-        void this._missingRequest(item, state(), { type: 'add_candidate' }, `Added to ${place.title}.`);
+        void this._missingRequest(item, state(), { type: 'add_candidate' }, localize(this._hass, 'catalog.added_to', { title: place.title }));
       });
       form.append(variant);
     }
@@ -982,10 +1008,10 @@ class ShoppingListCatalogCard extends HTMLElement {
       picker.className = 'catalog-select';
       const select = document.createElement('select');
       select.required = true;
-      select.setAttribute('aria-label', `Category for ${item.name}`);
+      select.setAttribute('aria-label', localize(this._hass, 'catalog.category_for', { name: item.name }));
       const placeholder = document.createElement('option');
       placeholder.value = '';
-      placeholder.textContent = 'Choose a category';
+      placeholder.textContent = localize(this._hass, 'catalog.choose_category');
       placeholder.disabled = true;
       placeholder.hidden = true;
       select.append(placeholder);
@@ -1003,14 +1029,14 @@ class ShoppingListCatalogCard extends HTMLElement {
       const chevron = document.createElement('ha-icon');
       chevron.setAttribute('icon', 'mdi:chevron-down');
       picker.append(select, chevron);
-      const add = textButton('Add', 'mdi:check', 'primary catalog-missing-add-catalog');
+      const add = textButton(localize(this._hass, 'catalog.add'), 'mdi:check', 'primary catalog-missing-add-catalog');
       add.addEventListener('click', () => {
         if (!select.value) return;
-        void this._missingRequest(item, state(), { type: 'add_candidate', category: select.value }, `Added to ${select.value}.`);
+        void this._missingRequest(item, state(), { type: 'add_candidate', category: select.value }, localize(this._hass, 'catalog.added_to', { title: select.value }));
       });
       form.append(picker, add);
     }
-    const cancel = textButton('Cancel', 'mdi:close', 'quiet catalog-missing-cancel');
+    const cancel = textButton(localize(this._hass, 'catalog.cancel'), 'mdi:close', 'quiet catalog-missing-cancel');
     cancel.addEventListener('click', () => {
       state().formOpen = false;
       this._renderMissing();
@@ -1022,13 +1048,13 @@ class ShoppingListCatalogCard extends HTMLElement {
 
   async _missingRequest(item, state, message, done) {
     if (state.busy || !this._hass) return;
-    Object.assign(state, { busy: true, error: false, message: message.type === 'dismiss' ? '' : 'Adding to the catalog...' });
+    Object.assign(state, { busy: true, error: false, message: message.type === 'dismiss' ? '' : localize(this._hass, 'catalog.adding_to_catalog') });
     this._renderMissing();
     try {
       await this._hass.callWS({ ...message, type: `shopping_list_catalog/${message.type}`, entity_id: this._config.catalog_entity, key: item.key });
       Object.assign(state, { message: done, formOpen: false });
     } catch (error) {
-      Object.assign(state, { error: true, message: error?.message || 'Something went wrong. Try again.' });
+      Object.assign(state, { error: true, message: error?.message || localize(this._hass, 'catalog.request_failed') });
     } finally {
       state.busy = false;
       this._renderMissing();
@@ -1039,7 +1065,7 @@ class ShoppingListCatalogCard extends HTMLElement {
     const store = this._store;
     if (state.busy) return;
     if (!store?.ready || !this._canAddItems()) {
-      Object.assign(state, { error: true, message: !this._canAddItems() ? 'This list does not support adding items.' : 'Wait for the shopping list to reconnect.' });
+      Object.assign(state, { error: true, message: localize(this._hass, !this._canAddItems() ? 'catalog.add_unsupported' : 'catalog.add_wait_reconnect') });
       this._renderMissing();
       return;
     }
@@ -1050,12 +1076,12 @@ class ShoppingListCatalogCard extends HTMLElement {
         const action = planListAddition(items, item.name);
         const features = this._hass.states[this._config.todo_list]?.attributes?.supported_features;
         if (action?.service === 'update_item' && features !== undefined && !(features & 4)) {
-          throw new Error('This list does not support updating an existing item.');
+          throw new Error(localize(this._hass, 'catalog.update_unsupported'));
         }
         return action ? [action] : [];
       });
     } catch (error) {
-      Object.assign(state, { error: true, message: error?.message || 'Could not add the item.' });
+      Object.assign(state, { error: true, message: error?.message || localize(this._hass, 'catalog.add_failed') });
     } finally {
       state.busy = false;
       this._renderMissing();
@@ -1065,7 +1091,7 @@ class ShoppingListCatalogCard extends HTMLElement {
   _renderStatus() {
     const status = this._snapshot?.status || 'loading';
     this.setAttribute('data-sync-state', status);
-    const message = this._sourceError || this._snapshot?.error || (status === 'loading' ? 'Loading shopping list...' : '');
+    const message = this._sourceError || this._snapshot?.error || (status === 'loading' ? localize(this._hass, 'catalog.loading_list') : '');
     const key = `${status}|${message}|${!!this._sourceError}`;
     if (key === this._statusKey) return;
     this._statusKey = key;
@@ -1078,8 +1104,8 @@ class ShoppingListCatalogCard extends HTMLElement {
       const refresh = document.createElement('button');
       refresh.className = 'catalog-icon-button';
       refresh.type = 'button';
-      refresh.setAttribute('aria-label', 'Refresh shopping list');
-      refresh.title = 'Refresh shopping list';
+      refresh.title = localize(this._hass, 'catalog.refresh_list');
+      refresh.setAttribute('aria-label', refresh.title);
       refresh.innerHTML = '<ha-icon icon="mdi:refresh"></ha-icon>';
       refresh.addEventListener('click', () => { void this._store?.refresh().catch(() => {}); });
       alert.append(refresh);

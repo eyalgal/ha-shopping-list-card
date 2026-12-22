@@ -63,6 +63,7 @@
     const editorMode = new URLSearchParams(location.search).has('editor');
     const catalogMode = new URLSearchParams(location.search).has('catalog');
     const companionMode = new URLSearchParams(location.search).has('companion');
+    const language = new URLSearchParams(location.search).get('lang');
     customElements.define('ha-card', class extends HTMLElement {
       constructor() {
         super();
@@ -173,6 +174,7 @@
     let catalogRevision = 1;
     const hass = {
       connected: true,
+      ...(language ? { locale: { language } } : {}),
       user: { is_admin: true },
       entities: companionMode ? { 'sensor.catalog': { entity_id: 'sensor.catalog', platform: 'shopping_list_catalog' } } : {},
       states: { 'todo.test': { state: '2' } },

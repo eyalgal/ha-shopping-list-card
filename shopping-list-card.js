@@ -107,6 +107,530 @@ function planListAddition(items, text) {
   };
 }
 
+// Card texts shown on the dashboard. Keys ending in _one/_other are picked by count.
+var en = {
+  'card.loading_list': 'Loading list...',
+  'card.refresh_list': 'Refresh list',
+  'card.refresh_failed': 'Could not refresh the list.',
+  'card.decrease_quantity': 'Decrease quantity',
+  'card.increase_quantity': 'Increase quantity',
+  'card.quantity': 'Quantity: {count}',
+  'card.toggle_types': 'Toggle types',
+  'card.wait_reconnect': 'Wait for the to-do list to reconnect.',
+  'card.update_failed': 'Could not update the to-do list.',
+
+  'undo.restoring': 'Restoring items...',
+  'undo.removed_item': 'Removed {name}',
+  'undo.removed_items': 'Removed {count} items',
+  'undo.label': 'Undo: {message}',
+  'undo.failed': 'Could not undo the removal.',
+
+  'store.disconnected': 'Disconnected from Home Assistant.',
+  'store.entity_not_found': 'Entity not found: {entity}',
+  'store.list_unavailable': 'The to-do list is unavailable.',
+  'store.live_unavailable': 'Live updates are unavailable. Reconnecting...',
+  'store.live_reconnecting': 'Live updates are reconnecting...',
+  'store.invalid_list': 'Home Assistant returned an invalid to-do list.',
+  'store.refresh_retrying': 'Could not refresh the to-do list. Retrying...',
+  'store.wait_reconnect': 'Wait for the to-do list to reconnect.',
+  'store.undo_changed': 'The list changed since this removal. Undo will not overwrite an existing item.',
+  'store.undo_no_quantities': 'This list no longer supports restoring item quantities.',
+  'store.undo_no_restore': 'This list does not support restoring removed items.',
+  'store.undo_no_descriptions': 'This list no longer supports restoring item descriptions.',
+  'store.undo_no_due_dates': 'This list no longer supports restoring item due dates.',
+  'store.undo_connection_changed': 'The list connection changed. Refresh before trying Undo again.',
+  'store.sort_connection_changed': 'The list connection changed while sorting.',
+  'store.update_connection_changed': 'The list connection changed during the update.',
+  'store.request_rejected': 'Home Assistant rejected the request.',
+  'store.update_failed_one': 'Could not update {count} item. {detail}',
+  'store.update_failed_other': 'Could not update {count} items. {detail}',
+  'store.update_unconfirmed': 'The update is not confirmed. Refresh the list before trying again.',
+
+  'catalog.default_title': 'Shopping',
+  'catalog.region': 'Shopping catalog',
+  'catalog.shopping_list': 'Shopping list',
+  'catalog.unavailable': 'The product catalog is unavailable.',
+  'catalog.add_item_to_list': 'Add item to shopping list',
+  'catalog.open_list': 'Open shopping list',
+  'catalog.hide_list': 'Hide shopping list',
+  'catalog.close_list': 'Close shopping list',
+  'catalog.loading_list': 'Loading shopping list...',
+  'catalog.open_list_failed': 'Could not open the shopping list. {detail}',
+  'catalog.card_helpers_unavailable': 'Home Assistant card helpers are unavailable.',
+  'catalog.todo_card_not_created': 'Home Assistant did not create the to-do list card.',
+  'catalog.todo_card_timeout': 'Loading the native to-do card timed out.',
+  'catalog.retry_list': 'Retry loading shopping list',
+  'catalog.refresh_list': 'Refresh shopping list',
+  'catalog.search_label': 'Search catalog',
+  'catalog.search_placeholder': 'Search products',
+  'catalog.clear_search': 'Clear search',
+  'catalog.on_list': 'On list',
+  'catalog.suggested': 'Suggested',
+  'catalog.suggested_hint': 'Products you usually buy around now',
+  'catalog.categories': 'Product categories',
+  'catalog.all': 'All',
+  'catalog.sort': 'Sort list in store order',
+  'catalog.sorting': 'Sorting list...',
+  'catalog.sorted': 'List is in store order',
+  'catalog.sort_wait_reconnect': 'Wait for the shopping list to reconnect.',
+  'catalog.sort_busy': 'Wait for the current update to finish, then sort again.',
+  'catalog.sort_moved_one': 'Moved {count} item into store order.',
+  'catalog.sort_moved_other': 'Moved {count} items into store order.',
+  'catalog.sort_unchanged': 'The list is already in store order.',
+  'catalog.sort_failed': 'Could not sort the list. {detail}',
+  'catalog.add_input': 'Item to add',
+  'catalog.add_placeholder': 'Add to shopping list',
+  'catalog.add_submit': 'Add item',
+  'catalog.add_close': 'Close add item',
+  'catalog.add_suggestions': 'Suggestions',
+  'catalog.add_suggestion': 'Add {name}',
+  'catalog.add_unsupported': 'This list does not support adding items.',
+  'catalog.add_wait_reconnect': 'Wait for the shopping list to reconnect.',
+  'catalog.add_pending': 'This item is still being updated.',
+  'catalog.adding': 'Adding item...',
+  'catalog.update_unsupported': 'This list does not support updating an existing item.',
+  'catalog.added': 'Added {name}.',
+  'catalog.already_on_list': 'This item is already on the list.',
+  'catalog.add_failed': 'Could not add the item.',
+  'catalog.empty_categories': 'No products in the selected categories.',
+  'catalog.empty': 'The product catalog is empty.',
+  'catalog.empty_suggested': 'No suggestions right now. They appear as you check off purchases.',
+  'catalog.empty_on_list': 'No catalog products match the selected list filters.',
+  'catalog.empty_search': 'No products match your search.',
+  'catalog.suggestion': 'Suggested: you usually buy this {frequency}, {since}',
+  'catalog.suggestion_daily': 'daily',
+  'catalog.suggestion_weekly': 'weekly',
+  'catalog.suggestion_every_one': 'every {count} day',
+  'catalog.suggestion_every_other': 'every {count} days',
+  'catalog.suggestion_since_one': 'last bought {count} day ago',
+  'catalog.suggestion_since_other': 'last bought {count} days ago',
+  'catalog.missing_title': 'Not in the catalog yet',
+  'catalog.missing_hint': 'You checked these off on different days, but they aren\'t products yet.',
+  'catalog.missing_new': '{count} new',
+  'catalog.missing_toggle_one': '{count} product not in the catalog',
+  'catalog.missing_toggle_other': '{count} products not in the catalog',
+  'catalog.missing_bought_one': 'Bought {count} time, last on {date}',
+  'catalog.missing_bought_other': 'Bought {count} times, last on {date}',
+  'catalog.add_to_list': 'Add to list',
+  'catalog.add_to_catalog': 'Add to catalog',
+  'catalog.dont_suggest': 'Don\'t suggest',
+  'catalog.stop_suggesting': 'Stop suggesting {name}',
+  'catalog.stop_suggesting_confirm': 'Stop suggesting {name}? It won\'t appear here again.',
+  'catalog.add_as_variant': 'Add to {title} as {variant}',
+  'catalog.added_to': 'Added to {title}.',
+  'catalog.category_for': 'Category for {name}',
+  'catalog.choose_category': 'Choose a category',
+  'catalog.add': 'Add',
+  'catalog.cancel': 'Cancel',
+  'catalog.adding_to_catalog': 'Adding to the catalog...',
+  'catalog.request_failed': 'Something went wrong. Try again.',
+};
+
+var de = {
+  'card.loading_list': 'Liste wird geladen...',
+  'card.refresh_list': 'Liste aktualisieren',
+  'card.refresh_failed': 'Die Liste konnte nicht aktualisiert werden.',
+  'card.decrease_quantity': 'Menge verringern',
+  'card.increase_quantity': 'Menge erhöhen',
+  'card.quantity': 'Menge: {count}',
+  'card.toggle_types': 'Varianten ein- oder ausblenden',
+  'card.wait_reconnect': 'Warte, bis die To-do-Liste wieder verbunden ist.',
+  'card.update_failed': 'Die To-do-Liste konnte nicht aktualisiert werden.',
+
+  'undo.restoring': 'Einträge werden wiederhergestellt...',
+  'undo.removed_item': '{name} entfernt',
+  'undo.removed_items': '{count} Einträge entfernt',
+  'undo.label': 'Rückgängig: {message}',
+  'undo.failed': 'Das Entfernen konnte nicht rückgängig gemacht werden.',
+
+  'store.disconnected': 'Verbindung zu Home Assistant getrennt.',
+  'store.entity_not_found': 'Entität nicht gefunden: {entity}',
+  'store.list_unavailable': 'Die To-do-Liste ist nicht verfügbar.',
+  'store.live_unavailable': 'Live-Updates sind nicht verfügbar. Verbindung wird wiederhergestellt...',
+  'store.live_reconnecting': 'Live-Updates werden neu verbunden...',
+  'store.invalid_list': 'Home Assistant hat eine ungültige To-do-Liste zurückgegeben.',
+  'store.refresh_retrying': 'Die To-do-Liste konnte nicht aktualisiert werden. Neuer Versuch...',
+  'store.wait_reconnect': 'Warte, bis die To-do-Liste wieder verbunden ist.',
+  'store.undo_changed': 'Die Liste hat sich seit dem Entfernen geändert. Rückgängig überschreibt keinen vorhandenen Eintrag.',
+  'store.undo_no_quantities': 'Diese Liste unterstützt das Wiederherstellen von Mengen nicht mehr.',
+  'store.undo_no_restore': 'Diese Liste unterstützt das Wiederherstellen entfernter Einträge nicht.',
+  'store.undo_no_descriptions': 'Diese Liste unterstützt das Wiederherstellen von Beschreibungen nicht mehr.',
+  'store.undo_no_due_dates': 'Diese Liste unterstützt das Wiederherstellen von Fälligkeitsdaten nicht mehr.',
+  'store.undo_connection_changed': 'Die Verbindung zur Liste hat sich geändert. Aktualisiere die Liste, bevor du erneut Rückgängig verwendest.',
+  'store.sort_connection_changed': 'Die Verbindung zur Liste hat sich beim Sortieren geändert.',
+  'store.update_connection_changed': 'Die Verbindung zur Liste hat sich während der Aktualisierung geändert.',
+  'store.request_rejected': 'Home Assistant hat die Anfrage abgelehnt.',
+  'store.update_failed_one': '{count} Eintrag konnte nicht aktualisiert werden. {detail}',
+  'store.update_failed_other': '{count} Einträge konnten nicht aktualisiert werden. {detail}',
+  'store.update_unconfirmed': 'Die Aktualisierung wurde nicht bestätigt. Aktualisiere die Liste, bevor du es erneut versuchst.',
+
+  'catalog.default_title': 'Einkaufen',
+  'catalog.region': 'Einkaufskatalog',
+  'catalog.shopping_list': 'Einkaufsliste',
+  'catalog.unavailable': 'Der Produktkatalog ist nicht verfügbar.',
+  'catalog.add_item_to_list': 'Eintrag zur Einkaufsliste hinzufügen',
+  'catalog.open_list': 'Einkaufsliste öffnen',
+  'catalog.hide_list': 'Einkaufsliste ausblenden',
+  'catalog.close_list': 'Einkaufsliste schließen',
+  'catalog.loading_list': 'Einkaufsliste wird geladen...',
+  'catalog.open_list_failed': 'Die Einkaufsliste konnte nicht geöffnet werden. {detail}',
+  'catalog.card_helpers_unavailable': 'Die Karten-Hilfsfunktionen von Home Assistant sind nicht verfügbar.',
+  'catalog.todo_card_not_created': 'Home Assistant hat die To-do-Listen-Karte nicht erstellt.',
+  'catalog.todo_card_timeout': 'Das Laden der integrierten To-do-Karte hat zu lange gedauert.',
+  'catalog.retry_list': 'Einkaufsliste erneut laden',
+  'catalog.refresh_list': 'Einkaufsliste aktualisieren',
+  'catalog.search_label': 'Katalog durchsuchen',
+  'catalog.search_placeholder': 'Produkte suchen',
+  'catalog.clear_search': 'Suche löschen',
+  'catalog.on_list': 'Auf der Liste',
+  'catalog.suggested': 'Vorgeschlagen',
+  'catalog.suggested_hint': 'Produkte, die du um diese Zeit meist kaufst',
+  'catalog.categories': 'Produktkategorien',
+  'catalog.all': 'Alle',
+  'catalog.sort': 'Liste nach Ladenreihenfolge sortieren',
+  'catalog.sorting': 'Liste wird sortiert...',
+  'catalog.sorted': 'Liste ist in Ladenreihenfolge',
+  'catalog.sort_wait_reconnect': 'Warte, bis die Einkaufsliste wieder verbunden ist.',
+  'catalog.sort_busy': 'Warte, bis die laufende Aktualisierung abgeschlossen ist, und sortiere dann erneut.',
+  'catalog.sort_moved_one': '{count} Eintrag in die Ladenreihenfolge verschoben.',
+  'catalog.sort_moved_other': '{count} Einträge in die Ladenreihenfolge verschoben.',
+  'catalog.sort_unchanged': 'Die Liste ist bereits in Ladenreihenfolge.',
+  'catalog.sort_failed': 'Die Liste konnte nicht sortiert werden. {detail}',
+  'catalog.add_input': 'Neuer Eintrag',
+  'catalog.add_placeholder': 'Zur Einkaufsliste hinzufügen',
+  'catalog.add_submit': 'Eintrag hinzufügen',
+  'catalog.add_close': 'Hinzufügen schließen',
+  'catalog.add_suggestions': 'Vorschläge',
+  'catalog.add_suggestion': '{name} hinzufügen',
+  'catalog.add_unsupported': 'Diese Liste unterstützt das Hinzufügen von Einträgen nicht.',
+  'catalog.add_wait_reconnect': 'Warte, bis die Einkaufsliste wieder verbunden ist.',
+  'catalog.add_pending': 'Dieser Eintrag wird noch aktualisiert.',
+  'catalog.adding': 'Eintrag wird hinzugefügt...',
+  'catalog.update_unsupported': 'Diese Liste unterstützt das Aktualisieren vorhandener Einträge nicht.',
+  'catalog.added': '{name} hinzugefügt.',
+  'catalog.already_on_list': 'Dieser Eintrag ist bereits auf der Liste.',
+  'catalog.add_failed': 'Der Eintrag konnte nicht hinzugefügt werden.',
+  'catalog.empty_categories': 'Keine Produkte in den ausgewählten Kategorien.',
+  'catalog.empty': 'Der Produktkatalog ist leer.',
+  'catalog.empty_suggested': 'Gerade keine Vorschläge. Sie erscheinen, sobald du Einkäufe abhakst.',
+  'catalog.empty_on_list': 'Keine Katalogprodukte passen zu den gewählten Listenfiltern.',
+  'catalog.empty_search': 'Keine Produkte passen zu deiner Suche.',
+  'catalog.suggestion': 'Vorgeschlagen: Du kaufst das meist {frequency}, {since}',
+  'catalog.suggestion_daily': 'täglich',
+  'catalog.suggestion_weekly': 'wöchentlich',
+  'catalog.suggestion_every_one': 'jeden Tag',
+  'catalog.suggestion_every_other': 'alle {count} Tage',
+  'catalog.suggestion_since_one': 'zuletzt vor {count} Tag gekauft',
+  'catalog.suggestion_since_other': 'zuletzt vor {count} Tagen gekauft',
+  'catalog.missing_title': 'Noch nicht im Katalog',
+  'catalog.missing_hint': 'Du hast diese an verschiedenen Tagen abgehakt, aber sie sind noch keine Produkte.',
+  'catalog.missing_new': '{count} neu',
+  'catalog.missing_toggle_one': '{count} Produkt nicht im Katalog',
+  'catalog.missing_toggle_other': '{count} Produkte nicht im Katalog',
+  'catalog.missing_bought': '{count}-mal gekauft, zuletzt am {date}',
+  'catalog.add_to_list': 'Zur Liste hinzufügen',
+  'catalog.add_to_catalog': 'Zum Katalog hinzufügen',
+  'catalog.dont_suggest': 'Nicht mehr vorschlagen',
+  'catalog.stop_suggesting': '{name} nicht mehr vorschlagen',
+  'catalog.stop_suggesting_confirm': '{name} nicht mehr vorschlagen? Der Eintrag erscheint dann nicht mehr hier.',
+  'catalog.add_as_variant': 'Zu {title} als {variant} hinzufügen',
+  'catalog.added_to': 'Zu {title} hinzugefügt.',
+  'catalog.category_for': 'Kategorie für {name}',
+  'catalog.choose_category': 'Kategorie auswählen',
+  'catalog.add': 'Hinzufügen',
+  'catalog.cancel': 'Abbrechen',
+  'catalog.adding_to_catalog': 'Wird zum Katalog hinzugefügt...',
+  'catalog.request_failed': 'Etwas ist schiefgelaufen. Versuche es erneut.',
+};
+
+var fr = {
+  'card.loading_list': 'Chargement de la liste...',
+  'card.refresh_list': 'Actualiser la liste',
+  'card.refresh_failed': 'Impossible d\'actualiser la liste.',
+  'card.decrease_quantity': 'Diminuer la quantité',
+  'card.increase_quantity': 'Augmenter la quantité',
+  'card.quantity': 'Quantité : {count}',
+  'card.toggle_types': 'Afficher ou masquer les variantes',
+  'card.wait_reconnect': 'Attendez que la liste de tâches soit reconnectée.',
+  'card.update_failed': 'Impossible de mettre à jour la liste de tâches.',
+
+  'undo.restoring': 'Restauration des éléments...',
+  'undo.removed_item': 'Supprimé : {name}',
+  'undo.removed_items': '{count} éléments supprimés',
+  'undo.label': 'Annuler : {message}',
+  'undo.failed': 'Impossible d\'annuler la suppression.',
+
+  'store.disconnected': 'Déconnecté de Home Assistant.',
+  'store.entity_not_found': 'Entité introuvable : {entity}',
+  'store.list_unavailable': 'La liste de tâches n\'est pas disponible.',
+  'store.live_unavailable': 'Les mises à jour en direct ne sont pas disponibles. Reconnexion...',
+  'store.live_reconnecting': 'Reconnexion des mises à jour en direct...',
+  'store.invalid_list': 'Home Assistant a renvoyé une liste de tâches non valide.',
+  'store.refresh_retrying': 'Impossible d\'actualiser la liste de tâches. Nouvelle tentative...',
+  'store.wait_reconnect': 'Attendez que la liste de tâches soit reconnectée.',
+  'store.undo_changed': 'La liste a changé depuis cette suppression. L\'annulation n\'écrasera pas un élément existant.',
+  'store.undo_no_quantities': 'Cette liste ne permet plus de restaurer les quantités.',
+  'store.undo_no_restore': 'Cette liste ne permet pas de restaurer les éléments supprimés.',
+  'store.undo_no_descriptions': 'Cette liste ne permet plus de restaurer les descriptions.',
+  'store.undo_no_due_dates': 'Cette liste ne permet plus de restaurer les dates d\'échéance.',
+  'store.undo_connection_changed': 'La connexion à la liste a changé. Actualisez la liste avant de réessayer d\'annuler.',
+  'store.sort_connection_changed': 'La connexion à la liste a changé pendant le tri.',
+  'store.update_connection_changed': 'La connexion à la liste a changé pendant la mise à jour.',
+  'store.request_rejected': 'Home Assistant a refusé la demande.',
+  'store.update_failed_one': 'Impossible de mettre à jour {count} élément. {detail}',
+  'store.update_failed_other': 'Impossible de mettre à jour {count} éléments. {detail}',
+  'store.update_unconfirmed': 'La mise à jour n\'est pas confirmée. Actualisez la liste avant de réessayer.',
+
+  'catalog.default_title': 'Courses',
+  'catalog.region': 'Catalogue de courses',
+  'catalog.shopping_list': 'Liste de courses',
+  'catalog.unavailable': 'Le catalogue de produits n\'est pas disponible.',
+  'catalog.add_item_to_list': 'Ajouter un élément à la liste de courses',
+  'catalog.open_list': 'Ouvrir la liste de courses',
+  'catalog.hide_list': 'Masquer la liste de courses',
+  'catalog.close_list': 'Fermer la liste de courses',
+  'catalog.loading_list': 'Chargement de la liste de courses...',
+  'catalog.open_list_failed': 'Impossible d\'ouvrir la liste de courses. {detail}',
+  'catalog.card_helpers_unavailable': 'Les outils de cartes de Home Assistant ne sont pas disponibles.',
+  'catalog.todo_card_not_created': 'Home Assistant n\'a pas créé la carte de liste de tâches.',
+  'catalog.todo_card_timeout': 'Le chargement de la carte de liste de tâches intégrée a expiré.',
+  'catalog.retry_list': 'Réessayer de charger la liste de courses',
+  'catalog.refresh_list': 'Actualiser la liste de courses',
+  'catalog.search_label': 'Rechercher dans le catalogue',
+  'catalog.search_placeholder': 'Rechercher des produits',
+  'catalog.clear_search': 'Effacer la recherche',
+  'catalog.on_list': 'Sur la liste',
+  'catalog.suggested': 'Suggérés',
+  'catalog.suggested_hint': 'Produits que vous achetez habituellement en ce moment',
+  'catalog.categories': 'Catégories de produits',
+  'catalog.all': 'Tout',
+  'catalog.sort': 'Trier la liste dans l\'ordre du magasin',
+  'catalog.sorting': 'Tri de la liste...',
+  'catalog.sorted': 'La liste est dans l\'ordre du magasin',
+  'catalog.sort_wait_reconnect': 'Attendez que la liste de courses soit reconnectée.',
+  'catalog.sort_busy': 'Attendez la fin de la mise à jour en cours, puis triez à nouveau.',
+  'catalog.sort_moved_one': '{count} élément déplacé dans l\'ordre du magasin.',
+  'catalog.sort_moved_other': '{count} éléments déplacés dans l\'ordre du magasin.',
+  'catalog.sort_unchanged': 'La liste est déjà dans l\'ordre du magasin.',
+  'catalog.sort_failed': 'Impossible de trier la liste. {detail}',
+  'catalog.add_input': 'Élément à ajouter',
+  'catalog.add_placeholder': 'Ajouter à la liste de courses',
+  'catalog.add_submit': 'Ajouter un élément',
+  'catalog.add_close': 'Fermer l\'ajout d\'élément',
+  'catalog.add_suggestions': 'Suggestions',
+  'catalog.add_suggestion': 'Ajouter {name}',
+  'catalog.add_unsupported': 'Cette liste ne permet pas d\'ajouter des éléments.',
+  'catalog.add_wait_reconnect': 'Attendez que la liste de courses soit reconnectée.',
+  'catalog.add_pending': 'Cet élément est encore en cours de mise à jour.',
+  'catalog.adding': 'Ajout de l\'élément...',
+  'catalog.update_unsupported': 'Cette liste ne permet pas de mettre à jour un élément existant.',
+  'catalog.added': 'Ajouté : {name}.',
+  'catalog.already_on_list': 'Cet élément est déjà sur la liste.',
+  'catalog.add_failed': 'Impossible d\'ajouter l\'élément.',
+  'catalog.empty_categories': 'Aucun produit dans les catégories sélectionnées.',
+  'catalog.empty': 'Le catalogue de produits est vide.',
+  'catalog.empty_suggested': 'Aucune suggestion pour le moment. Elles apparaissent au fur et à mesure que vous cochez vos achats.',
+  'catalog.empty_on_list': 'Aucun produit du catalogue ne correspond aux filtres de liste sélectionnés.',
+  'catalog.empty_search': 'Aucun produit ne correspond à votre recherche.',
+  'catalog.suggestion': 'Suggéré : vous achetez habituellement ce produit {frequency}, {since}',
+  'catalog.suggestion_daily': 'chaque jour',
+  'catalog.suggestion_weekly': 'chaque semaine',
+  'catalog.suggestion_every_one': 'chaque jour',
+  'catalog.suggestion_every_other': 'tous les {count} jours',
+  'catalog.suggestion_since_one': 'dernier achat il y a {count} jour',
+  'catalog.suggestion_since_other': 'dernier achat il y a {count} jours',
+  'catalog.missing_title': 'Pas encore dans le catalogue',
+  'catalog.missing_hint': 'Vous les avez cochés à des jours différents, mais ce ne sont pas encore des produits.',
+  'catalog.missing_new_one': '{count} nouveau',
+  'catalog.missing_new_other': '{count} nouveaux',
+  'catalog.missing_toggle_one': '{count} produit absent du catalogue',
+  'catalog.missing_toggle_other': '{count} produits absents du catalogue',
+  'catalog.missing_bought': 'Acheté {count} fois, dernière fois le {date}',
+  'catalog.add_to_list': 'Ajouter à la liste',
+  'catalog.add_to_catalog': 'Ajouter au catalogue',
+  'catalog.dont_suggest': 'Ne plus suggérer',
+  'catalog.stop_suggesting': 'Ne plus suggérer {name}',
+  'catalog.stop_suggesting_confirm': 'Ne plus suggérer {name} ? Ce produit n\'apparaîtra plus ici.',
+  'catalog.add_as_variant': 'Ajouter à {title} comme {variant}',
+  'catalog.added_to': 'Ajouté à {title}.',
+  'catalog.category_for': 'Catégorie pour {name}',
+  'catalog.choose_category': 'Choisissez une catégorie',
+  'catalog.add': 'Ajouter',
+  'catalog.cancel': 'Annuler',
+  'catalog.adding_to_catalog': 'Ajout au catalogue...',
+  'catalog.request_failed': 'Une erreur s\'est produite. Réessayez.',
+};
+
+var nl = {
+  'card.loading_list': 'Lijst laden...',
+  'card.refresh_list': 'Lijst opnieuw laden',
+  'card.refresh_failed': 'Kan de lijst niet opnieuw laden.',
+  'card.decrease_quantity': 'Aantal verlagen',
+  'card.increase_quantity': 'Aantal verhogen',
+  'card.quantity': 'Aantal: {count}',
+  'card.toggle_types': 'Varianten tonen of verbergen',
+  'card.wait_reconnect': 'Wacht tot de takenlijst weer verbonden is.',
+  'card.update_failed': 'Kan de takenlijst niet bijwerken.',
+
+  'undo.restoring': 'Items terugzetten...',
+  'undo.removed_item': '{name} verwijderd',
+  'undo.removed_items': '{count} items verwijderd',
+  'undo.label': 'Ongedaan maken: {message}',
+  'undo.failed': 'Kan het verwijderen niet ongedaan maken.',
+
+  'store.disconnected': 'Verbinding met Home Assistant verbroken.',
+  'store.entity_not_found': 'Entiteit niet gevonden: {entity}',
+  'store.list_unavailable': 'De takenlijst is niet beschikbaar.',
+  'store.live_unavailable': 'Live-updates zijn niet beschikbaar. Opnieuw verbinden...',
+  'store.live_reconnecting': 'Live-updates maken opnieuw verbinding...',
+  'store.invalid_list': 'Home Assistant gaf een ongeldige takenlijst terug.',
+  'store.refresh_retrying': 'Kan de takenlijst niet laden. Opnieuw proberen...',
+  'store.wait_reconnect': 'Wacht tot de takenlijst weer verbonden is.',
+  'store.undo_changed': 'De lijst is gewijzigd sinds het verwijderen. Ongedaan maken overschrijft geen bestaand item.',
+  'store.undo_no_quantities': 'Deze lijst ondersteunt het terugzetten van aantallen niet meer.',
+  'store.undo_no_restore': 'Deze lijst ondersteunt het terugzetten van verwijderde items niet.',
+  'store.undo_no_descriptions': 'Deze lijst ondersteunt het terugzetten van beschrijvingen niet meer.',
+  'store.undo_no_due_dates': 'Deze lijst ondersteunt het terugzetten van deadlines niet meer.',
+  'store.undo_connection_changed': 'De verbinding met de lijst is gewijzigd. Laad de lijst opnieuw voordat je het nog eens ongedaan probeert te maken.',
+  'store.sort_connection_changed': 'De verbinding met de lijst is tijdens het sorteren gewijzigd.',
+  'store.update_connection_changed': 'De verbinding met de lijst is tijdens het bijwerken gewijzigd.',
+  'store.request_rejected': 'Home Assistant heeft het verzoek geweigerd.',
+  'store.update_failed_one': 'Kan {count} item niet bijwerken. {detail}',
+  'store.update_failed_other': 'Kan {count} items niet bijwerken. {detail}',
+  'store.update_unconfirmed': 'De wijziging is niet bevestigd. Laad de lijst opnieuw voordat je het nog eens probeert.',
+
+  'catalog.default_title': 'Boodschappen',
+  'catalog.region': 'Boodschappencatalogus',
+  'catalog.shopping_list': 'Boodschappenlijst',
+  'catalog.unavailable': 'De productcatalogus is niet beschikbaar.',
+  'catalog.add_item_to_list': 'Item aan boodschappenlijst toevoegen',
+  'catalog.open_list': 'Boodschappenlijst openen',
+  'catalog.hide_list': 'Boodschappenlijst verbergen',
+  'catalog.close_list': 'Boodschappenlijst sluiten',
+  'catalog.loading_list': 'Boodschappenlijst laden...',
+  'catalog.open_list_failed': 'Kan de boodschappenlijst niet openen. {detail}',
+  'catalog.card_helpers_unavailable': 'De kaarthulpmiddelen van Home Assistant zijn niet beschikbaar.',
+  'catalog.todo_card_not_created': 'Home Assistant heeft de takenlijstkaart niet aangemaakt.',
+  'catalog.todo_card_timeout': 'Het laden van de standaard takenlijstkaart duurde te lang.',
+  'catalog.retry_list': 'Boodschappenlijst opnieuw proberen te laden',
+  'catalog.refresh_list': 'Boodschappenlijst opnieuw laden',
+  'catalog.search_label': 'Catalogus doorzoeken',
+  'catalog.search_placeholder': 'Producten zoeken',
+  'catalog.clear_search': 'Zoekopdracht wissen',
+  'catalog.on_list': 'Op de lijst',
+  'catalog.suggested': 'Voorgesteld',
+  'catalog.suggested_hint': 'Producten die je rond deze tijd meestal koopt',
+  'catalog.categories': 'Productcategorieën',
+  'catalog.all': 'Alles',
+  'catalog.sort': 'Lijst in winkelvolgorde sorteren',
+  'catalog.sorting': 'Lijst sorteren...',
+  'catalog.sorted': 'Lijst staat in winkelvolgorde',
+  'catalog.sort_wait_reconnect': 'Wacht tot de boodschappenlijst weer verbonden is.',
+  'catalog.sort_busy': 'Wacht tot de huidige wijziging klaar is en sorteer dan opnieuw.',
+  'catalog.sort_moved_one': '{count} item naar de winkelvolgorde verplaatst.',
+  'catalog.sort_moved_other': '{count} items naar de winkelvolgorde verplaatst.',
+  'catalog.sort_unchanged': 'De lijst staat al in winkelvolgorde.',
+  'catalog.sort_failed': 'Kan de lijst niet sorteren. {detail}',
+  'catalog.add_input': 'Toe te voegen item',
+  'catalog.add_placeholder': 'Aan boodschappenlijst toevoegen',
+  'catalog.add_submit': 'Item toevoegen',
+  'catalog.add_close': 'Item toevoegen sluiten',
+  'catalog.add_suggestions': 'Suggesties',
+  'catalog.add_suggestion': '{name} toevoegen',
+  'catalog.add_unsupported': 'Deze lijst ondersteunt het toevoegen van items niet.',
+  'catalog.add_wait_reconnect': 'Wacht tot de boodschappenlijst weer verbonden is.',
+  'catalog.add_pending': 'Dit item wordt nog bijgewerkt.',
+  'catalog.adding': 'Item toevoegen...',
+  'catalog.update_unsupported': 'Deze lijst ondersteunt het bijwerken van een bestaand item niet.',
+  'catalog.added': '{name} toegevoegd.',
+  'catalog.already_on_list': 'Dit item staat al op de lijst.',
+  'catalog.add_failed': 'Kan het item niet toevoegen.',
+  'catalog.empty_categories': 'Geen producten in de gekozen categorieën.',
+  'catalog.empty': 'De productcatalogus is leeg.',
+  'catalog.empty_suggested': 'Nu geen suggesties. Ze verschijnen zodra je aankopen afvinkt.',
+  'catalog.empty_on_list': 'Geen catalogusproducten die passen bij de gekozen lijstfilters.',
+  'catalog.empty_search': 'Geen producten gevonden voor je zoekopdracht.',
+  'catalog.suggestion': 'Voorgesteld: je koopt dit meestal {frequency}, {since}',
+  'catalog.suggestion_daily': 'dagelijks',
+  'catalog.suggestion_weekly': 'wekelijks',
+  'catalog.suggestion_every_one': 'elke dag',
+  'catalog.suggestion_every_other': 'om de {count} dagen',
+  'catalog.suggestion_since_one': 'voor het laatst {count} dag geleden gekocht',
+  'catalog.suggestion_since_other': 'voor het laatst {count} dagen geleden gekocht',
+  'catalog.missing_title': 'Nog niet in de catalogus',
+  'catalog.missing_hint': 'Je hebt deze op verschillende dagen afgevinkt, maar het zijn nog geen producten.',
+  'catalog.missing_new': '{count} nieuw',
+  'catalog.missing_toggle_one': '{count} product niet in de catalogus',
+  'catalog.missing_toggle_other': '{count} producten niet in de catalogus',
+  'catalog.missing_bought': '{count} keer gekocht, laatst op {date}',
+  'catalog.add_to_list': 'Aan lijst toevoegen',
+  'catalog.add_to_catalog': 'Aan catalogus toevoegen',
+  'catalog.dont_suggest': 'Niet meer voorstellen',
+  'catalog.stop_suggesting': '{name} niet meer voorstellen',
+  'catalog.stop_suggesting_confirm': '{name} niet meer voorstellen? Het verschijnt hier dan niet meer.',
+  'catalog.add_as_variant': 'Aan {title} toevoegen als {variant}',
+  'catalog.added_to': 'Toegevoegd aan {title}.',
+  'catalog.category_for': 'Categorie voor {name}',
+  'catalog.choose_category': 'Kies een categorie',
+  'catalog.add': 'Toevoegen',
+  'catalog.cancel': 'Annuleren',
+  'catalog.adding_to_catalog': 'Toevoegen aan de catalogus...',
+  'catalog.request_failed': 'Er is iets misgegaan. Probeer het opnieuw.',
+};
+
+const TRANSLATIONS = { en, de, fr, nl };
+
+// The user's Home Assistant language: the profile setting, then the server language.
+function cardLanguage(hass) {
+  return hass?.locale?.language || hass?.language || 'en';
+}
+
+// Regional codes such as nl-BE or de-CH use their base language until they have their own table.
+function resolveLanguage(language) {
+  const code = String(language || '').toLowerCase().replace('_', '-');
+  if (TRANSLATIONS[code]) return code;
+  const base = code.split('-')[0];
+  return TRANSLATIONS[base] ? base : 'en';
+}
+
+function pluralKey(table, key, language, count) {
+  if (typeof count !== 'number') return key;
+  let category = 'other';
+  try { category = new Intl.PluralRules(language).select(count); }
+  catch {}
+  if (table[`${key}_${category}`] !== undefined) return `${key}_${category}`;
+  return `${key}_other`;
+}
+
+// Missing keys fall back to English, then to the key itself. A numeric `count` picks the _one/_other form.
+function localize(hass, key, values = {}) {
+  const language = resolveLanguage(cardLanguage(hass));
+  const table = TRANSLATIONS[language];
+  const tableKey = pluralKey(table, key, language, values.count);
+  const englishKey = pluralKey(en, key, 'en', values.count);
+  const text = table[tableKey] ?? table[key] ?? en[englishKey] ?? en[key] ?? key;
+  return text.replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(values, name) ? String(values[name]) : match);
+}
+
+// Static markup carries its English text plus data-l10n (text), data-l10n-label (aria-label and title)
+// or data-l10n-placeholder keys, so it can be translated in place once hass is known.
+function localizeElements(root, hass) {
+  for (const element of root.querySelectorAll('[data-l10n]')) {
+    element.textContent = localize(hass, element.dataset.l10n);
+  }
+  for (const element of root.querySelectorAll('[data-l10n-label]')) {
+    const label = localize(hass, element.dataset.l10nLabel);
+    element.setAttribute('aria-label', label);
+    if (element.hasAttribute('title')) element.title = label;
+  }
+  for (const element of root.querySelectorAll('[data-l10n-title]')) {
+    element.title = localize(hass, element.dataset.l10nTitle);
+  }
+  for (const element of root.querySelectorAll('[data-l10n-placeholder]')) {
+    element.placeholder = localize(hass, element.dataset.l10nPlaceholder);
+  }
+}
+
 const stores = new WeakMap();
 const UNDO_TIMEOUT = 10000;
 const SORT_KEY = '\u0000sort';
@@ -179,10 +703,10 @@ class TodoStore {
   }
 
   _availabilityError() {
-    if (this.hass.connected === false) return 'Disconnected from Home Assistant.';
+    if (this.hass.connected === false) return localize(this.hass, 'store.disconnected');
     const entity = this.hass.states?.[this.entityId];
-    if (!entity) return `Entity not found: ${this.entityId}`;
-    if (entity.state === 'unavailable' || entity.state === 'unknown') return 'The to-do list is unavailable.';
+    if (!entity) return localize(this.hass, 'store.entity_not_found', { entity: this.entityId });
+    if (entity.state === 'unavailable' || entity.state === 'unknown') return localize(this.hass, 'store.list_unavailable');
     return null;
   }
 
@@ -238,7 +762,7 @@ class TodoStore {
       if (!current()) return;
       this._subscription = null;
       this.status = 'reconnecting';
-      this.error = 'Live updates are unavailable. Reconnecting...';
+      this.error = localize(this.hass, 'store.live_unavailable');
       this._scheduleRetry();
       this._notify();
       void this._fetch().catch(() => {});
@@ -300,7 +824,7 @@ class TodoStore {
   }
 
   async _fetch(minimumWriteRevision = 0) {
-    if (!this._current(this._generation)) throw new Error(this.error || 'The to-do list is unavailable.');
+    if (!this._current(this._generation)) throw new Error(this.error || localize(this.hass, 'store.list_unavailable'));
     if (this._request) {
       if (this._request.writeRevision >= minimumWriteRevision) return this._request.promise;
       await this._request.promise.catch(() => {});
@@ -316,13 +840,13 @@ class TodoStore {
       try {
         const result = await this.hass.callWS({ type: 'todo/item/list', entity_id: this.entityId });
         if (!this._current(request.generation)) return this.items;
-        if (!Array.isArray(result?.items)) throw new Error('Home Assistant returned an invalid to-do list.');
+        if (!Array.isArray(result?.items)) throw new Error(localize(this.hass, 'store.invalid_list'));
         this._confirmedWriteRevision = Math.max(this._confirmedWriteRevision, request.writeRevision);
         if (request.revision === this._revision) {
           this._setItems(result.items);
           this._revision++;
           this.status = this._subscription?.received ? 'ready' : 'reconnecting';
-          this.error = this.status === 'ready' ? null : 'Live updates are reconnecting...';
+          this.error = this.status === 'ready' ? null : localize(this.hass, 'store.live_reconnecting');
           if (this.status === 'ready') this._clearRetry();
           this._notify();
         }
@@ -330,7 +854,7 @@ class TodoStore {
       } catch (error) {
         if (this._current(request.generation)) {
           this.status = 'error';
-          this.error = 'Could not refresh the to-do list. Retrying...';
+          this.error = localize(this.hass, 'store.refresh_retrying');
           this._scheduleRetry();
           this._notify();
         }
@@ -396,13 +920,13 @@ class TodoStore {
   _restoreAction(record) {
     const features = this.hass.states?.[this.entityId]?.attributes?.supported_features;
     const supports = feature => features === undefined || (features & feature) !== 0;
-    const changed = () => new Error('The list changed since this removal. Undo will not overwrite an existing item.');
+    const changed = () => new Error(localize(this.hass, 'store.undo_changed'));
     if (record.after !== undefined) {
       const current = this._allItems.find(item => record.item.uid
         ? item.uid === record.item.uid : item.summary === record.after);
       if (!current || current.status !== 'needs_action' || current.summary !== record.after
         || current.description !== record.item.description || current.due !== record.item.due) throw changed();
-      if (!supports(4)) throw new Error('This list no longer supports restoring item quantities.');
+      if (!supports(4)) throw new Error(localize(this.hass, 'store.undo_no_quantities'));
       return {
         key: record.key, record, service: 'update_item',
         data: { item: current.uid || current.summary, rename: record.item.summary },
@@ -412,15 +936,15 @@ class TodoStore {
     }
     if (matchItem(this.items, record.key, {}).present
       || (record.item.uid && this._allItems.some(item => item.uid === record.item.uid))) throw changed();
-    if (!supports(1)) throw new Error('This list does not support restoring removed items.');
+    if (!supports(1)) throw new Error(localize(this.hass, 'store.undo_no_restore'));
     const data = { item: record.item.summary };
     if (record.item.description != null) {
-      if (!supports(64)) throw new Error('This list no longer supports restoring item descriptions.');
+      if (!supports(64)) throw new Error(localize(this.hass, 'store.undo_no_descriptions'));
       data.description = record.item.description;
     }
     if (record.item.due != null) {
       const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(record.item.due);
-      if (!supports(dateOnly ? 16 : 32)) throw new Error('This list no longer supports restoring item due dates.');
+      if (!supports(dateOnly ? 16 : 32)) throw new Error(localize(this.hass, 'store.undo_no_due_dates'));
       data[dateOnly ? 'due_date' : 'due_datetime'] = record.item.due;
     }
     return {
@@ -430,7 +954,7 @@ class TodoStore {
   }
 
   async undoLastRemoval(expectedId = this._undo?.id) {
-    if (!this.ready) throw new Error(this.error || 'Wait for the to-do list to reconnect.');
+    if (!this.ready) throw new Error(this.error || localize(this.hass, 'store.wait_reconnect'));
     if (!this._undo || this._undo.id !== expectedId || this._undoBusy || this.pending.size) return false;
     const batch = this._undo;
     const generation = this._generation;
@@ -440,7 +964,7 @@ class TodoStore {
     try {
       if (this._request) await this._request.promise;
       await this._fetch();
-      if (!this._current(generation)) throw new Error('The list connection changed. Refresh before trying Undo again.');
+      if (!this._current(generation)) throw new Error(localize(this.hass, 'store.undo_connection_changed'));
       actions = batch.records.map(record => this._restoreAction(record));
       return await this.execute(actions.map(action => action.key), () => actions, { isUndo: true });
     } finally {
@@ -461,7 +985,7 @@ class TodoStore {
 
   // Moves items one at a time, since each move is relative to the list after the previous one.
   async move(planSteps) {
-    if (!this.ready) throw new Error(this.error || 'Wait for the to-do list to reconnect.');
+    if (!this.ready) throw new Error(this.error || localize(this.hass, 'store.wait_reconnect'));
     if (this._undoBusy || this.pending.size) return null;
     const steps = planSteps(this.items);
     if (!steps.length) return 0;
@@ -471,7 +995,7 @@ class TodoStore {
     this._notify();
     try {
       for (const step of steps) {
-        if (!this._current(generation)) throw new Error('The list connection changed while sorting.');
+        if (!this._current(generation)) throw new Error(localize(this.hass, 'store.sort_connection_changed'));
         await hass.callWS({ type: 'todo/item/move', entity_id: this.entityId, ...step });
       }
       return steps.length;
@@ -486,7 +1010,7 @@ class TodoStore {
   }
 
   async execute(keys, createActions, { isUndo = false } = {}) {
-    if (!this.ready) throw new Error(this.error || 'Wait for the to-do list to reconnect.');
+    if (!this.ready) throw new Error(this.error || localize(this.hass, 'store.wait_reconnect'));
     if (this._undoBusy && !isUndo) return false;
     if (keys.some(key => this.pending.has(key))) return false;
     const actions = createActions(this.items).filter(Boolean);
@@ -506,21 +1030,21 @@ class TodoStore {
     try {
       const outcomes = await Promise.allSettled(actions.map(action => Promise.resolve().then(() =>
         hass.callService('todo', action.service, { entity_id: this.entityId, ...action.data }))));
-      if (!this._current(generation)) throw new Error('The list connection changed during the update.');
+      if (!this._current(generation)) throw new Error(localize(hass, 'store.update_connection_changed'));
       const failures = outcomes.filter(outcome => outcome.status === 'rejected');
       const writeRevision = ++this._writeRevision;
       if (failures.length || !actions.every(action => action.confirmed(this.items))) {
         await this._fetch(writeRevision);
       }
-      if (!this._current(generation)) throw new Error('The list connection changed during the update.');
+      if (!this._current(generation)) throw new Error(localize(hass, 'store.update_connection_changed'));
       if (!isUndo) this._rememberRemoval(actions, removals, outcomes, sequence);
       if (failures.length) {
-        const detail = failures[0].reason?.message || 'Home Assistant rejected the request.';
-        throw new Error(`Could not update ${failures.length} item(s). ${detail}`);
+        const detail = failures[0].reason?.message || localize(hass, 'store.request_rejected');
+        throw new Error(localize(hass, 'store.update_failed', { count: failures.length, detail }));
       }
       if (!actions.every(action => action.confirmed(this.items))) {
         this.status = 'error';
-        this.error = 'The update is not confirmed. Refresh the list before trying again.';
+        this.error = localize(hass, 'store.update_unconfirmed');
         throw new Error(this.error);
       }
       return true;
@@ -613,7 +1137,7 @@ function productDefaults(config) {
 function readCatalog(hass, config) {
   const entity = hass.states?.[config.catalog_entity];
   if (!entity) throw new Error(`Catalog entity not found: ${config.catalog_entity}`);
-  if (entity.state === 'unavailable' || entity.state === 'unknown') throw new Error('The product catalog is unavailable.');
+  if (entity.state === 'unavailable' || entity.state === 'unknown') throw new Error(localize(hass, 'catalog.unavailable'));
   if (config.catalog_attribute && !Object.hasOwn(entity.attributes || {}, config.catalog_attribute)) {
     throw new Error(`Catalog attribute "${config.catalog_attribute}" was not found on ${config.catalog_entity}.`);
   }
@@ -3100,10 +3624,12 @@ class ShoppingListUndo extends HTMLElement {
     const undo = snapshot?.undo;
     this.hidden = !undo || !!this._keys && !undo.keys.some(key => this._keys.includes(key));
     if (this.hidden) return;
-    const message = undo.busy ? 'Restoring items...'
-      : undo.count === 1 ? `Removed ${undo.summary}` : `Removed ${undo.count} items`;
+    const hass = this._store?.hass;
+    const message = undo.busy ? localize(hass, 'undo.restoring')
+      : undo.count === 1 ? localize(hass, 'undo.removed_item', { name: undo.summary })
+        : localize(hass, 'undo.removed_items', { count: undo.count });
     const button = this.shadowRoot.querySelector('.undo');
-    const label = undo.busy ? message : `Undo: ${message}`;
+    const label = undo.busy ? message : localize(hass, 'undo.label', { message });
     button.disabled = undo.busy || !this._store?.ready || !!snapshot.pending.size;
     button.title = this._error ? `${label}. ${this._error}` : label;
     button.setAttribute('aria-label', label);
@@ -3122,7 +3648,7 @@ class ShoppingListUndo extends HTMLElement {
       await store.undoLastRemoval(undoId);
     } catch (error) {
       if (this.isConnected && this._store === store && this._undoId === undoId) {
-        this._error = error.message || 'Could not undo the removal.';
+        this._error = error.message || localize(store.hass, 'undo.failed');
       }
     } finally {
       if (this.isConnected && this._store === store) this._render(store.snapshot);
@@ -3138,10 +3664,12 @@ const MISSING_MODES = ['bottom', 'suggested', 'button', 'hidden'];
 const AUTO_SORT_DELAY = 800;
 const SORT_MESSAGE_TIMEOUT = 4000;
 
-function shortDate(value) {
+function shortDate(value, language) {
   const [year, month, day] = String(value).split('-').map(Number);
   const date = new Date(year, month - 1, day);
-  return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  if (Number.isNaN(date.getTime())) return String(value);
+  try { return date.toLocaleDateString(language, { month: 'short', day: 'numeric' }); }
+  catch { return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
 }
 
 function textButton(label, iconName, className) {
@@ -3156,11 +3684,15 @@ function textButton(label, iconName, className) {
   return button;
 }
 
-function suggestionText(info) {
+function suggestionText(hass, info) {
   const every = Number(info.every) || 0;
   const since = Number(info.since) || 0;
-  const usual = every === 7 ? 'weekly' : every === 1 ? 'daily' : `every ${every} days`;
-  return `Suggested: you usually buy this ${usual}, last bought ${since} ${since === 1 ? 'day' : 'days'} ago`;
+  const frequency = every === 7 ? localize(hass, 'catalog.suggestion_weekly')
+    : every === 1 ? localize(hass, 'catalog.suggestion_daily')
+      : localize(hass, 'catalog.suggestion_every', { count: every });
+  return localize(hass, 'catalog.suggestion', {
+    frequency, since: localize(hass, 'catalog.suggestion_since', { count: since }),
+  });
 }
 
 class ShoppingListCatalogCard extends HTMLElement {
@@ -3287,38 +3819,38 @@ class ShoppingListCatalogCard extends HTMLElement {
       <div class="catalog-header">
         <h2 class="catalog-title"></h2>
         <span class="catalog-counter" aria-live="polite"></span>
-        <button class="catalog-icon-button catalog-add-toggle" type="button" aria-label="Add item to shopping list" title="Add item to shopping list" aria-expanded="false" aria-controls="catalog-add-form"><ha-icon icon="mdi:plus"></ha-icon></button>
-        <button class="catalog-icon-button catalog-open-list" type="button" aria-label="Open shopping list" title="Open shopping list" aria-expanded="false" aria-controls="catalog-list-panel"><ha-icon icon="mdi:format-list-checks"></ha-icon></button>
+        <button class="catalog-icon-button catalog-add-toggle" type="button" data-l10n-label="catalog.add_item_to_list" aria-label="Add item to shopping list" title="Add item to shopping list" aria-expanded="false" aria-controls="catalog-add-form"><ha-icon icon="mdi:plus"></ha-icon></button>
+        <button class="catalog-icon-button catalog-open-list" type="button" data-l10n-label="catalog.open_list" aria-label="Open shopping list" title="Open shopping list" aria-expanded="false" aria-controls="catalog-list-panel"><ha-icon icon="mdi:format-list-checks"></ha-icon></button>
       </div>
       <div class="catalog-toolbar">
-        <label class="catalog-search"><ha-icon icon="mdi:magnify"></ha-icon><input type="search" aria-label="Search catalog" placeholder="Search products" autocomplete="off"><button class="catalog-icon-button catalog-clear-search" type="button" aria-label="Clear search" title="Clear search" hidden><ha-icon icon="mdi:close"></ha-icon></button></label>
-        <label class="catalog-on-list catalog-only-on-list"><input type="checkbox">On list</label>
-        <label class="catalog-on-list catalog-only-suggested" hidden title="Products you usually buy around now"><input type="checkbox">Suggested</label>
+        <label class="catalog-search"><ha-icon icon="mdi:magnify"></ha-icon><input type="search" data-l10n-label="catalog.search_label" data-l10n-placeholder="catalog.search_placeholder" aria-label="Search catalog" placeholder="Search products" autocomplete="off"><button class="catalog-icon-button catalog-clear-search" type="button" data-l10n-label="catalog.clear_search" aria-label="Clear search" title="Clear search" hidden><ha-icon icon="mdi:close"></ha-icon></button></label>
+        <label class="catalog-on-list catalog-only-on-list"><input type="checkbox"><span data-l10n="catalog.on_list">On list</span></label>
+        <label class="catalog-on-list catalog-only-suggested" hidden data-l10n-title="catalog.suggested_hint" title="Products you usually buy around now"><input type="checkbox"><span data-l10n="catalog.suggested">Suggested</span></label>
         <button class="catalog-missing-toggle" type="button" aria-expanded="false" aria-controls="catalog-missing" hidden><ha-icon icon="mdi:cart-plus"></ha-icon><span class="catalog-missing-toggle-text"></span></button>
         <button class="catalog-icon-button catalog-sort" type="button" aria-label="Sort list in store order" title="Sort list in store order"><ha-icon icon="mdi:sort"></ha-icon></button>
       </div>
       <div class="catalog-sort-message" role="status" aria-live="polite"></div>
-      <form class="catalog-add-form" id="catalog-add-form" aria-label="Add item to shopping list" hidden>
-        <input class="catalog-add-input" type="text" aria-label="Item to add" placeholder="Add to shopping list" required autocomplete="off">
-        <button class="catalog-icon-button catalog-add-submit" type="submit" title="Add item" aria-label="Add item"><ha-icon icon="mdi:plus"></ha-icon></button>
-        <button class="catalog-icon-button catalog-add-close" type="button" title="Close add item" aria-label="Close add item"><ha-icon icon="mdi:close"></ha-icon></button>
-        <div class="catalog-add-suggestions" role="group" aria-label="Suggestions"></div>
+      <form class="catalog-add-form" id="catalog-add-form" data-l10n-label="catalog.add_item_to_list" aria-label="Add item to shopping list" hidden>
+        <input class="catalog-add-input" type="text" data-l10n-label="catalog.add_input" data-l10n-placeholder="catalog.add_placeholder" aria-label="Item to add" placeholder="Add to shopping list" required autocomplete="off">
+        <button class="catalog-icon-button catalog-add-submit" type="submit" data-l10n-label="catalog.add_submit" title="Add item" aria-label="Add item"><ha-icon icon="mdi:plus"></ha-icon></button>
+        <button class="catalog-icon-button catalog-add-close" type="button" data-l10n-label="catalog.add_close" title="Close add item" aria-label="Close add item"><ha-icon icon="mdi:close"></ha-icon></button>
+        <div class="catalog-add-suggestions" role="group" data-l10n-label="catalog.add_suggestions" aria-label="Suggestions"></div>
         <div class="catalog-add-message" role="status" aria-live="polite"></div>
       </form>
       <section class="catalog-list-panel" id="catalog-list-panel" aria-labelledby="catalog-list-title" hidden>
         <div class="catalog-list-header">
           <h3 class="catalog-list-title" id="catalog-list-title"></h3>
-          <button class="catalog-icon-button catalog-close-list" type="button" title="Close shopping list" aria-label="Close shopping list"><ha-icon icon="mdi:close"></ha-icon></button>
+          <button class="catalog-icon-button catalog-close-list" type="button" data-l10n-label="catalog.close_list" title="Close shopping list" aria-label="Close shopping list"><ha-icon icon="mdi:close"></ha-icon></button>
         </div>
         <div class="catalog-list-content"></div>
       </section>
-      <div class="catalog-tabs" role="tablist" aria-label="Product categories"></div>
+      <div class="catalog-tabs" role="tablist" data-l10n-label="catalog.categories" aria-label="Product categories"></div>
       <div class="catalog-status" role="status" aria-live="polite"></div>
       <div class="catalog-content" id="catalog-content" role="tabpanel"></div>
       <p class="catalog-empty" role="status" hidden></p>
       <section class="catalog-missing" id="catalog-missing" aria-labelledby="catalog-missing-title" hidden>
-        <div class="catalog-category-heading"><h3 class="catalog-missing-title" id="catalog-missing-title">Not in the catalog yet</h3><span class="catalog-missing-count"></span></div>
-        <p class="catalog-missing-hint">You checked these off on different days, but they aren't products yet.</p>
+        <div class="catalog-category-heading"><h3 class="catalog-missing-title" id="catalog-missing-title" data-l10n="catalog.missing_title">Not in the catalog yet</h3><span class="catalog-missing-count"></span></div>
+        <p class="catalog-missing-hint" data-l10n="catalog.missing_hint">You checked these off on different days, but they aren't products yet.</p>
         <div class="catalog-missing-list"></div>
       </section>
     `;
@@ -3436,7 +3968,7 @@ class ShoppingListCatalogCard extends HTMLElement {
     this.style.setProperty('--catalog-medium-columns', String(config.fixed_columns ? columns : Math.min(columns, 3)));
     this.style.setProperty('--catalog-mobile-columns', String(config.fixed_columns ? columns : Math.min(columns, 2)));
     this.style.setProperty('--catalog-narrow-columns', String(config.fixed_columns ? columns : 1));
-    this.shadowRoot.querySelector('.catalog-title').textContent = config.title || 'Shopping';
+    this._renderTitle();
     this.shadowRoot.querySelector('.catalog-title').hidden = config.show_title === false;
     this.shadowRoot.querySelector('.catalog-counter').hidden = config.show_item_count === false;
     this.shadowRoot.querySelector('.catalog-header').hidden = [config.show_title, config.show_item_count,
@@ -3449,7 +3981,6 @@ class ShoppingListCatalogCard extends HTMLElement {
     }
     if (config.show_category_tabs === false) this._category = null;
     this._content.setAttribute('role', config.show_category_tabs === false ? 'region' : 'tabpanel');
-    this._content.setAttribute('aria-label', config.title || 'Shopping catalog');
     if (config.show_category_tabs === false) this._content.removeAttribute('aria-labelledby');
     this.shadowRoot.querySelector('.catalog-open-list').hidden = config.show_list_button === false;
     this.shadowRoot.querySelector('.catalog-add-toggle').hidden = config.show_add_button === false;
@@ -3464,6 +3995,22 @@ class ShoppingListCatalogCard extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     this._update();
+  }
+
+  _renderTitle() {
+    if (!this._config) return;
+    this.shadowRoot.querySelector('.catalog-title').textContent = this._config.title || localize(this._hass, 'catalog.default_title');
+    this._content.setAttribute('aria-label', this._config.title || localize(this._hass, 'catalog.region'));
+  }
+
+  // Static texts are rendered in English and translated whenever the Home Assistant language changes.
+  _applyLanguage() {
+    const language = cardLanguage(this._hass);
+    if (language === this._language) return;
+    this._language = language;
+    localizeElements(this.shadowRoot, this._hass);
+    this._renderTitle();
+    this._renderTabs();
   }
 
   connectedCallback() { this._update(); }
@@ -3487,6 +4034,7 @@ class ShoppingListCatalogCard extends HTMLElement {
 
   _update() {
     if (!this._config || !this._hass) return;
+    this._applyLanguage();
     if (this.isConnected) this._ensureSubscription();
     const entity = this._hass.states?.[this._config.catalog_entity];
     if (this._needsSource || entity !== this._sourceEntity) {
@@ -3515,7 +4063,7 @@ class ShoppingListCatalogCard extends HTMLElement {
     }
     for (const product of this._products.values()) product.card.hass = this._hass;
     if (this._listCard) this._listCard.hass = this._hass;
-    this.shadowRoot.querySelector('.catalog-list-title').textContent = this._hass.states?.[this._config.todo_list]?.attributes?.friendly_name || 'Shopping list';
+    this.shadowRoot.querySelector('.catalog-list-title').textContent = this._hass.states?.[this._config.todo_list]?.attributes?.friendly_name || localize(this._hass, 'catalog.shopping_list');
     this._updateAddState();
     this._renderSort();
     this._renderStatus();
@@ -3569,7 +4117,8 @@ class ShoppingListCatalogCard extends HTMLElement {
     button.dataset.unsorted = String(unsorted);
     button.disabled = busy || !this._store?.ready || !this._storeGroups.length;
     button.setAttribute('aria-busy', String(busy));
-    button.title = busy ? 'Sorting list...' : unsorted ? 'Sort list in store order' : 'List is in store order';
+    button.title = localize(this._hass, busy ? 'catalog.sorting' : unsorted ? 'catalog.sort' : 'catalog.sorted');
+    button.setAttribute('aria-label', localize(this._hass, 'catalog.sort'));
   }
 
   _setSortMessage(message, error = false) {
@@ -3590,7 +4139,7 @@ class ShoppingListCatalogCard extends HTMLElement {
     const store = this._store;
     if (!store || !this._config || this._sortRequest || !this._canSort() || !this._storeGroups.length) return;
     if (!store.ready) {
-      if (!automatic) this._setSortMessage(store.error || 'Wait for the shopping list to reconnect.', true);
+      if (!automatic) this._setSortMessage(store.error || localize(this._hass, 'catalog.sort_wait_reconnect'), true);
       return;
     }
     const request = { store };
@@ -3603,11 +4152,11 @@ class ShoppingListCatalogCard extends HTMLElement {
       if (this._sortRequest !== request) return;
       if (moved === null && automatic) this._scheduleAutoSort();
       else if (!automatic) {
-        this._setSortMessage(moved === null ? 'Wait for the current update to finish, then sort again.'
-          : moved ? `Moved ${moved} ${moved === 1 ? 'item' : 'items'} into store order.` : 'The list is already in store order.');
+        this._setSortMessage(moved === null ? localize(this._hass, 'catalog.sort_busy')
+          : moved ? localize(this._hass, 'catalog.sort_moved', { count: moved }) : localize(this._hass, 'catalog.sort_unchanged'));
       }
     } catch (error) {
-      if (this._sortRequest === request) this._setSortMessage(`Could not sort the list. ${error?.message || ''}`.trim(), true);
+      if (this._sortRequest === request) this._setSortMessage(localize(this._hass, 'catalog.sort_failed', { detail: error?.message || '' }).trim(), true);
     } finally {
       if (this._sortRequest === request) {
         this._sortRequest = null;
@@ -3645,8 +4194,9 @@ class ShoppingListCatalogCard extends HTMLElement {
     panel.hidden = !open;
     const button = this.shadowRoot.querySelector('.catalog-open-list');
     button.setAttribute('aria-expanded', String(open));
-    button.setAttribute('aria-label', open ? 'Hide shopping list' : 'Open shopping list');
-    button.title = open ? 'Hide shopping list' : 'Open shopping list';
+    button.dataset.l10nLabel = open ? 'catalog.hide_list' : 'catalog.open_list';
+    button.setAttribute('aria-label', localize(this._hass, button.dataset.l10nLabel));
+    button.title = button.getAttribute('aria-label');
     if (open) void this._loadListCard();
     else {
       this._listRequest?.cancel?.();
@@ -3663,7 +4213,7 @@ class ShoppingListCatalogCard extends HTMLElement {
     this._listRequest = request;
     const current = () => this._listRequest === request && this.isConnected;
     const container = this.shadowRoot.querySelector('.catalog-list-content');
-    container.textContent = 'Loading shopping list...';
+    container.textContent = localize(this._hass, 'catalog.loading_list');
     this._listCard = null;
     try {
       const config = { type: 'todo-list', entity: request.entityId };
@@ -3672,18 +4222,18 @@ class ShoppingListCatalogCard extends HTMLElement {
         card = document.createElement('hui-todo-list-card');
         card.setConfig(config);
       } else {
-        if (typeof window.loadCardHelpers !== 'function') throw new Error('Home Assistant card helpers are unavailable.');
+        if (typeof window.loadCardHelpers !== 'function') throw new Error(localize(this._hass, 'catalog.card_helpers_unavailable'));
         const helpers = await window.loadCardHelpers();
         if (!current()) return;
         card = await helpers.createCardElement(config);
       }
       if (!current()) return;
-      if (!(card instanceof HTMLElement)) throw new Error('Home Assistant did not create the to-do list card.');
+      if (!(card instanceof HTMLElement)) throw new Error(localize(this._hass, 'catalog.todo_card_not_created'));
       if (card.localName === 'hui-todo-list-card' && typeof card.setConfig !== 'function') {
         const loaded = await new Promise((resolve, reject) => {
           const timer = setTimeout(() => {
             request.cancel = null;
-            reject(new Error('Loading the native to-do card timed out.'));
+            reject(new Error(localize(this._hass, 'catalog.todo_card_timeout')));
           }, 10000);
           const finish = result => {
             clearTimeout(timer);
@@ -3704,11 +4254,11 @@ class ShoppingListCatalogCard extends HTMLElement {
       if (!current()) return;
       const alert = document.createElement('ha-alert');
       alert.setAttribute('alert-type', 'error');
-      alert.textContent = `Could not open the shopping list. ${error.message || ''}`;
+      alert.textContent = localize(this._hass, 'catalog.open_list_failed', { detail: error.message || '' }).trim();
       const retry = document.createElement('button');
       retry.className = 'catalog-icon-button';
       retry.type = 'button';
-      retry.title = 'Retry loading shopping list';
+      retry.title = localize(this._hass, 'catalog.retry_list');
       retry.setAttribute('aria-label', retry.title);
       retry.innerHTML = '<ha-icon icon="mdi:refresh"></ha-icon>';
       retry.addEventListener('click', () => { void this._loadListCard(); });
@@ -3779,7 +4329,7 @@ class ShoppingListCatalogCard extends HTMLElement {
       this._suggestionSignature = signature;
       container.replaceChildren(...names.map(name => {
         const chip = textButton(name, 'mdi:plus', 'catalog-add-suggestion');
-        chip.setAttribute('aria-label', `Add ${name}`);
+        chip.setAttribute('aria-label', localize(this._hass, 'catalog.add_suggestion', { name }));
         chip.addEventListener('click', () => {
           this._addInput.value = name;
           void this._addItem();
@@ -3795,33 +4345,33 @@ class ShoppingListCatalogCard extends HTMLElement {
     if (!name || this._addRequest || !this.isConnected || this._config?.show_add_button === false) return;
     const store = this._store;
     if (!store?.ready || !this._canAddItems()) {
-      this._setAddMessage(!this._canAddItems() ? 'This list does not support adding items.'
-        : store?.error || 'Wait for the shopping list to reconnect.', true);
+      this._setAddMessage(!this._canAddItems() ? localize(this._hass, 'catalog.add_unsupported')
+        : store?.error || localize(this._hass, 'catalog.add_wait_reconnect'), true);
       return;
     }
     if (store.pending.has(name.toLowerCase())) {
-      this._setAddMessage('This item is still being updated.');
+      this._setAddMessage(localize(this._hass, 'catalog.add_pending'));
       return;
     }
     if (this._snapshot?.undo?.busy) return;
     const request = { store };
     this._addRequest = request;
-    this._setAddMessage('Adding item...');
+    this._setAddMessage(localize(this._hass, 'catalog.adding'));
     this._updateAddState();
     try {
       const added = await store.execute([name.toLowerCase()], items => {
         const action = planListAddition(items, name);
         const features = this._hass.states[this._config.todo_list]?.attributes?.supported_features;
         if (action?.service === 'update_item' && features !== undefined && !(features & 4)) {
-          throw new Error('This list does not support updating an existing item.');
+          throw new Error(localize(this._hass, 'catalog.update_unsupported'));
         }
         return action ? [action] : [];
       });
       if (this._addRequest !== request || this._store !== store) return;
       if (added) this._addInput.value = '';
-      this._setAddMessage(added ? `Added ${name}.` : 'This item is already on the list.');
+      this._setAddMessage(localize(this._hass, added ? 'catalog.added' : 'catalog.already_on_list', { name }));
     } catch (error) {
-      if (this._addRequest === request && this._store === store) this._setAddMessage(error.message || 'Could not add the item.', true);
+      if (this._addRequest === request && this._store === store) this._setAddMessage(error.message || localize(this._hass, 'catalog.add_failed'), true);
     } finally {
       if (this._addRequest === request) {
         this._addRequest = null;
@@ -3875,7 +4425,7 @@ class ShoppingListCatalogCard extends HTMLElement {
   }
 
   _renderTabs() {
-    const categories = [{ name: null, title: 'All', count: this._products.size }, ...this._groups.map(group => ({ name: group.name, title: group.name, count: group.products.length }))];
+    const categories = [{ name: null, title: localize(this._hass, 'catalog.all'), count: this._products.size }, ...this._groups.map(group => ({ name: group.name, title: group.name, count: group.products.length }))];
     const signature = JSON.stringify(categories);
     if (signature === this._tabSignature) return;
     this._tabSignature = signature;
@@ -3948,7 +4498,7 @@ class ShoppingListCatalogCard extends HTMLElement {
           && (!this._onList || productOnList(product, items)
             || product.names.some(name => undoKeys.has(name.toLowerCase())))
           && (!this._suggestedOnly || !!suggestion);
-        if (suggestion) record.card.title = suggestionText(suggestion);
+        if (suggestion) record.card.title = suggestionText(this._hass, suggestion);
         else record.card.removeAttribute('title');
         if (!matches && !record.card.hidden) record.card._clearHolds?.();
         record.card.hidden = !matches;
@@ -3971,9 +4521,10 @@ class ShoppingListCatalogCard extends HTMLElement {
     const empty = this.shadowRoot.querySelector('.catalog-empty');
     empty.hidden = visible > 0 || !!this._sourceError || !this._hass
       || (this._onList && items === null);
-    empty.textContent = !this._products.size ? this._config?.categories ? 'No products in the selected categories.' : 'The product catalog is empty.'
-      : this._suggestedOnly ? 'No suggestions right now. They appear as you check off purchases.'
-      : this._onList ? 'No catalog products match the selected list filters.' : 'No products match your search.';
+    empty.textContent = localize(this._hass, !this._products.size
+      ? this._config?.categories ? 'catalog.empty_categories' : 'catalog.empty'
+      : this._suggestedOnly ? 'catalog.empty_suggested'
+        : this._onList ? 'catalog.empty_on_list' : 'catalog.empty_search');
     this._renderMissing();
   }
 
@@ -3992,7 +4543,7 @@ class ShoppingListCatalogCard extends HTMLElement {
     const admin = !!this._hass?.user?.is_admin;
     const categories = this._groups.map(group => group.name);
     const list = this._missing.querySelector('.catalog-missing-list');
-    const signature = JSON.stringify([all, admin, categories]);
+    const signature = JSON.stringify([all, admin, categories, cardLanguage(this._hass)]);
     if (signature !== this._missingSignature) {
       this._missingSignature = signature;
       list.replaceChildren(...all.map(item => this._missingRow(item, admin, categories)));
@@ -4002,8 +4553,8 @@ class ShoppingListCatalogCard extends HTMLElement {
     if (!all.length) this._missingOpen = false;
     const toggle = this.shadowRoot.querySelector('.catalog-missing-toggle');
     toggle.hidden = mode !== 'button' || !all.length;
-    toggle.querySelector('.catalog-missing-toggle-text').textContent = `${all.length} new`;
-    toggle.setAttribute('aria-label', `${all.length} ${all.length === 1 ? 'product' : 'products'} not in the catalog`);
+    toggle.querySelector('.catalog-missing-toggle-text').textContent = localize(this._hass, 'catalog.missing_new', { count: all.length });
+    toggle.setAttribute('aria-label', localize(this._hass, 'catalog.missing_toggle', { count: all.length }));
     toggle.title = toggle.getAttribute('aria-label');
     toggle.setAttribute('aria-expanded', String(this._missingOpen));
     const terms = searchText(this._query).trim().split(/\s+/).filter(Boolean);
@@ -4017,7 +4568,7 @@ class ShoppingListCatalogCard extends HTMLElement {
       const onList = !!items && matchItem(items, item.name, {}).present;
       const addList = row.querySelector('.catalog-missing-add-list');
       addList.querySelector('ha-icon').setAttribute('icon', onList ? 'mdi:check' : 'mdi:plus');
-      addList.querySelector('span').textContent = onList ? 'On list' : 'Add to list';
+      addList.querySelector('span').textContent = localize(this._hass, onList ? 'catalog.on_list' : 'catalog.add_to_list');
       addList.disabled = onList || !!state.busy || !this._store?.ready || !this._canAddItems();
       const form = row.querySelector('.catalog-missing-form');
       if (form) {
@@ -4061,12 +4612,12 @@ class ShoppingListCatalogCard extends HTMLElement {
     name.textContent = item.name;
     const meta = document.createElement('span');
     meta.className = 'catalog-missing-meta';
-    meta.textContent = `Bought ${item.times} ${item.times === 1 ? 'time' : 'times'}, last on ${shortDate(item.last)}`;
+    meta.textContent = localize(this._hass, 'catalog.missing_bought', { count: item.times, date: shortDate(item.last, cardLanguage(this._hass)) });
     text.append(name, meta);
     head.append(text);
     const actions = document.createElement('div');
     actions.className = 'catalog-missing-actions';
-    const addList = textButton('Add to list', 'mdi:plus', 'catalog-missing-add-list');
+    const addList = textButton(localize(this._hass, 'catalog.add_to_list'), 'mdi:plus', 'catalog-missing-add-list');
     addList.addEventListener('click', () => { void this._addMissingToList(item, state()); });
     actions.append(addList);
     const message = document.createElement('div');
@@ -4078,17 +4629,17 @@ class ShoppingListCatalogCard extends HTMLElement {
     }
     const place = item.variant_of && categories.includes(item.variant_of.category) ? item.variant_of : null;
     if (place || categories.length) {
-      const toCatalog = textButton('Add to catalog', 'mdi:playlist-plus', 'catalog-missing-catalog');
+      const toCatalog = textButton(localize(this._hass, 'catalog.add_to_catalog'), 'mdi:playlist-plus', 'catalog-missing-catalog');
       toCatalog.addEventListener('click', () => {
         state().formOpen = !state().formOpen;
         this._renderMissing();
       });
       actions.append(toCatalog);
     }
-    const dismiss = textButton('Don\'t suggest', 'mdi:eye-off-outline', 'quiet catalog-missing-dismiss');
-    dismiss.title = `Stop suggesting ${item.name}`;
+    const dismiss = textButton(localize(this._hass, 'catalog.dont_suggest'), 'mdi:eye-off-outline', 'quiet catalog-missing-dismiss');
+    dismiss.title = localize(this._hass, 'catalog.stop_suggesting', { name: item.name });
     dismiss.addEventListener('click', () => {
-      if (!window.confirm(`Stop suggesting ${item.name}? It won't appear here again.`)) return;
+      if (!window.confirm(localize(this._hass, 'catalog.stop_suggesting_confirm', { name: item.name }))) return;
       void this._missingRequest(item, state(), { type: 'dismiss' }, '');
     });
     actions.append(dismiss);
@@ -4100,9 +4651,9 @@ class ShoppingListCatalogCard extends HTMLElement {
     form.className = 'catalog-missing-form';
     form.hidden = true;
     if (place) {
-      const variant = textButton(`Add to ${place.title} as ${place.variant}`, 'mdi:plus', 'catalog-missing-variant');
+      const variant = textButton(localize(this._hass, 'catalog.add_as_variant', { title: place.title, variant: place.variant }), 'mdi:plus', 'catalog-missing-variant');
       variant.addEventListener('click', () => {
-        void this._missingRequest(item, state(), { type: 'add_candidate' }, `Added to ${place.title}.`);
+        void this._missingRequest(item, state(), { type: 'add_candidate' }, localize(this._hass, 'catalog.added_to', { title: place.title }));
       });
       form.append(variant);
     }
@@ -4111,10 +4662,10 @@ class ShoppingListCatalogCard extends HTMLElement {
       picker.className = 'catalog-select';
       const select = document.createElement('select');
       select.required = true;
-      select.setAttribute('aria-label', `Category for ${item.name}`);
+      select.setAttribute('aria-label', localize(this._hass, 'catalog.category_for', { name: item.name }));
       const placeholder = document.createElement('option');
       placeholder.value = '';
-      placeholder.textContent = 'Choose a category';
+      placeholder.textContent = localize(this._hass, 'catalog.choose_category');
       placeholder.disabled = true;
       placeholder.hidden = true;
       select.append(placeholder);
@@ -4132,14 +4683,14 @@ class ShoppingListCatalogCard extends HTMLElement {
       const chevron = document.createElement('ha-icon');
       chevron.setAttribute('icon', 'mdi:chevron-down');
       picker.append(select, chevron);
-      const add = textButton('Add', 'mdi:check', 'primary catalog-missing-add-catalog');
+      const add = textButton(localize(this._hass, 'catalog.add'), 'mdi:check', 'primary catalog-missing-add-catalog');
       add.addEventListener('click', () => {
         if (!select.value) return;
-        void this._missingRequest(item, state(), { type: 'add_candidate', category: select.value }, `Added to ${select.value}.`);
+        void this._missingRequest(item, state(), { type: 'add_candidate', category: select.value }, localize(this._hass, 'catalog.added_to', { title: select.value }));
       });
       form.append(picker, add);
     }
-    const cancel = textButton('Cancel', 'mdi:close', 'quiet catalog-missing-cancel');
+    const cancel = textButton(localize(this._hass, 'catalog.cancel'), 'mdi:close', 'quiet catalog-missing-cancel');
     cancel.addEventListener('click', () => {
       state().formOpen = false;
       this._renderMissing();
@@ -4151,13 +4702,13 @@ class ShoppingListCatalogCard extends HTMLElement {
 
   async _missingRequest(item, state, message, done) {
     if (state.busy || !this._hass) return;
-    Object.assign(state, { busy: true, error: false, message: message.type === 'dismiss' ? '' : 'Adding to the catalog...' });
+    Object.assign(state, { busy: true, error: false, message: message.type === 'dismiss' ? '' : localize(this._hass, 'catalog.adding_to_catalog') });
     this._renderMissing();
     try {
       await this._hass.callWS({ ...message, type: `shopping_list_catalog/${message.type}`, entity_id: this._config.catalog_entity, key: item.key });
       Object.assign(state, { message: done, formOpen: false });
     } catch (error) {
-      Object.assign(state, { error: true, message: error?.message || 'Something went wrong. Try again.' });
+      Object.assign(state, { error: true, message: error?.message || localize(this._hass, 'catalog.request_failed') });
     } finally {
       state.busy = false;
       this._renderMissing();
@@ -4168,7 +4719,7 @@ class ShoppingListCatalogCard extends HTMLElement {
     const store = this._store;
     if (state.busy) return;
     if (!store?.ready || !this._canAddItems()) {
-      Object.assign(state, { error: true, message: !this._canAddItems() ? 'This list does not support adding items.' : 'Wait for the shopping list to reconnect.' });
+      Object.assign(state, { error: true, message: localize(this._hass, !this._canAddItems() ? 'catalog.add_unsupported' : 'catalog.add_wait_reconnect') });
       this._renderMissing();
       return;
     }
@@ -4179,12 +4730,12 @@ class ShoppingListCatalogCard extends HTMLElement {
         const action = planListAddition(items, item.name);
         const features = this._hass.states[this._config.todo_list]?.attributes?.supported_features;
         if (action?.service === 'update_item' && features !== undefined && !(features & 4)) {
-          throw new Error('This list does not support updating an existing item.');
+          throw new Error(localize(this._hass, 'catalog.update_unsupported'));
         }
         return action ? [action] : [];
       });
     } catch (error) {
-      Object.assign(state, { error: true, message: error?.message || 'Could not add the item.' });
+      Object.assign(state, { error: true, message: error?.message || localize(this._hass, 'catalog.add_failed') });
     } finally {
       state.busy = false;
       this._renderMissing();
@@ -4194,7 +4745,7 @@ class ShoppingListCatalogCard extends HTMLElement {
   _renderStatus() {
     const status = this._snapshot?.status || 'loading';
     this.setAttribute('data-sync-state', status);
-    const message = this._sourceError || this._snapshot?.error || (status === 'loading' ? 'Loading shopping list...' : '');
+    const message = this._sourceError || this._snapshot?.error || (status === 'loading' ? localize(this._hass, 'catalog.loading_list') : '');
     const key = `${status}|${message}|${!!this._sourceError}`;
     if (key === this._statusKey) return;
     this._statusKey = key;
@@ -4207,8 +4758,8 @@ class ShoppingListCatalogCard extends HTMLElement {
       const refresh = document.createElement('button');
       refresh.className = 'catalog-icon-button';
       refresh.type = 'button';
-      refresh.setAttribute('aria-label', 'Refresh shopping list');
-      refresh.title = 'Refresh shopping list';
+      refresh.title = localize(this._hass, 'catalog.refresh_list');
+      refresh.setAttribute('aria-label', refresh.title);
       refresh.innerHTML = '<ha-icon icon="mdi:refresh"></ha-icon>';
       refresh.addEventListener('click', () => { void this._store?.refresh().catch(() => {}); });
       alert.append(refresh);
@@ -4302,12 +4853,14 @@ class ShoppingListCard extends HTMLElement {
   }
 
   set hass(hass) {
+    const languageChanged = !!this._hass && cardLanguage(hass) !== cardLanguage(this._hass);
     this._hass = hass;
     if (this._catalogCard) {
       this._catalogCard.hass = hass;
       return;
     }
     if (this._config && this.isConnected) this._ensureSubscription();
+    if (languageChanged && this._syncState) this._render();
   }
 
   setConfig(config) {
@@ -4586,19 +5139,20 @@ class ShoppingListCard extends HTMLElement {
     haCard?.classList.toggle('has-undo', !!this._undoControl && !this._undoControl.hidden);
     haCard?.classList.toggle('has-vertical-undo', this._config?.layout === 'vertical');
     const status = this._syncState?.status || 'loading';
-    const message = this._actionError || this._syncState?.error || (status === 'loading' ? 'Loading list...' : '');
+    const message = this._actionError || this._syncState?.error || (status === 'loading' ? localize(this._hass, 'card.loading_list') : '');
     const severity = this._actionError || status === 'error' ? 'error' : status === 'loading' ? 'info' : 'warning';
-    const key = `${severity}|${message}`;
+    const refreshLabel = escapeHtml(localize(this._hass, 'card.refresh_list'));
+    const key = `${severity}|${message}|${refreshLabel}`;
     if (this._lastStatusKey === key) return;
     this._lastStatusKey = key;
     this._statusElement.innerHTML = message ? `<ha-alert alert-type="${severity}">${escapeHtml(message)}
-      ${status !== 'loading' ? '<button class="refresh-list" type="button" title="Refresh list" aria-label="Refresh list"><ha-icon icon="mdi:refresh"></ha-icon></button>' : ''}
+      ${status !== 'loading' ? `<button class="refresh-list" type="button" title="${refreshLabel}" aria-label="${refreshLabel}"><ha-icon icon="mdi:refresh"></ha-icon></button>` : ''}
     </ha-alert>` : '';
     this._statusElement.querySelector('.refresh-list')?.addEventListener('click', async () => {
       const store = this._store;
       this._actionError = null;
       try { await store?.refresh(); }
-      catch (error) { if (this._store === store) this._actionError = error.message || 'Could not refresh the list.'; }
+      catch (error) { if (this._store === store) this._actionError = error.message || localize(this._hass, 'card.refresh_failed'); }
       if (this._store === store) this._renderStatus();
     });
   }
@@ -4641,7 +5195,7 @@ class ShoppingListCard extends HTMLElement {
     // changed for this card. Config changes invalidate _lastRenderKey via setConfig().
     // This avoids rebuilding innerHTML on every WebSocket push that doesn't affect us
     // (e.g. a sibling item being added on a 50-card dashboard).
-    const renderKey = `${isOn}|${qty}|${present ? 1 : 0}|${matchedUid || ''}|${matched || ''}`;
+    const renderKey = `${isOn}|${qty}|${present ? 1 : 0}|${matchedUid || ''}|${matched || ''}|${cardLanguage(this._hass)}`;
     if (this._lastRenderKey === renderKey) return;
     this._lastRenderKey = renderKey;
 
@@ -4676,8 +5230,8 @@ class ShoppingListCard extends HTMLElement {
 
         const safeImage = escapeHtml(effectiveImage);
         const safeTitle = escapeHtml(this._config.title || '');
-        const decBtn = `<div class="quantity-btn" role="button" tabindex="0" aria-label="Decrease quantity" data-action="decrement"><ha-icon icon="mdi:minus"></ha-icon></div>`;
-        const incBtn = `<div class="quantity-btn" role="button" tabindex="0" aria-label="Increase quantity" data-action="increment"><ha-icon icon="mdi:plus"></ha-icon></div>`;
+        const decBtn = `<div class="quantity-btn" role="button" tabindex="0" aria-label="${escapeHtml(localize(this._hass, 'card.decrease_quantity'))}" data-action="decrement"><ha-icon icon="mdi:minus"></ha-icon></div>`;
+        const incBtn = `<div class="quantity-btn" role="button" tabindex="0" aria-label="${escapeHtml(localize(this._hass, 'card.increase_quantity'))}" data-action="increment"><ha-icon icon="mdi:plus"></ha-icon></div>`;
 
         let iconElement;
         if (effectiveImage) {
@@ -4707,8 +5261,8 @@ class ShoppingListCard extends HTMLElement {
     } else { // Horizontal layout
         const safeImage = escapeHtml(effectiveImage);
         const safeTitle = escapeHtml(this._config.title || '');
-        const decBtn = `<div class="quantity-btn" role="button" tabindex="0" aria-label="Decrease quantity" data-action="decrement"><ha-icon icon="mdi:minus"></ha-icon></div>`;
-        const incBtn = `<div class="quantity-btn" role="button" tabindex="0" aria-label="Increase quantity" data-action="increment"><ha-icon icon="mdi:plus"></ha-icon></div>`;
+        const decBtn = `<div class="quantity-btn" role="button" tabindex="0" aria-label="${escapeHtml(localize(this._hass, 'card.decrease_quantity'))}" data-action="decrement"><ha-icon icon="mdi:minus"></ha-icon></div>`;
+        const incBtn = `<div class="quantity-btn" role="button" tabindex="0" aria-label="${escapeHtml(localize(this._hass, 'card.increase_quantity'))}" data-action="increment"><ha-icon icon="mdi:plus"></ha-icon></div>`;
 
         if (effectiveImage) {
             mainContent = `<div class="image-wrapper">
@@ -4726,7 +5280,7 @@ class ShoppingListCard extends HTMLElement {
         if (isOn && this._config.enable_quantity) {
             qtyControls = `<div class="quantity-controls">
                                 ${(this._keepZero() || qty > 1) ? decBtn : ''}
-                                <span class="quantity" aria-label="Quantity: ${qty}">${qty}</span>
+                                <span class="quantity" aria-label="${escapeHtml(localize(this._hass, 'card.quantity', { count: qty }))}">${qty}</span>
                                 ${incBtn}
                              </div>`;
         }
@@ -4795,7 +5349,7 @@ class ShoppingListCard extends HTMLElement {
 
     // Memoize on header + per-row states. Expansion is a pure CSS toggle applied
     // outside render, so it is intentionally excluded from the key.
-    const renderKey = 'types|' + (bare.isOn ? 1 : 0) + ':' + bare.qty + ':' + (bare.present ? 1 : 0) + '|' + activeCount + '|' +
+    const renderKey = 'types|' + cardLanguage(this._hass) + '|' + (bare.isOn ? 1 : 0) + ':' + bare.qty + ':' + (bare.present ? 1 : 0) + '|' + activeCount + '|' +
       states.map(s => `${s.label}:${s.isOn ? 1 : 0}:${s.qty}:${s.present ? 1 : 0}`).join('|');
     if (this._lastRenderKey === renderKey) { this._applyExpanded(); return; }
     this._lastRenderKey = renderKey;
@@ -4857,12 +5411,12 @@ class ShoppingListCard extends HTMLElement {
       cardBgStyle = `style="background-color: ${escapeHtml(this._rgbaFor(onColorN, 0.1))};"`;
     }
 
-    const decBtn = `<div class="quantity-btn" role="button" tabindex="0" aria-label="Decrease quantity" data-action="decrement"><ha-icon icon="mdi:minus"></ha-icon></div>`;
-    const incBtn = `<div class="quantity-btn" role="button" tabindex="0" aria-label="Increase quantity" data-action="increment"><ha-icon icon="mdi:plus"></ha-icon></div>`;
+    const decBtn = `<div class="quantity-btn" role="button" tabindex="0" aria-label="${escapeHtml(localize(this._hass, 'card.decrease_quantity'))}" data-action="decrement"><ha-icon icon="mdi:minus"></ha-icon></div>`;
+    const incBtn = `<div class="quantity-btn" role="button" tabindex="0" aria-label="${escapeHtml(localize(this._hass, 'card.increase_quantity'))}" data-action="increment"><ha-icon icon="mdi:plus"></ha-icon></div>`;
     const headerQuantity = bare.isOn && enableQty
       ? `<div class="quantity-controls header-quantity">
            ${(this._keepZero() || bare.qty > 1) ? decBtn : '<div class="quantity-btn-placeholder" aria-hidden="true"></div>'}
-           <span class="quantity" aria-label="Quantity: ${bare.qty}" title="${bare.qty}">${bare.qty}</span>
+           <span class="quantity" aria-label="${escapeHtml(localize(this._hass, 'card.quantity', { count: bare.qty }))}" title="${bare.qty}">${bare.qty}</span>
            ${incBtn}
          </div>` : '';
 
@@ -4875,7 +5429,7 @@ class ShoppingListCard extends HTMLElement {
       if (state.isOn && enableQty) {
         rightHtml = `<div class="type-qty">
             ${(this._keepZero() || state.qty > 1) ? decBtn : ''}
-            <span class="quantity" aria-label="Quantity: ${state.qty}">${state.qty}</span>
+            <span class="quantity" aria-label="${escapeHtml(localize(this._hass, 'card.quantity', { count: state.qty }))}">${state.qty}</span>
             ${incBtn}
           </div>`;
       } else if (state.isOn) {
@@ -4912,7 +5466,7 @@ class ShoppingListCard extends HTMLElement {
          </div>
          ${headerQuantity}
          <ha-icon class="types-chevron" icon="mdi:chevron-down" role="button" tabindex="0"
-                  aria-expanded="false" aria-controls="slc-types-list" aria-label="Toggle types"></ha-icon>`
+                  aria-expanded="false" aria-controls="slc-types-list" aria-label="${escapeHtml(localize(this._hass, 'card.toggle_types'))}"></ha-icon>`
       : `${parentIcon}
          <div class="info-container">
            <div class="primary">${safeTitle}</div>
@@ -4920,7 +5474,7 @@ class ShoppingListCard extends HTMLElement {
          </div>
          ${headerQuantity}
          <ha-icon class="types-chevron" icon="mdi:chevron-down" role="button" tabindex="0"
-                  aria-expanded="false" aria-controls="slc-types-list" aria-label="Toggle types"></ha-icon>`;
+                  aria-expanded="false" aria-controls="slc-types-list" aria-label="${escapeHtml(localize(this._hass, 'card.toggle_types'))}"></ha-icon>`;
 
     this._clearHolds();
     this.content.innerHTML = `
@@ -5086,7 +5640,7 @@ class ShoppingListCard extends HTMLElement {
     const keys = [...new Set(subtitles.map(subtitle => buildName(config, subtitle).toLowerCase()))];
     if (keys.some(key => store?.pending.has(key))) return;
     if (!store?.ready) {
-      this._actionError = store?.error || 'Wait for the to-do list to reconnect.';
+      this._actionError = store?.error || localize(this._hass, 'card.wait_reconnect');
       this._renderStatus();
       return;
     }
@@ -5106,7 +5660,7 @@ class ShoppingListCard extends HTMLElement {
       });
     } catch (error) {
       if (this._store === store && this._configVersion === version) {
-        this._actionError = error.message || 'Could not update the to-do list.';
+        this._actionError = error.message || localize(this._hass, 'card.update_failed');
       }
     } finally {
       if (this._store === store && this._configVersion === version) {

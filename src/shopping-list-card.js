@@ -20,6 +20,7 @@ import { CARD_STYLES } from './card-styles.js';
 import './editor.js';
 import './catalog-card.js';
 import './undo-control.js';
+import { cardLanguage, localize } from './localize.js';
 
 const CARD_VERSION = '3.4.0';
 
@@ -68,12 +69,14 @@ class ShoppingListCard extends HTMLElement {
   }
 
   set hass(hass) {
+    const languageChanged = !!this._hass && cardLanguage(hass) !== cardLanguage(this._hass);
     this._hass = hass;
     if (this._catalogCard) {
       this._catalogCard.hass = hass;
       return;
     }
     if (this._config && this.isConnected) this._ensureSubscription();
+    if (languageChanged && this._syncState) this._render();
   }
 
   setConfig(config) {
@@ -352,19 +355,20 @@ class ShoppingListCard extends HTMLElement {
     haCard?.classList.toggle('has-undo', !!this._undoControl && !this._undoControl.hidden);
     haCard?.classList.toggle('has-vertical-undo', this._config?.layout === 'vertical');
     const status = this._syncState?.status || 'loading';
-    const message = this._actionError || this._syncState?.error || (status === 'loading' ? 'Loading list...' : '');
+    const message = this._actionError || this._syncState?.error || (status === 'loading' ? localize(this._hass, 'card.loading_list') : '');
     const severity = this._actionError || status === 'error' ? 'error' : status === 'loading' ? 'info' : 'warning';
-    const key = `${severity}|${message}`;
+    const refreshLabel = escapeHtml(localize(this._hass, 'card.refresh_list'));
+    const key = `${severity}|${message}|${refreshLabel}`;
     if (this._lastStatusKey === key) return;
     this._lastStatusKey = key;
     this._statusElement.innerHTML = message ? `<ha-alert alert-type="${severity}">${escapeHtml(message)}
-      ${status !== 'loading' ? '<button class="refresh-list" type="button" title="Refresh list" aria-label="Refresh list"><ha-icon icon="mdi:refresh"></ha-icon></button>' : ''}
+      ${status !== 'loading' ? `<button class="refresh-list" type="button" title="${refreshLabel}" aria-label="${refreshLabel}"><ha-icon icon="mdi:refresh"></ha-icon></button>` : ''}
     </ha-alert>` : '';
     this._statusElement.querySelector('.refresh-list')?.addEventListener('click', async () => {
       const store = this._store;
       this._actionError = null;
       try { await store?.refresh(); }
-      catch (error) { if (this._store === store) this._actionError = error.message || 'Could not refresh the list.'; }
+      catch (error) { if (this._store === store) this._actionError = error.message || localize(this._hass, 'card.refresh_failed'); }
       if (this._store === store) this._renderStatus();
     });
   }
@@ -407,7 +411,7 @@ class ShoppingListCard extends HTMLElement {
     // changed for this card. Config changes invalidate _lastRenderKey via setConfig().
     // This avoids rebuilding innerHTML on every WebSocket push that doesn't affect us
     // (e.g. a sibling item being added on a 50-card dashboard).
-    const renderKey = `${isOn}|${qty}|${present ? 1 : 0}|${matchedUid || ''}|${matched || ''}`;
+    const renderKey = `${isOn}|${qty}|${present ? 1 : 0}|${matchedUid || ''}|${matched || ''}|${cardLanguage(this._hass)}`;
     if (this._lastRenderKey === renderKey) return;
     this._lastRenderKey = renderKey;
 
@@ -442,8 +446,8 @@ class ShoppingListCard extends HTMLElement {
 
         const safeImage = escapeHtml(effectiveImage);
         const safeTitle = escapeHtml(this._config.title || '');
-        const decBtn = `<div class="quantity-btn" role="button" tabindex="0" aria-label="Decrease quantity" data-action="decrement"><ha-icon icon="mdi:minus"></ha-icon></div>`;
-        const incBtn = `<div class="quantity-btn" role="button" tabindex="0" aria-label="Increase quantity" data-action="increment"><ha-icon icon="mdi:plus"></ha-icon></div>`;
+        const decBtn = `<div class="quantity-btn" role="button" tabindex="0" aria-label="${escapeHtml(localize(this._hass, 'card.decrease_quantity'))}" data-action="decrement"><ha-icon icon="mdi:minus"></ha-icon></div>`;
+        const incBtn = `<div class="quantity-btn" role="button" tabindex="0" aria-label="${escapeHtml(localize(this._hass, 'card.increase_quantity'))}" data-action="increment"><ha-icon icon="mdi:plus"></ha-icon></div>`;
 
         let iconElement;
         if (effectiveImage) {
@@ -473,8 +477,8 @@ class ShoppingListCard extends HTMLElement {
     } else { // Horizontal layout
         const safeImage = escapeHtml(effectiveImage);
         const safeTitle = escapeHtml(this._config.title || '');
-        const decBtn = `<div class="quantity-btn" role="button" tabindex="0" aria-label="Decrease quantity" data-action="decrement"><ha-icon icon="mdi:minus"></ha-icon></div>`;
-        const incBtn = `<div class="quantity-btn" role="button" tabindex="0" aria-label="Increase quantity" data-action="increment"><ha-icon icon="mdi:plus"></ha-icon></div>`;
+        const decBtn = `<div class="quantity-btn" role="button" tabindex="0" aria-label="${escapeHtml(localize(this._hass, 'card.decrease_quantity'))}" data-action="decrement"><ha-icon icon="mdi:minus"></ha-icon></div>`;
+        const incBtn = `<div class="quantity-btn" role="button" tabindex="0" aria-label="${escapeHtml(localize(this._hass, 'card.increase_quantity'))}" data-action="increment"><ha-icon icon="mdi:plus"></ha-icon></div>`;
 
         if (effectiveImage) {
             mainContent = `<div class="image-wrapper">
@@ -492,7 +496,7 @@ class ShoppingListCard extends HTMLElement {
         if (isOn && this._config.enable_quantity) {
             qtyControls = `<div class="quantity-controls">
                                 ${(this._keepZero() || qty > 1) ? decBtn : ''}
-                                <span class="quantity" aria-label="Quantity: ${qty}">${qty}</span>
+                                <span class="quantity" aria-label="${escapeHtml(localize(this._hass, 'card.quantity', { count: qty }))}">${qty}</span>
                                 ${incBtn}
                              </div>`;
         }
@@ -561,7 +565,7 @@ class ShoppingListCard extends HTMLElement {
 
     // Memoize on header + per-row states. Expansion is a pure CSS toggle applied
     // outside render, so it is intentionally excluded from the key.
-    const renderKey = 'types|' + (bare.isOn ? 1 : 0) + ':' + bare.qty + ':' + (bare.present ? 1 : 0) + '|' + activeCount + '|' +
+    const renderKey = 'types|' + cardLanguage(this._hass) + '|' + (bare.isOn ? 1 : 0) + ':' + bare.qty + ':' + (bare.present ? 1 : 0) + '|' + activeCount + '|' +
       states.map(s => `${s.label}:${s.isOn ? 1 : 0}:${s.qty}:${s.present ? 1 : 0}`).join('|');
     if (this._lastRenderKey === renderKey) { this._applyExpanded(); return; }
     this._lastRenderKey = renderKey;
@@ -623,12 +627,12 @@ class ShoppingListCard extends HTMLElement {
       cardBgStyle = `style="background-color: ${escapeHtml(this._rgbaFor(onColorN, 0.1))};"`;
     }
 
-    const decBtn = `<div class="quantity-btn" role="button" tabindex="0" aria-label="Decrease quantity" data-action="decrement"><ha-icon icon="mdi:minus"></ha-icon></div>`;
-    const incBtn = `<div class="quantity-btn" role="button" tabindex="0" aria-label="Increase quantity" data-action="increment"><ha-icon icon="mdi:plus"></ha-icon></div>`;
+    const decBtn = `<div class="quantity-btn" role="button" tabindex="0" aria-label="${escapeHtml(localize(this._hass, 'card.decrease_quantity'))}" data-action="decrement"><ha-icon icon="mdi:minus"></ha-icon></div>`;
+    const incBtn = `<div class="quantity-btn" role="button" tabindex="0" aria-label="${escapeHtml(localize(this._hass, 'card.increase_quantity'))}" data-action="increment"><ha-icon icon="mdi:plus"></ha-icon></div>`;
     const headerQuantity = bare.isOn && enableQty
       ? `<div class="quantity-controls header-quantity">
            ${(this._keepZero() || bare.qty > 1) ? decBtn : '<div class="quantity-btn-placeholder" aria-hidden="true"></div>'}
-           <span class="quantity" aria-label="Quantity: ${bare.qty}" title="${bare.qty}">${bare.qty}</span>
+           <span class="quantity" aria-label="${escapeHtml(localize(this._hass, 'card.quantity', { count: bare.qty }))}" title="${bare.qty}">${bare.qty}</span>
            ${incBtn}
          </div>` : '';
 
@@ -641,7 +645,7 @@ class ShoppingListCard extends HTMLElement {
       if (state.isOn && enableQty) {
         rightHtml = `<div class="type-qty">
             ${(this._keepZero() || state.qty > 1) ? decBtn : ''}
-            <span class="quantity" aria-label="Quantity: ${state.qty}">${state.qty}</span>
+            <span class="quantity" aria-label="${escapeHtml(localize(this._hass, 'card.quantity', { count: state.qty }))}">${state.qty}</span>
             ${incBtn}
           </div>`;
       } else if (state.isOn) {
@@ -678,7 +682,7 @@ class ShoppingListCard extends HTMLElement {
          </div>
          ${headerQuantity}
          <ha-icon class="types-chevron" icon="mdi:chevron-down" role="button" tabindex="0"
-                  aria-expanded="false" aria-controls="slc-types-list" aria-label="Toggle types"></ha-icon>`
+                  aria-expanded="false" aria-controls="slc-types-list" aria-label="${escapeHtml(localize(this._hass, 'card.toggle_types'))}"></ha-icon>`
       : `${parentIcon}
          <div class="info-container">
            <div class="primary">${safeTitle}</div>
@@ -686,7 +690,7 @@ class ShoppingListCard extends HTMLElement {
          </div>
          ${headerQuantity}
          <ha-icon class="types-chevron" icon="mdi:chevron-down" role="button" tabindex="0"
-                  aria-expanded="false" aria-controls="slc-types-list" aria-label="Toggle types"></ha-icon>`;
+                  aria-expanded="false" aria-controls="slc-types-list" aria-label="${escapeHtml(localize(this._hass, 'card.toggle_types'))}"></ha-icon>`;
 
     this._clearHolds();
     this.content.innerHTML = `
@@ -852,7 +856,7 @@ class ShoppingListCard extends HTMLElement {
     const keys = [...new Set(subtitles.map(subtitle => buildName(config, subtitle).toLowerCase()))];
     if (keys.some(key => store?.pending.has(key))) return;
     if (!store?.ready) {
-      this._actionError = store?.error || 'Wait for the to-do list to reconnect.';
+      this._actionError = store?.error || localize(this._hass, 'card.wait_reconnect');
       this._renderStatus();
       return;
     }
@@ -872,7 +876,7 @@ class ShoppingListCard extends HTMLElement {
       });
     } catch (error) {
       if (this._store === store && this._configVersion === version) {
-        this._actionError = error.message || 'Could not update the to-do list.';
+        this._actionError = error.message || localize(this._hass, 'card.update_failed');
       }
     } finally {
       if (this._store === store && this._configVersion === version) {
