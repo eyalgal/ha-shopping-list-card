@@ -1,16 +1,17 @@
 import { findCatalogSource, readCatalog } from './catalog-model.js';
 import { isCompanionCatalog } from './catalog-products-editor.js';
+import { localize, localizeHtml } from './localize.js';
 import { readStoreCatalog, storeEntries } from './store-sort.js';
 
 const MISSING_OPTIONS = [
-  { value: 'bottom', label: 'At the bottom of All' },
-  { value: 'suggested', label: 'With the Suggested filter' },
-  { value: 'button', label: 'Toolbar button' },
-  { value: 'hidden', label: 'Hidden' },
+  { value: 'bottom', key: 'catalog_editor.missing_bottom' },
+  { value: 'suggested', key: 'catalog_editor.missing_suggested' },
+  { value: 'button', key: 'catalog_editor.missing_button' },
+  { value: 'hidden', key: 'catalog_editor.missing_hidden' },
 ];
 const SORT_OPTIONS = [
-  { value: 'category', label: 'Categories' },
-  { value: 'item', label: 'Items' },
+  { value: 'category', key: 'catalog_editor.sort_categories' },
+  { value: 'item', key: 'catalog_editor.sort_items' },
 ];
 const SELECTS = { product_order: ['catalog', 'name'], missing_products: MISSING_OPTIONS.map(option => option.value), store_sort: SORT_OPTIONS.map(option => option.value) };
 const SHOWN = ['show_category_tabs', 'show_search', 'show_title', 'show_item_count', 'show_list_button', 'show_add_button', 'show_undo', 'show_suggested', 'show_sort_button'];
@@ -56,6 +57,7 @@ class ShoppingListCatalogEditor extends HTMLElement {
 
   _render() {
     const field = !customElements.get('ha-textfield') && customElements.get('ha-input') ? 'ha-input' : 'ha-textfield';
+    const t = (key, values) => localizeHtml(this._hass, key, values);
     this.shadowRoot.innerHTML = `
       <style>
         :host { display: block; min-width: 0; }
@@ -104,92 +106,92 @@ class ShoppingListCatalogEditor extends HTMLElement {
         .store-order select { flex: 1; min-width: 0; height: 36px; padding: 0 8px; font: inherit; font-size: 14px; color: var(--primary-text-color); background: var(--input-fill-color, rgba(127,127,127,.08)); border: 1px solid var(--divider-color, #aaa); border-radius: 4px; }
       </style>
       <div class="catalog-form">
-        <ha-expansion-panel header="Catalog" outlined expanded>
+        <ha-expansion-panel header="${t('catalog_editor.panel_catalog')}" outlined expanded>
           <div class="catalog-panel">
-            <ha-entity-picker id="catalog_entity" label="Catalog sensor" required></ha-entity-picker>
-            <${field} id="catalog_attribute" label="Catalog attribute (optional)"></${field}>
+            <ha-entity-picker id="catalog_entity" label="${t('catalog_editor.catalog_sensor')}" required></ha-entity-picker>
+            <${field} id="catalog_attribute" label="${t('catalog_editor.catalog_attribute')}"></${field}>
             <ha-alert class="catalog-source-status" role="status" aria-live="polite"></ha-alert>
             <div class="catalog-setup-actions">
-              <button class="catalog-edit-products" type="button" hidden><ha-icon icon="mdi:pencil"></ha-icon>Edit products</button>
+              <button class="catalog-edit-products" type="button" hidden><ha-icon icon="mdi:pencil"></ha-icon>${t('catalog_editor.edit_products')}</button>
               <button class="catalog-use-source" type="button" hidden></button>
-              <button class="catalog-starter" type="button" title="Download starter catalog"><ha-icon icon="mdi:download"></ha-icon>Starter JSON</button>
-              <a class="catalog-guide" href="https://github.com/eyalgal/ha-shopping-list-card/blob/main/examples/auto-generated-grid/README.md" target="_blank" rel="noopener noreferrer"><ha-icon icon="mdi:open-in-new"></ha-icon>Setup guide</a>
+              <button class="catalog-starter" type="button" title="${t('catalog_editor.starter_title')}"><ha-icon icon="mdi:download"></ha-icon>${t('catalog_editor.starter')}</button>
+              <a class="catalog-guide" href="https://github.com/eyalgal/ha-shopping-list-card/blob/main/examples/auto-generated-grid/README.md" target="_blank" rel="noopener noreferrer"><ha-icon icon="mdi:open-in-new"></ha-icon>${t('catalog_editor.setup_guide')}</a>
             </div>
-            <ha-entity-picker id="todo_list" label="To-do list" required></ha-entity-picker>
+            <ha-entity-picker id="todo_list" label="${t('catalog_editor.todo_list')}" required></ha-entity-picker>
             <div class="catalog-fields">
-              <${field} id="title" label="Title" placeholder="Shopping"></${field}>
-              <${field} id="columns" label="Maximum columns" type="number" min="1" max="6"></${field}>
+              <${field} id="title" label="${t('editor.title')}" placeholder="${t('catalog.default_title')}"></${field}>
+              <${field} id="columns" label="${t('catalog_editor.max_columns')}" type="number" min="1" max="6"></${field}>
             </div>
-            <label class="catalog-toggle"><ha-switch id="fixed_columns"></ha-switch><span>Fixed columns</span></label>
+            <label class="catalog-toggle"><ha-switch id="fixed_columns"></ha-switch><span>${t('catalog_editor.fixed_columns')}</span></label>
           </div>
         </ha-expansion-panel>
-        <ha-expansion-panel header="Display" outlined>
+        <ha-expansion-panel header="${t('catalog_editor.panel_display')}" outlined>
           <div class="catalog-panel">
-            <label class="catalog-toggle"><input type="checkbox" class="catalog-all-categories">All categories</label>
+            <label class="catalog-toggle"><input type="checkbox" class="catalog-all-categories">${t('catalog_editor.all_categories')}</label>
             <fieldset class="catalog-category-options" hidden>
-              <legend>Categories</legend>
+              <legend>${t('catalog_editor.categories')}</legend>
               <div class="catalog-category-choices"></div>
             </fieldset>
-            <ha-select id="product_order" label="Product order" naturalMenuWidth fixedMenuPosition>
-              <mwc-list-item value="catalog">As in the catalog</mwc-list-item>
-              <mwc-list-item value="name">By name</mwc-list-item>
+            <ha-select id="product_order" label="${t('catalog_editor.product_order')}" naturalMenuWidth fixedMenuPosition>
+              <mwc-list-item value="catalog">${t('catalog_editor.order_catalog')}</mwc-list-item>
+              <mwc-list-item value="name">${t('catalog_editor.order_name')}</mwc-list-item>
             </ha-select>
-            <label class="catalog-toggle"><ha-switch id="show_category_tabs"></ha-switch><span>Category tabs</span></label>
-            <label class="catalog-toggle"><ha-switch id="show_search"></ha-switch><span>Search</span></label>
-            <label class="catalog-toggle"><ha-switch id="show_title"></ha-switch><span>Title</span></label>
-            <label class="catalog-toggle"><ha-switch id="show_item_count"></ha-switch><span>Item count</span></label>
-            <label class="catalog-toggle"><ha-switch id="show_list_button"></ha-switch><span>Shopping list button</span></label>
-            <label class="catalog-toggle"><ha-switch id="show_add_button"></ha-switch><span>Add item button</span></label>
-            <label class="catalog-toggle"><ha-switch id="show_undo"></ha-switch><span>Undo button</span></label>
-            <label class="catalog-toggle"><ha-switch id="show_suggested"></ha-switch><span>Suggested filter</span></label>
-            <ha-select id="missing_products" label="Products not in the catalog" naturalMenuWidth fixedMenuPosition>
-              <mwc-list-item value="bottom">At the bottom of All</mwc-list-item>
-              <mwc-list-item value="suggested">With the Suggested filter</mwc-list-item>
-              <mwc-list-item value="button">Toolbar button</mwc-list-item>
-              <mwc-list-item value="hidden">Hidden</mwc-list-item>
+            <label class="catalog-toggle"><ha-switch id="show_category_tabs"></ha-switch><span>${t('catalog_editor.show_category_tabs')}</span></label>
+            <label class="catalog-toggle"><ha-switch id="show_search"></ha-switch><span>${t('catalog_editor.show_search')}</span></label>
+            <label class="catalog-toggle"><ha-switch id="show_title"></ha-switch><span>${t('editor.title')}</span></label>
+            <label class="catalog-toggle"><ha-switch id="show_item_count"></ha-switch><span>${t('catalog_editor.show_item_count')}</span></label>
+            <label class="catalog-toggle"><ha-switch id="show_list_button"></ha-switch><span>${t('catalog_editor.show_list_button')}</span></label>
+            <label class="catalog-toggle"><ha-switch id="show_add_button"></ha-switch><span>${t('catalog_editor.show_add_button')}</span></label>
+            <label class="catalog-toggle"><ha-switch id="show_undo"></ha-switch><span>${t('editor.undo')}</span></label>
+            <label class="catalog-toggle"><ha-switch id="show_suggested"></ha-switch><span>${t('catalog_editor.show_suggested')}</span></label>
+            <ha-select id="missing_products" label="${t('catalog_editor.missing_products')}" naturalMenuWidth fixedMenuPosition>
+              <mwc-list-item value="bottom">${t('catalog_editor.missing_bottom')}</mwc-list-item>
+              <mwc-list-item value="suggested">${t('catalog_editor.missing_suggested')}</mwc-list-item>
+              <mwc-list-item value="button">${t('catalog_editor.missing_button')}</mwc-list-item>
+              <mwc-list-item value="hidden">${t('catalog_editor.missing_hidden')}</mwc-list-item>
             </ha-select>
           </div>
         </ha-expansion-panel>
-        <ha-expansion-panel header="Store order" outlined>
+        <ha-expansion-panel header="${t('catalog_editor.panel_store_order')}" outlined>
           <div class="catalog-panel">
-            <ha-select id="store_sort" label="Sort the list by" naturalMenuWidth fixedMenuPosition>
-              <mwc-list-item value="category">Categories</mwc-list-item>
-              <mwc-list-item value="item">Items</mwc-list-item>
+            <ha-select id="store_sort" label="${t('catalog_editor.store_sort')}" naturalMenuWidth fixedMenuPosition>
+              <mwc-list-item value="category">${t('catalog_editor.sort_categories')}</mwc-list-item>
+              <mwc-list-item value="item">${t('catalog_editor.sort_items')}</mwc-list-item>
             </ha-select>
-            <label class="catalog-toggle"><ha-switch id="show_sort_button"></ha-switch><span>Sort button</span></label>
-            <label class="catalog-toggle"><ha-switch id="auto_sort"></ha-switch><span>Sort automatically when items are added</span></label>
+            <label class="catalog-toggle"><ha-switch id="show_sort_button"></ha-switch><span>${t('catalog_editor.show_sort_button')}</span></label>
+            <label class="catalog-toggle"><ha-switch id="auto_sort"></ha-switch><span>${t('catalog_editor.auto_sort')}</span></label>
             <div class="store-order">
               <div class="store-order-head">
-                <span class="store-order-title">Walk order</span>
-                <button class="store-order-reset" type="button" hidden>Use catalog order</button>
+                <span class="store-order-title">${t('catalog_editor.walk_order')}</span>
+                <button class="store-order-reset" type="button" hidden>${t('catalog_editor.use_catalog_order')}</button>
               </div>
               <p class="store-order-hint"></p>
               <div class="store-order-learned" hidden>
                 <span class="store-order-learned-text"></span>
-                <button class="store-order-use-learned" type="button"><ha-icon icon="mdi:auto-fix"></ha-icon>Use learned order</button>
+                <button class="store-order-use-learned" type="button"><ha-icon icon="mdi:auto-fix"></ha-icon>${t('catalog_editor.use_learned_order')}</button>
               </div>
-              <ol class="store-order-list" aria-label="Walk order"></ol>
+              <ol class="store-order-list" aria-label="${t('catalog_editor.walk_order')}"></ol>
               <div class="store-order-add">
-                <select class="store-order-picker" aria-label="Category or product to add"></select>
-                <button class="store-order-add-button" type="button"><ha-icon icon="mdi:plus"></ha-icon>Add</button>
+                <select class="store-order-picker" aria-label="${t('catalog_editor.order_picker')}"></select>
+                <button class="store-order-add-button" type="button"><ha-icon icon="mdi:plus"></ha-icon>${t('catalog.add')}</button>
               </div>
             </div>
           </div>
         </ha-expansion-panel>
-        <ha-expansion-panel header="Product defaults" outlined>
+        <ha-expansion-panel header="${t('catalog_editor.panel_defaults')}" outlined>
           <div class="catalog-panel">
-            <ha-select id="layout" label="Layout" naturalMenuWidth fixedMenuPosition>
-              <mwc-list-item value="vertical">Vertical</mwc-list-item>
-              <mwc-list-item value="horizontal">Horizontal</mwc-list-item>
+            <ha-select id="layout" label="${t('editor.layout')}" naturalMenuWidth fixedMenuPosition>
+              <mwc-list-item value="vertical">${t('editor.vertical')}</mwc-list-item>
+              <mwc-list-item value="horizontal">${t('editor.horizontal')}</mwc-list-item>
             </ha-select>
-            <${field} id="image_base" label="Image base path" placeholder="/local/images/shopping-list/"></${field}>
-            <${field} id="list_prefix" label="List prefix (optional)"></${field}>
-            <label class="catalog-toggle"><ha-switch id="enable_quantity"></ha-switch><span>Quantity controls</span></label>
+            <${field} id="image_base" label="${t('catalog_editor.image_base')}" placeholder="/local/images/shopping-list/"></${field}>
+            <${field} id="list_prefix" label="${t('editor.list_prefix_optional')}"></${field}>
+            <label class="catalog-toggle"><ha-switch id="enable_quantity"></ha-switch><span>${t('catalog_editor.quantity_controls')}</span></label>
             <div class="catalog-fields">
-              <${field} id="quantity_step" label="Quantity step" type="number" min="1"></${field}>
-              <${field} id="quantity_max" label="Quantity maximum" type="number" min="1"></${field}>
+              <${field} id="quantity_step" label="${t('editor.quantity_step')}" type="number" min="1"></${field}>
+              <${field} id="quantity_max" label="${t('catalog_editor.quantity_max')}" type="number" min="1"></${field}>
             </div>
-            <label class="catalog-toggle"><ha-switch id="keep_at_zero"></ha-switch><span>Keep items at zero</span></label>
+            <label class="catalog-toggle"><ha-switch id="keep_at_zero"></ha-switch><span>${t('catalog_editor.keep_zero')}</span></label>
           </div>
         </ha-expansion-panel>
       </div>
@@ -200,10 +202,13 @@ class ShoppingListCatalogEditor extends HTMLElement {
       picker.allowCustomEntity = false;
     }
     const layout = this.shadowRoot.getElementById('layout');
-    layout.options = [{ value: 'vertical', label: 'Vertical' }, { value: 'horizontal', label: 'Horizontal' }];
-    this.shadowRoot.getElementById('product_order').options = [{ value: 'catalog', label: 'As in the catalog' }, { value: 'name', label: 'By name' }];
-    this.shadowRoot.getElementById('missing_products').options = MISSING_OPTIONS;
-    this.shadowRoot.getElementById('store_sort').options = SORT_OPTIONS;
+    const label = key => localize(this._hass, key);
+    layout.options = [{ value: 'vertical', label: label('editor.vertical') }, { value: 'horizontal', label: label('editor.horizontal') }];
+    this.shadowRoot.getElementById('product_order').options = [
+      { value: 'catalog', label: label('catalog_editor.order_catalog') }, { value: 'name', label: label('catalog_editor.order_name') },
+    ];
+    this.shadowRoot.getElementById('missing_products').options = MISSING_OPTIONS.map(entry => ({ value: entry.value, label: label(entry.key) }));
+    this.shadowRoot.getElementById('store_sort').options = SORT_OPTIONS.map(entry => ({ value: entry.value, label: label(entry.key) }));
     this.shadowRoot.querySelector('.catalog-starter').addEventListener('click', () => this._downloadStarter());
     this.shadowRoot.querySelector('.catalog-edit-products').addEventListener('click', () => this._openProducts());
     this.shadowRoot.querySelector('.catalog-use-source').addEventListener('click', () => {
@@ -273,7 +278,7 @@ class ShoppingListCatalogEditor extends HTMLElement {
     this.shadowRoot.getElementById('enable_quantity').checked = options.enable_quantity !== false;
     this.shadowRoot.getElementById('keep_at_zero').checked = options.remove_zero === false;
     this.shadowRoot.getElementById('fixed_columns').checked = config.fixed_columns === true;
-    this.shadowRoot.getElementById('columns').setAttribute('label', config.fixed_columns ? 'Columns' : 'Maximum columns');
+    this.shadowRoot.getElementById('columns').setAttribute('label', localize(this._hass, config.fixed_columns ? 'catalog_editor.columns' : 'catalog_editor.max_columns'));
     for (const option of SHOWN) {
       this.shadowRoot.getElementById(option).checked = config[option] !== false;
     }
@@ -290,8 +295,9 @@ class ShoppingListCatalogEditor extends HTMLElement {
     useSource.hidden = !this._detectedSource
       || (this._detectedSource.catalog_attribute || '') === (this._config.catalog_attribute || '');
     useSource.textContent = this._detectedSource?.catalog_attribute
-      ? `Use attribute: ${this._detectedSource.catalog_attribute}` : 'Use category attributes';
-    let message = 'No catalog sensor selected.';
+      ? localize(this._hass, 'catalog_editor.use_attribute', { name: this._detectedSource.catalog_attribute })
+      : localize(this._hass, 'catalog_editor.use_category_attributes');
+    let message = localize(this._hass, 'catalog_editor.no_sensor');
     let level = 'info';
     this._storeCatalog = [];
     if (this._config.catalog_entity) {
@@ -301,8 +307,11 @@ class ShoppingListCatalogEditor extends HTMLElement {
         available = groups.map(group => group.name);
         const count = groups.reduce((total, group) => total + group.products.length, 0);
         message = available.length
-          ? `${available.length} ${available.length === 1 ? 'category' : 'categories'}, ${count} ${count === 1 ? 'product' : 'products'}`
-          : 'No category arrays found in this source.';
+          ? localize(this._hass, 'catalog_editor.source_summary', {
+            categories: localize(this._hass, 'catalog_editor.source_categories', { count: available.length }),
+            products: localize(this._hass, 'catalog_editor.source_products', { count }),
+          })
+          : localize(this._hass, 'catalog_editor.no_categories_found');
         level = available.length && count ? 'success' : 'warning';
       } catch (error) {
         message = error.message;
@@ -367,10 +376,10 @@ class ShoppingListCatalogEditor extends HTMLElement {
     panel.hidden = !learned;
     if (!learned) return;
     const applied = JSON.stringify(this._config.store_order) === JSON.stringify(learned.order);
-    const trips = `${learned.trips} ${learned.trips === 1 ? 'trip' : 'trips'}`;
+    const trips = localize(this._hass, 'catalog_editor.trips', { count: learned.trips });
     this.shadowRoot.querySelector('.store-order-learned-text').textContent = applied
-      ? `Using the order learned from your last ${trips}.`
-      : `Learned from the order you checked items off in your last ${trips}: ${learned.order.join(', ')}.`;
+      ? localize(this._hass, 'catalog_editor.learned_applied', { trips })
+      : localize(this._hass, 'catalog_editor.learned_offer', { trips, order: learned.order.join(', ') });
     this.shadowRoot.querySelector('.store-order-use-learned').hidden = applied;
   }
 
@@ -387,9 +396,9 @@ class ShoppingListCatalogEditor extends HTMLElement {
     const key = entry.toLocaleLowerCase();
     const catalog = this._storeCatalog || [];
     const category = catalog.find(group => group.name.toLocaleLowerCase() === key);
-    if (category) return { category, meta: `Category \u00b7 ${category.products.length} ${category.products.length === 1 ? 'product' : 'products'}` };
+    if (category) return { category, meta: localize(this._hass, 'catalog_editor.entry_category', { count: category.products.length }) };
     const owner = catalog.find(group => [...group.products, ...(group.titles || [])].some(product => product.toLocaleLowerCase() === key));
-    return { meta: owner ? `Product \u00b7 ${owner.name}` : 'Not in the catalog' };
+    return { meta: owner ? localize(this._hass, 'catalog_editor.entry_product', { category: owner.name }) : localize(this._hass, 'catalog_editor.entry_unknown') };
   }
 
   _renderStoreOrder(pickerOnly = false) {
@@ -405,8 +414,8 @@ class ShoppingListCatalogEditor extends HTMLElement {
       this._storeOrderSignature = signature;
       this.shadowRoot.querySelector('.store-order-reset').hidden = !Array.isArray(this._config.store_order);
       this.shadowRoot.querySelector('.store-order-hint').textContent = byItem
-        ? 'Items follow this order. Products inside a category follow the catalog order unless you split the category.'
-        : 'Items are grouped in this order and keep their current order inside each category. Split a category to place its products separately.';
+        ? localize(this._hass, 'catalog_editor.order_hint_items')
+        : localize(this._hass, 'catalog_editor.order_hint_categories');
       const list = this.shadowRoot.querySelector('.store-order-list');
       const focus = this._storeOrderFocus;
       this._storeOrderFocus = null;
@@ -416,12 +425,12 @@ class ShoppingListCatalogEditor extends HTMLElement {
         (row?.querySelector(`.${focus.className}:not(:disabled)`) || row?.querySelector('button:not(:disabled)'))?.focus();
       }
       const previous = picker.value;
-      const options = [option('Choose a category or product', '')];
+      const options = [option(localize(this._hass, 'catalog_editor.order_picker_placeholder'), '')];
       options[0].disabled = true;
       const categories = catalog.filter(group => !listed.has(group.name.toLocaleLowerCase()));
       if (categories.length) {
         const group = document.createElement('optgroup');
-        group.label = 'Categories';
+        group.label = localize(this._hass, 'catalog_editor.categories');
         group.append(...categories.map(category => option(category.name, category.name)));
         options.push(group);
       }
@@ -461,7 +470,7 @@ class ShoppingListCatalogEditor extends HTMLElement {
       this._setStoreOrder(next);
     };
     for (const [direction, offset, iconName] of [['up', -1, 'mdi:arrow-up'], ['down', 1, 'mdi:arrow-down']]) {
-      const move = iconButton(`Move ${entry} ${direction}`, iconName, `store-order-${direction}`);
+      const move = iconButton(localize(this._hass, `catalog_editor.move_${direction}`, { name: entry }), iconName, `store-order-${direction}`);
       move.disabled = index + offset < 0 || index + offset >= order.length;
       move.addEventListener('click', () => {
         const next = [...order];
@@ -471,7 +480,7 @@ class ShoppingListCatalogEditor extends HTMLElement {
       tools.append(move);
     }
     if (category?.products.length) {
-      const split = iconButton(`Split ${entry} into products`, 'mdi:arrow-split-horizontal', 'store-order-split');
+      const split = iconButton(localize(this._hass, 'catalog_editor.split', { name: entry }), 'mdi:arrow-split-horizontal', 'store-order-split');
       split.addEventListener('click', () => {
         const listed = new Set(order.map(value => value.toLocaleLowerCase()));
         const products = category.products.filter(product => !listed.has(product.toLocaleLowerCase()));
@@ -483,7 +492,7 @@ class ShoppingListCatalogEditor extends HTMLElement {
       spacer.className = 'store-order-spacer';
       tools.append(spacer);
     }
-    const remove = iconButton(`Remove ${entry}`, 'mdi:close', 'store-order-remove');
+    const remove = iconButton(localize(this._hass, 'catalog_editor.remove', { name: entry }), 'mdi:close', 'store-order-remove');
     remove.addEventListener('click', () => {
       edit(order.filter((_, position) => position !== index), Math.min(index, order.length - 2), 'store-order-remove');
     });

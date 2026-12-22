@@ -1,3 +1,5 @@
+import { cardLanguage, localize, localizeElements, localizeHtml } from './localize.js';
+
 class ShoppingListVariantsEditor extends HTMLElement {
   constructor() {
     super();
@@ -34,8 +36,8 @@ class ShoppingListVariantsEditor extends HTMLElement {
           .variant-media { padding-left: 0; }
         }
       </style>
-      <div class="variant-list" role="list" aria-label="Variants"></div>
-      <button type="button" class="add-variant"><ha-icon icon="mdi:plus"></ha-icon>Add variant</button>
+      <div class="variant-list" role="list" aria-label="Variants" data-l10n-label="editor.variants"></div>
+      <button type="button" class="add-variant"><ha-icon icon="mdi:plus"></ha-icon><span data-l10n="editor.add_variant">Add variant</span></button>
     `;
     this._list = this.shadowRoot.querySelector('.variant-list');
     this.shadowRoot.querySelector('.add-variant').addEventListener('click', () => {
@@ -49,6 +51,11 @@ class ShoppingListVariantsEditor extends HTMLElement {
 
   set hass(hass) {
     this._hass = hass;
+    if (cardLanguage(hass) !== this._language) {
+      this._language = cardLanguage(hass);
+      localizeElements(this.shadowRoot, hass);
+      this._validate();
+    }
     this.shadowRoot.querySelectorAll('ha-icon-picker, ha-picture-upload').forEach(control => {
       control.hass = hass;
     });
@@ -88,22 +95,23 @@ class ShoppingListVariantsEditor extends HTMLElement {
     row.className = 'variant-row';
     row.setAttribute('role', 'listitem');
     row.dataset.rowId = String(entry.id);
+    const t = key => localizeHtml(this._hass, key);
     row.innerHTML = `
       <div class="variant-main">
         <span class="variant-preview" aria-hidden="true"><img alt="" hidden><ha-icon icon="mdi:tag-outline"></ha-icon></span>
-        <input class="variant-name" data-field="name" type="text" required aria-label="Variant name" placeholder="Variant name">
+        <input class="variant-name" data-field="name" type="text" required aria-label="${t('editor.variant_name')}" placeholder="${t('editor.variant_name')}" data-l10n-label="editor.variant_name" data-l10n-placeholder="editor.variant_name">
         <div class="variant-tools">
-          <button type="button" data-action="up" aria-label="Move up" title="Move up"><ha-icon icon="mdi:arrow-up"></ha-icon></button>
-          <button type="button" data-action="down" aria-label="Move down" title="Move down"><ha-icon icon="mdi:arrow-down"></ha-icon></button>
-          <button type="button" data-action="media" aria-label="Image and icon" title="Image and icon" aria-expanded="false" aria-controls="media-${entry.id}"><ha-icon icon="mdi:chevron-down"></ha-icon></button>
-          <button type="button" data-action="remove" aria-label="Remove variant" title="Remove variant"><ha-icon icon="mdi:trash-can-outline"></ha-icon></button>
+          <button type="button" data-action="up" aria-label="${t('editor.move_up')}" title="${t('editor.move_up')}" data-l10n-label="editor.move_up"><ha-icon icon="mdi:arrow-up"></ha-icon></button>
+          <button type="button" data-action="down" aria-label="${t('editor.move_down')}" title="${t('editor.move_down')}" data-l10n-label="editor.move_down"><ha-icon icon="mdi:arrow-down"></ha-icon></button>
+          <button type="button" data-action="media" aria-label="${t('editor.image_and_icon')}" title="${t('editor.image_and_icon')}" data-l10n-label="editor.image_and_icon" aria-expanded="false" aria-controls="media-${entry.id}"><ha-icon icon="mdi:chevron-down"></ha-icon></button>
+          <button type="button" data-action="remove" aria-label="${t('editor.remove_variant')}" title="${t('editor.remove_variant')}" data-l10n-label="editor.remove_variant"><ha-icon icon="mdi:trash-can-outline"></ha-icon></button>
         </div>
       </div>
       <div class="variant-error" id="error-${entry.id}" role="alert" hidden></div>
       <div class="variant-media" id="media-${entry.id}" hidden>
         <ha-picture-upload data-field="upload"></ha-picture-upload>
-        <${this._textField} data-field="image" label="Image URL" placeholder="/local/... or https://..."></${this._textField}>
-        <ha-icon-picker data-field="icon" label="Icon"></ha-icon-picker>
+        <${this._textField} data-field="image" label="${t('editor.image_url')}" placeholder="${t('editor.image_url_placeholder')}" data-l10n-field="editor.image_url" data-l10n-placeholder="editor.image_url_placeholder"></${this._textField}>
+        <ha-icon-picker data-field="icon" label="${t('editor.icon')}" data-l10n-field="editor.icon"></ha-icon-picker>
       </div>
     `;
     entry.element = row;
@@ -214,8 +222,8 @@ class ShoppingListVariantsEditor extends HTMLElement {
     const names = this._entries.map(entry => entry.data.name.trim().toLowerCase());
     let valid = true;
     this._entries.forEach((entry, index) => {
-      const message = !names[index] ? 'Enter a variant name.'
-        : names.indexOf(names[index]) !== names.lastIndexOf(names[index]) ? 'Variant names must be unique.' : '';
+      const message = !names[index] ? localize(this._hass, 'editor.variant_name_required')
+        : names.indexOf(names[index]) !== names.lastIndexOf(names[index]) ? localize(this._hass, 'editor.variant_name_unique') : '';
       const error = entry.element.querySelector('.variant-error');
       error.textContent = message;
       error.hidden = !message;

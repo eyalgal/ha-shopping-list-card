@@ -1,3 +1,5 @@
+import { localize } from './localize.js';
+
 class ShoppingListUndo extends HTMLElement {
   constructor() {
     super();
@@ -36,10 +38,12 @@ class ShoppingListUndo extends HTMLElement {
     const undo = snapshot?.undo;
     this.hidden = !undo || !!this._keys && !undo.keys.some(key => this._keys.includes(key));
     if (this.hidden) return;
-    const message = undo.busy ? 'Restoring items...'
-      : undo.count === 1 ? `Removed ${undo.summary}` : `Removed ${undo.count} items`;
+    const hass = this._store?.hass;
+    const message = undo.busy ? localize(hass, 'undo.restoring')
+      : undo.count === 1 ? localize(hass, 'undo.removed_item', { name: undo.summary })
+        : localize(hass, 'undo.removed_items', { count: undo.count });
     const button = this.shadowRoot.querySelector('.undo');
-    const label = undo.busy ? message : `Undo: ${message}`;
+    const label = undo.busy ? message : localize(hass, 'undo.label', { message });
     button.disabled = undo.busy || !this._store?.ready || !!snapshot.pending.size;
     button.title = this._error ? `${label}. ${this._error}` : label;
     button.setAttribute('aria-label', label);
@@ -58,7 +62,7 @@ class ShoppingListUndo extends HTMLElement {
       await store.undoLastRemoval(undoId);
     } catch (error) {
       if (this.isConnected && this._store === store && this._undoId === undoId) {
-        this._error = error.message || 'Could not undo the removal.';
+        this._error = error.message || localize(store.hass, 'undo.failed');
       }
     } finally {
       if (this.isConnected && this._store === store) this._render(store.snapshot);

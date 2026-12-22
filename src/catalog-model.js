@@ -1,4 +1,5 @@
 import { buildName, matchItem } from './item-model.js';
+import { localize } from './localize.js';
 
 export const itemFields = [
   'title', 'subtitle', 'types', 'types_sort', 'image', 'image_base', 'list_prefix',
@@ -71,7 +72,7 @@ export function productDefaults(config) {
 export function readCatalog(hass, config) {
   const entity = hass.states?.[config.catalog_entity];
   if (!entity) throw new Error(`Catalog entity not found: ${config.catalog_entity}`);
-  if (entity.state === 'unavailable' || entity.state === 'unknown') throw new Error('The product catalog is unavailable.');
+  if (entity.state === 'unavailable' || entity.state === 'unknown') throw new Error(localize(hass, 'catalog.unavailable'));
   if (config.catalog_attribute && !Object.hasOwn(entity.attributes || {}, config.catalog_attribute)) {
     throw new Error(`Catalog attribute "${config.catalog_attribute}" was not found on ${config.catalog_entity}.`);
   }

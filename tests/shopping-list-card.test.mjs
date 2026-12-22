@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Window } from 'happy-dom';
+import { localize } from '../src/localize.js';
 
 const source = readFileSync(new URL('../shopping-list-card.js', import.meta.url), 'utf8');
 const settle = () => new Promise(resolve => setImmediate(resolve));
@@ -2815,4 +2816,110 @@ test('quick add suggests catalog and missing products that are not on the list',
   assert.deepEqual(chips(), [], 'items already on the list are not offered');
   type('');
   assert.deepEqual(chips(), []);
+});
+
+test('cards follow the Home Assistant language and fall back to English', async context => {
+  const environment = createEnvironment(context);
+  const setup = createHass([item('Milk (2)'), item('Bread')], {
+    service(domain, service, data) { setup.push(setup.state.items.filter(entry => entry.summary !== data.item)); },
+  });
+  setup.hass.locale = { language: 'nl' };
+  const milk = mount(environment, setup.hass, { enable_quantity: true, show_undo: true });
+  await settle();
+  const quantity = () => milk.querySelector('.quantity').getAttribute('aria-label');
+  assert.equal(quantity(), 'Aantal: 2');
+  assert.equal(milk.querySelector('.quantity-btn[data-action="increment"]').getAttribute('aria-label'), 'Aantal verhogen');
+
+  milk.hass = { ...setup.hass, locale: { language: 'de-AT' } };
+  assert.equal(quantity(), 'Menge: 2');
+  milk.hass = { ...setup.hass, locale: { language: 'xx' } };
+  assert.equal(quantity(), 'Quantity: 2');
+
+  const bread = mount(environment, { ...setup.hass, locale: { language: 'fr' } }, { title: 'Bread' });
+  await settle();
+  bread.querySelector('.card-container').click();
+  await settle();
+  const undo = bread.querySelector('shopping-list-undo').shadowRoot.querySelector('.undo');
+  assert.equal(undo.getAttribute('aria-label'), 'Annuler : Supprimé : Bread');
+  assert.deepEqual(environment.errors, []);
+});
+
+test('the catalog translates its static and dynamic texts when the language changes', async context => {
+  const environment = createEnvironment(context);
+  const setup = missingSetup();
+  setup.hass.locale = { language: 'nl' };
+  const catalog = mountCatalog(environment, setup.hass, { catalog_attribute: 'catalog', missing_products: 'button' });
+  await settle();
+  const root = catalog.shadowRoot;
+  const search = root.querySelector('input[type="search"]');
+  const toggle = root.querySelector('.catalog-missing-toggle');
+  assert.equal(root.querySelector('.catalog-title').textContent, 'Boodschappen');
+  assert.equal(search.placeholder, 'Producten zoeken');
+  assert.equal(search.getAttribute('aria-label'), 'Catalogus doorzoeken');
+  assert.equal(root.querySelector('.catalog-only-on-list span').textContent, 'Op de lijst');
+  assert.equal(root.querySelector('.catalog-only-on-list input').type, 'checkbox');
+  assert.equal(root.querySelector('.catalog-tab span').textContent, 'Alles');
+  assert.equal(root.querySelector('.catalog-open-list').title, 'Boodschappenlijst openen');
+  assert.equal(toggle.textContent.trim(), '2 nieuw');
+  assert.equal(toggle.getAttribute('aria-label'), '2 producten niet in de catalogus');
+  assert.match(missingRow(catalog, 'bamba').querySelector('.catalog-missing-meta').textContent, /^3 keer gekocht, laatst op /);
+  const chips = [...root.querySelectorAll('shopping-list-card')].find(card => card._config.title === 'Chips');
+  assert.equal(chips.title, 'Voorgesteld: je koopt dit meestal wekelijks, voor het laatst 9 dagen geleden gekocht');
+
+  root.querySelector('.catalog-open-list').click();
+  assert.equal(root.querySelector('.catalog-open-list').title, 'Boodschappenlijst verbergen');
+
+  catalog.parentElement.hass = { ...setup.hass, locale: { language: 'de' } };
+  assert.equal(root.querySelector('.catalog-title').textContent, 'Einkaufen');
+  assert.equal(search.placeholder, 'Produkte suchen');
+  assert.equal(root.querySelector('.catalog-only-on-list span').textContent, 'Auf der Liste');
+  assert.equal(root.querySelector('.catalog-tab span').textContent, 'Alle');
+  assert.equal(root.querySelector('.catalog-open-list').title, 'Einkaufsliste ausblenden');
+  assert.equal(toggle.textContent.trim(), '2 neu');
+  assert.match(missingRow(catalog, 'bamba').querySelector('.catalog-missing-meta').textContent, /^3-mal gekauft, zuletzt am /);
+  assert.equal(chips.title, 'Vorgeschlagen: Du kaufst das meist wöchentlich, zuletzt vor 9 Tagen gekauft');
+
+  catalog.parentElement.hass = { ...setup.hass, locale: { language: 'en' } };
+  assert.equal(search.placeholder, 'Search products');
+  assert.equal(root.querySelector('.catalog-tab span').textContent, 'All');
+});
+
+test('the visual editors follow the Home Assistant language', context => {
+  const environment = createEnvironment(context);
+  const setup = createHass();
+  const de = { locale: { language: 'de' } };
+  const sv = { locale: { language: 'sv' } };
+  const editor = environment.document.createElement('shopping-list-card-editor');
+  editor.setConfig({ title: 'Apple', todo_list: 'todo.shopping', types: ['Gala'] });
+  editor.hass = { ...setup.hass, ...de };
+  environment.document.body.append(editor);
+  const root = editor.shadowRoot;
+  assert.notEqual(localize(de, 'editor.panel_content'), 'Content');
+  assert.equal(root.querySelector('[data-panel="content"]').getAttribute('header'), localize(de, 'editor.panel_content'));
+  assert.equal(root.querySelector('#title').getAttribute('label'), localize(de, 'editor.title'));
+  assert.equal(root.querySelector('.card-mode legend').textContent, localize(de, 'editor.card_mode'));
+  assert.deepEqual([...root.querySelector('#hold_action').options].map(option => option.label),
+    ['editor.hold_remove', 'editor.hold_more_info', 'editor.hold_none'].map(key => localize(de, key)));
+  const variants = root.querySelector('shopping-list-variants-editor');
+  assert.equal(variants.shadowRoot.querySelector('.add-variant').textContent.trim(), localize(de, 'editor.add_variant'));
+  assert.equal(variants.shadowRoot.querySelector('[data-action="remove"]').title, localize(de, 'editor.remove_variant'));
+  // The variants editor builds its markup before hass arrives, so it also follows a later language change.
+  variants.hass = { ...setup.hass, ...sv };
+  assert.equal(variants.shadowRoot.querySelector('.add-variant').textContent.trim(), localize(sv, 'editor.add_variant'));
+  assert.equal(variants.shadowRoot.querySelector('[data-action="remove"]').title, localize(sv, 'editor.remove_variant'));
+
+  catalogSource(setup, { Produce: [{ title: 'Banana' }], Dairy: [{ title: 'Milk' }, { title: 'Eggs' }] });
+  const catalogEditor = environment.window.customElements.get('shopping-list-catalog').getConfigElement();
+  catalogEditor.setConfig({ catalog_entity: 'sensor.catalog', todo_list: 'todo.shopping' });
+  catalogEditor.hass = { ...setup.hass, ...sv };
+  const catalogRoot = catalogEditor.shadowRoot;
+  assert.equal(catalogRoot.querySelector('ha-expansion-panel').getAttribute('header'), localize(sv, 'catalog_editor.panel_catalog'));
+  assert.deepEqual([...catalogRoot.getElementById('store_sort').options].map(option => option.label),
+    [localize(sv, 'catalog_editor.sort_categories'), localize(sv, 'catalog_editor.sort_items')]);
+  assert.equal(catalogRoot.querySelector('.catalog-source-status').textContent, localize(sv, 'catalog_editor.source_summary', {
+    categories: localize(sv, 'catalog_editor.source_categories', { count: 2 }),
+    products: localize(sv, 'catalog_editor.source_products', { count: 3 }),
+  }));
+  assert.equal(catalogRoot.querySelector('.store-order-row .store-order-meta').textContent,
+    localize(sv, 'catalog_editor.entry_category', { count: 1 }));
 });

@@ -1,4 +1,5 @@
 import { CARD_DEFAULTS } from './card-defaults.js';
+import { localize, localizeHtml } from './localize.js';
 import { productFromForm } from './product-form.js';
 import './variants-editor.js';
 import './catalog-editor.js';
@@ -58,6 +59,8 @@ class ShoppingListCardEditor extends HTMLElement {
     // each other's helper attribute (`helper` vs `hint`), so we set both.
     const TF = (!customElements.get('ha-textfield') && customElements.get('ha-input'))
       ? 'ha-input' : 'ha-textfield';
+    const t = (key, values, markup) => localizeHtml(this._hass, key, values, markup);
+    const code = text => `<code>${text}</code>`;
 
     this.shadowRoot.innerHTML = `
       <style>
@@ -149,122 +152,122 @@ class ShoppingListCardEditor extends HTMLElement {
       <div class="card-config">
         ${!hasTodoEntities ? `
           <div class="info-box">
-            <strong>No to-do lists found.</strong>
-            You need a to-do entity before this card will work.
-            <a href="https://www.home-assistant.io/integrations/todo/" target="_blank" rel="noopener">Learn more</a>
+            <strong>${t('editor.no_todo_title')}</strong>
+            ${t('editor.no_todo_text')}
+            <a href="https://www.home-assistant.io/integrations/todo/" target="_blank" rel="noopener">${t('editor.learn_more')}</a>
           </div>
         ` : ''}
 
-        <ha-expansion-panel outlined expanded header="Content" data-panel="content">
+        <ha-expansion-panel outlined expanded header="${t('editor.panel_content')}" data-panel="content">
           <div class="panel-body">
-            <ha-entity-picker id="todo_list" label="To-do list entity" required ${this._productDefaults ? 'hidden' : ''}></ha-entity-picker>
+            <ha-entity-picker id="todo_list" label="${t('editor.todo_entity')}" required ${this._productDefaults ? 'hidden' : ''}></ha-entity-picker>
             <div class="row">
-              <${TF} id="title" label="Title" required></${TF}>
-              <${TF} id="subtitle" label="Subtitle"></${TF}>
+              <${TF} id="title" label="${t('editor.title')}" required></${TF}>
+              <${TF} id="subtitle" label="${t('editor.subtitle')}"></${TF}>
             </div>
             <div class="types-field">
-              <span class="types-label">Variants</span>
+              <span class="types-label">${t('editor.variants')}</span>
               <shopping-list-variants-editor id="types"></shopping-list-variants-editor>
             </div>
-            <ha-select id="types_sort" label="Sort types" naturalMenuWidth fixedMenuPosition>
-              <mwc-list-item value="none">As listed</mwc-list-item>
-              <mwc-list-item value="asc">Alphabetical (A-Z)</mwc-list-item>
-              <mwc-list-item value="desc">Alphabetical (Z-A)</mwc-list-item>
+            <ha-select id="types_sort" label="${t('editor.types_sort')}" naturalMenuWidth fixedMenuPosition>
+              <mwc-list-item value="none">${t('editor.sort_as_listed')}</mwc-list-item>
+              <mwc-list-item value="asc">${t('editor.sort_asc')}</mwc-list-item>
+              <mwc-list-item value="desc">${t('editor.sort_desc')}</mwc-list-item>
             </ha-select>
             <ha-picture-upload id="image_upload"></ha-picture-upload>
             <div class="image-fallback">
-              <${TF} id="image" label="Image URL (optional)" placeholder="/local/... or https://..."></${TF}>
-              <${TF} id="image_base" label="Image base path (optional)" placeholder="/local/images/shopping-list/"></${TF}>
-              <div class="hint">Upload an image above or paste a URL. Or set a base path and the card will try <code>title.png</code> in several variants (dash, underscore, space, joined) from the title.</div>
+              <${TF} id="image" label="${t('editor.image_url_optional')}" placeholder="${t('editor.image_url_placeholder')}"></${TF}>
+              <${TF} id="image_base" label="${t('editor.image_base_optional')}" placeholder="/local/images/shopping-list/"></${TF}>
+              <div class="hint">${t('editor.image_hint', {}, { file: code('title.png') })}</div>
             </div>
-            <${TF} id="list_prefix" label="List prefix (optional)" placeholder="e.g. Dairy" helper="Stored in the list as 'Prefix - Title' for category sorting; display is unchanged." hint="Stored in the list as 'Prefix - Title' for category sorting; display is unchanged."></${TF}>
+            <${TF} id="list_prefix" label="${t('editor.list_prefix_optional')}" placeholder="${t('editor.list_prefix_placeholder')}" helper="${t('editor.list_prefix_helper')}" hint="${t('editor.list_prefix_helper')}"></${TF}>
           </div>
         </ha-expansion-panel>
 
-        <ha-expansion-panel outlined header="Layout &amp; Display" data-panel="layout">
+        <ha-expansion-panel outlined header="${t('editor.panel_layout')}" data-panel="layout">
           <div class="panel-body">
-            <ha-select id="layout" label="Layout" naturalMenuWidth fixedMenuPosition>
-              <mwc-list-item value="horizontal">Horizontal</mwc-list-item>
-              <mwc-list-item value="vertical">Vertical</mwc-list-item>
+            <ha-select id="layout" label="${t('editor.layout')}" naturalMenuWidth fixedMenuPosition>
+              <mwc-list-item value="horizontal">${t('editor.horizontal')}</mwc-list-item>
+              <mwc-list-item value="vertical">${t('editor.vertical')}</mwc-list-item>
             </ha-select>
             <label class="toggle-row">
               <ha-switch id="show_name"></ha-switch>
               <div class="toggle-text">
-                <span class="toggle-title">Show title and subtitle</span>
-                <span class="toggle-desc">Turn off for an icon-only card.</span>
+                <span class="toggle-title">${t('editor.show_name')}</span>
+                <span class="toggle-desc">${t('editor.show_name_desc')}</span>
               </div>
             </label>
             <label class="toggle-row">
               <ha-switch id="colorize_background"></ha-switch>
               <div class="toggle-text">
-                <span class="toggle-title">Tint background when on</span>
-                <span class="toggle-desc">Subtle wash of the on-color across the card.</span>
+                <span class="toggle-title">${t('editor.colorize')}</span>
+                <span class="toggle-desc">${t('editor.colorize_desc')}</span>
               </div>
             </label>
           </div>
         </ha-expansion-panel>
 
-        <ha-expansion-panel outlined header="Icons &amp; Colors" data-panel="icons">
+        <ha-expansion-panel outlined header="${t('editor.panel_icons')}" data-panel="icons">
           <div class="panel-body">
             <div class="color-group">
-              <span class="color-group-label">Off state</span>
-              <ha-icon-picker id="off_icon" label="Off icon"></ha-icon-picker>
+              <span class="color-group-label">${t('editor.off_state')}</span>
+              <ha-icon-picker id="off_icon" label="${t('editor.off_icon')}"></ha-icon-picker>
               <div class="color-row">
-                <${TF} id="off_color" label="Off color"></${TF}>
-                <input type="color" class="swatch" id="off_color_picker" title="Pick off color" />
+                <${TF} id="off_color" label="${t('editor.off_color')}"></${TF}>
+                <input type="color" class="swatch" id="off_color_picker" title="${t('editor.pick_off_color')}" />
               </div>
             </div>
             <div class="color-group">
-              <span class="color-group-label">On state</span>
-              <ha-icon-picker id="on_icon" label="On icon"></ha-icon-picker>
+              <span class="color-group-label">${t('editor.on_state')}</span>
+              <ha-icon-picker id="on_icon" label="${t('editor.on_icon')}"></ha-icon-picker>
               <div class="color-row">
-                <${TF} id="on_color" label="On color"></${TF}>
-                <input type="color" class="swatch" id="on_color_picker" title="Pick on color" />
+                <${TF} id="on_color" label="${t('editor.on_color')}"></${TF}>
+                <input type="color" class="swatch" id="on_color_picker" title="${t('editor.pick_on_color')}" />
               </div>
             </div>
             <div class="hint">
-              Use an HA color name (<code>red</code>, <code>blue</code>, <code>green</code>...) to follow the theme, or a <code>#hex</code> value.
+              ${t('editor.color_hint', {}, { names: `${code('red')}, ${code('blue')}, ${code('green')}`, hex: code('#hex') })}
             </div>
           </div>
         </ha-expansion-panel>
 
-        <ha-expansion-panel outlined header="Behavior" data-panel="behavior">
+        <ha-expansion-panel outlined header="${t('editor.panel_behavior')}" data-panel="behavior">
           <div class="panel-body">
             <label class="toggle-row">
               <ha-switch id="enable_quantity"></ha-switch>
               <div class="toggle-text">
-                <span class="toggle-title">Enable quantity</span>
-                <span class="toggle-desc">Show + / - buttons to track how many of this item you need.</span>
+                <span class="toggle-title">${t('editor.enable_quantity')}</span>
+                <span class="toggle-desc">${t('editor.enable_quantity_desc')}</span>
               </div>
             </label>
             <div class="row">
-              <${TF} id="quantity_step" label="Quantity step" type="number" min="1" max="99" helper="How much +/- adjusts" hint="How much +/- adjusts"></${TF}>
-              <${TF} id="quantity_max" label="Quantity max" type="number" min="1" max="999" helper="Optional cap" hint="Optional cap"></${TF}>
+              <${TF} id="quantity_step" label="${t('editor.quantity_step')}" type="number" min="1" max="99" helper="${t('editor.quantity_step_helper')}" hint="${t('editor.quantity_step_helper')}"></${TF}>
+              <${TF} id="quantity_max" label="${t('editor.quantity_max')}" type="number" min="1" max="999" helper="${t('editor.quantity_max_helper')}" hint="${t('editor.quantity_max_helper')}"></${TF}>
             </div>
             <label class="toggle-row">
               <ha-switch id="keep_at_zero"></ha-switch>
               <div class="toggle-text">
-                <span class="toggle-title">Keep item at zero</span>
-                <span class="toggle-desc">Keep the item as "Name (0)" instead of deleting it, and always show the quantity in parentheses.</span>
+                <span class="toggle-title">${t('editor.keep_zero')}</span>
+                <span class="toggle-desc">${t('editor.keep_zero_desc')}</span>
               </div>
             </label>
-            <ha-select id="hold_action" label="Hold action" naturalMenuWidth fixedMenuPosition>
-              <mwc-list-item value="default">Remove item (default)</mwc-list-item>
-              <mwc-list-item value="more-info">Open more-info</mwc-list-item>
-              <mwc-list-item value="none">None</mwc-list-item>
+            <ha-select id="hold_action" label="${t('editor.hold_action')}" naturalMenuWidth fixedMenuPosition>
+              <mwc-list-item value="default">${t('editor.hold_remove')}</mwc-list-item>
+              <mwc-list-item value="more-info">${t('editor.hold_more_info')}</mwc-list-item>
+              <mwc-list-item value="none">${t('editor.hold_none')}</mwc-list-item>
             </ha-select>
             <label class="toggle-row">
               <ha-switch id="haptic"></ha-switch>
               <div class="toggle-text">
-                <span class="toggle-title">Haptic feedback</span>
-                <span class="toggle-desc">Short vibration on tap and hold (mobile only).</span>
+                <span class="toggle-title">${t('editor.haptic')}</span>
+                <span class="toggle-desc">${t('editor.haptic_desc')}</span>
               </div>
             </label>
             <label class="toggle-row">
               <ha-switch id="show_undo"></ha-switch>
               <div class="toggle-text">
-                <span class="toggle-title">Undo button</span>
-                <span class="toggle-desc">Briefly show an Undo button on the card after removing an item.</span>
+                <span class="toggle-title">${t('editor.undo')}</span>
+                <span class="toggle-desc">${t('editor.undo_desc')}</span>
               </div>
             </label>
           </div>
@@ -325,18 +328,18 @@ class ShoppingListCardEditor extends HTMLElement {
     // old one, then normalize the event shape.
     const SELECT_OPTIONS = {
       layout: [
-        { value: 'horizontal', label: 'Horizontal' },
-        { value: 'vertical', label: 'Vertical' },
+        { value: 'horizontal', label: localize(this._hass, 'editor.horizontal') },
+        { value: 'vertical', label: localize(this._hass, 'editor.vertical') },
       ],
       hold_action: [
-        { value: 'default', label: 'Remove item (default)' },
-        { value: 'more-info', label: 'Open more-info' },
-        { value: 'none', label: 'None' },
+        { value: 'default', label: localize(this._hass, 'editor.hold_remove') },
+        { value: 'more-info', label: localize(this._hass, 'editor.hold_more_info') },
+        { value: 'none', label: localize(this._hass, 'editor.hold_none') },
       ],
       types_sort: [
-        { value: 'none', label: 'As listed' },
-        { value: 'asc', label: 'Alphabetical (A-Z)' },
-        { value: 'desc', label: 'Alphabetical (Z-A)' },
+        { value: 'none', label: localize(this._hass, 'editor.sort_as_listed') },
+        { value: 'asc', label: localize(this._hass, 'editor.sort_asc') },
+        { value: 'desc', label: localize(this._hass, 'editor.sort_desc') },
       ],
     };
     this.shadowRoot.querySelectorAll('ha-select').forEach(el => {
@@ -404,6 +407,7 @@ class ShoppingListCardEditor extends HTMLElement {
 
   _renderModeSelector() {
     const container = document.createElement('div');
+    const t = key => localizeHtml(this._hass, key);
     container.innerHTML = `
       <style>
         .card-mode { min-width: 0; padding: 0; margin: 0 0 16px; border: 0; }
@@ -416,10 +420,10 @@ class ShoppingListCardEditor extends HTMLElement {
         .card-mode input:focus-visible + span { outline: 2px solid var(--primary-color); outline-offset: 2px; }
       </style>
       <fieldset class="card-mode">
-        <legend>Card mode</legend>
+        <legend>${t('editor.card_mode')}</legend>
         <div class="card-mode-options">
-          <label><input type="radio" name="card-mode" value="single"><span>Single</span></label>
-          <label><input type="radio" name="card-mode" value="catalog"><span>Catalog</span></label>
+          <label><input type="radio" name="card-mode" value="single"><span>${t('editor.mode_single')}</span></label>
+          <label><input type="radio" name="card-mode" value="catalog"><span>${t('editor.mode_catalog')}</span></label>
         </div>
       </fieldset>
     `;
