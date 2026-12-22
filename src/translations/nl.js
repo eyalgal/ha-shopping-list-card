@@ -115,7 +115,7 @@ export default {
   'catalog.request_failed': 'Er is iets misgegaan. Probeer het opnieuw.',
 
   'editor.card_mode': 'Kaartmodus',
-  'editor.mode_single': 'Enkel',
+  'editor.mode_single': 'Eén item',
   'editor.mode_catalog': 'Catalogus',
   'editor.no_todo_title': 'Geen takenlijsten gevonden.',
   'editor.no_todo_text': 'Je hebt een takenlijst-entiteit nodig voordat deze kaart werkt.',
@@ -165,7 +165,7 @@ export default {
   'editor.keep_zero_desc': 'Houd het item als "Naam (0)" in plaats van het te verwijderen, en toon het aantal altijd tussen haakjes.',
   'editor.hold_action': 'Actie bij vasthouden',
   'editor.hold_remove': 'Item verwijderen (standaard)',
-  'editor.hold_more_info': 'Meer info openen',
+  'editor.hold_more_info': 'Meer informatie openen',
   'editor.hold_none': 'Geen',
   'editor.haptic': 'Haptische feedback',
   'editor.haptic_desc': 'Korte trilling bij tikken en vasthouden (alleen mobiel).',

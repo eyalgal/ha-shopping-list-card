@@ -115,7 +115,7 @@ export default {
   'catalog.request_failed': 'Etwas ist schiefgelaufen. Versuche es erneut.',
 
   'editor.card_mode': 'Kartenmodus',
-  'editor.mode_single': 'Einzeln',
+  'editor.mode_single': 'Einzelner Eintrag',
   'editor.mode_catalog': 'Katalog',
   'editor.no_todo_title': 'Keine To-do-Listen gefunden.',
   'editor.no_todo_text': 'Du brauchst eine To-do-Entität, damit diese Karte funktioniert.',
@@ -163,7 +163,7 @@ export default {
   'editor.quantity_max_helper': 'Optionale Obergrenze',
   'editor.keep_zero': 'Eintrag bei null behalten',
   'editor.keep_zero_desc': 'Behält den Eintrag als "Name (0)", statt ihn zu löschen, und zeigt die Menge immer in Klammern an.',
-  'editor.hold_action': 'Halten-Aktion',
+  'editor.hold_action': 'Aktion beim Halten',
   'editor.hold_remove': 'Eintrag entfernen (Standard)',
   'editor.hold_more_info': 'Weitere Informationen öffnen',
   'editor.hold_none': 'Keine',
