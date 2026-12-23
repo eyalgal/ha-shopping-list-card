@@ -26,9 +26,9 @@
   "homepage": "https://github.com/eyalgal/ha-shopping-list-card#readme",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "eslint": "^10.11.0",
-    "globals": "^17.12.0",
-    "happy-dom": "^20.14.5",
-    "rollup": "^4.56.0"
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "happy-dom": "^21.0.4",
+    "rollup": "^5.1.0"
   }
 }
