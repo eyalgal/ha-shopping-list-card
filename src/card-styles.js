@@ -1,12 +1,12 @@
 export const CARD_STYLES = `
       ha-card { position: relative; box-sizing: border-box; border-radius: var(--ha-card-border-radius,12px); box-shadow: var(--ha-card-box-shadow); overflow:hidden; background: var(--ha-card-background, var(--card-background-color)); }
-      .card-undo { --undo-size: 24px; --undo-icon-size: 20px; --undo-radius: 5px; --undo-background: rgba(128,128,128,0.2); --undo-hover-background: rgba(128,128,128,0.4); position: absolute; z-index: 2; top: 15px; right: 8px; color: var(--primary-text-color); }
+      .card-undo { --undo-size: 24px; --undo-icon-size: 20px; --undo-radius: 5px; --undo-background: rgba(128,128,128,0.2); --undo-hover-background: rgba(128,128,128,0.4); position: absolute; z-index: 2; top: 15px; inset-inline-end: 8px; color: var(--primary-text-color); }
       ha-card:has(.types-mode) .card-undo { top: 16px; }
       .card-undo[hidden] { display: none; }
-      ha-card.has-undo .card-container:not(.vertical-layout):not(.types-mode) { padding-right: 40px; }
-      ha-card.has-undo .types-header:not(.vertical-header) { padding-right: 40px; }
+      ha-card.has-undo .card-container:not(.vertical-layout):not(.types-mode) { padding-inline-end: 40px; }
+      ha-card.has-undo .types-header:not(.vertical-header) { padding-inline-end: 40px; }
       /* Vertical tiles: sit in the top corner, above the quantity buttons (which start at 30px). */
-      ha-card.has-vertical-undo .card-undo { top: 6px; right: 6px; }
+      ha-card.has-vertical-undo .card-undo { top: 6px; inset-inline-end: 6px; }
       .card-content { padding:0 !important; margin: -1px 0; }
       .card-container { display:flex; align-items:center; padding:10px 12px; gap:10px; cursor:pointer; transition:background-color .2s; box-sizing: border-box; outline: none; }
       .card-container:hover { background: var(--secondary-background-color) }
@@ -28,8 +28,8 @@ export const CARD_STYLES = `
       .card-container.vertical-layout.no-name .image-wrapper.vertical-image { max-height: 36px; }
       .card-container.vertical-layout.no-name .image-wrapper.vertical-image img { max-height: 36px; }
       .card-container.vertical-layout.no-name .image-wrapper.vertical-image.image-error { width: 36px; height: 36px; }
-      /* Horizontal no-name: keep icon at left, quantity at right */
-      .card-container:not(.vertical-layout).no-name .quantity-controls { margin-left: auto; }
+      /* Horizontal no-name: keep icon at the start, quantity at the end */
+      .card-container:not(.vertical-layout).no-name .quantity-controls { margin-inline-start: auto; }
 
       /* Vertical Layout */
       .card-container.vertical-layout { display: block; height: 120px; position: relative; }
@@ -63,7 +63,7 @@ export const CARD_STYLES = `
       .quantity-btn { width:24px; height:24px; background:rgba(128,128,128,0.2); border-radius:5px; display:flex; align-items:center; justify-content:center; transition: background-color 0.2s; }
       .quantity-btn:hover { background:rgba(128,128,128,0.4); }
       .quantity-btn ha-icon { --mdc-icon-size: 20px; }
-      .quantity-badge { position: absolute; top: -4px; right: -4px; background-color: var(--primary-color); color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 11px; display: flex; align-items: center; justify-content: center; font-weight: 500; border: 2px solid var(--card-background-color); }
+      .quantity-badge { position: absolute; top: -4px; inset-inline-end: -4px; background-color: var(--primary-color); color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 11px; display: flex; align-items: center; justify-content: center; font-weight: 500; border: 2px solid var(--card-background-color); }
       .quantity-btn-placeholder { width: 24px; height: 24px; flex-shrink: 0; }
 
       /* Types (variants) mode */
@@ -80,7 +80,7 @@ export const CARD_STYLES = `
       .types-header .header-quantity { grid-column: 3; grid-row: 1; width: 80px; flex-wrap: nowrap; }
       .types-header .header-quantity .quantity-btn { flex-shrink: 0; }
       .types-header .header-quantity .quantity { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .header-quantity-badge { display: none; top: 6px; left: 38px; right: auto; width: auto; min-width: 18px; max-width: 44px; padding-inline: 2px; overflow: hidden; }
+      .header-quantity-badge { display: none; top: 6px; inset-inline: 38px auto; width: auto; min-width: 18px; max-width: 44px; padding-inline: 2px; overflow: hidden; }
       .types-chevron { grid-column: 4; grid-row: 1; flex-shrink: 0; box-sizing: border-box; width: 24px; height: 24px; color: var(--secondary-text-color); transition: transform .25s ease, background-color .2s; cursor: pointer; border-radius: 50%; padding: 2px; }
       .types-chevron:hover { background: var(--divider-color); }
       .types-chevron:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--primary-color); }
@@ -91,7 +91,7 @@ export const CARD_STYLES = `
       /* Vertical types header: reuse the normal vertical-tile shape. The header
          is a fixed-height (120px) relative block with the icon absolutely
          positioned top-center, the name / subtitle bottom-center, and the
-         chevron in the bottom-right corner. The variant list expands below,
+         chevron in the bottom end corner. The variant list expands below,
          exactly like the horizontal layout. */
       .types-header.vertical-header { display: block; height: 120px; position: relative; padding: 0 8px; cursor: default; }
       .types-header.vertical-header:hover { background: transparent; }
@@ -99,15 +99,15 @@ export const CARD_STYLES = `
       .types-header.vertical-header .info-container { position: absolute; bottom: 12px; left: 16px; right: 16px; height: 40px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
       .types-header.vertical-header .primary,
       .types-header.vertical-header .secondary { text-align: center; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      /* Keep the subtitle clear of the bottom-right chevron: symmetric padding
+      /* Keep the subtitle clear of the bottom end chevron: symmetric padding
          keeps it centered while ellipsizing before it reaches the button. */
       .types-header.vertical-header .secondary { padding: 0 28px; box-sizing: border-box; }
-      .types-header.vertical-header .types-chevron { position: absolute; bottom: 8px; right: 10px; --mdc-icon-size: 22px; opacity: .85; }
+      .types-header.vertical-header .types-chevron { position: absolute; bottom: 8px; inset-inline-end: 10px; --mdc-icon-size: 22px; opacity: .85; }
       .types-header.vertical-header .header-quantity { position: absolute; top: 30px; left: 16px; right: 16px; width: auto; justify-content: space-between; }
       .types-header.vertical-header .header-quantity .quantity { display: none; }
-      .types-header.vertical-header .header-quantity-badge { display: flex; top: 14px; left: calc(50% + 10px); }
+      .types-header.vertical-header .header-quantity-badge { display: flex; top: 14px; inset-inline-start: calc(50% + 10px); }
       .types-header.vertical-header.has-header-quantity .variant-count-badge { display: none; }
-      .type-row, .base-item-row { display: flex; align-items: center; gap: 10px; min-height: 44px; box-sizing: border-box; padding: 7px 12px 7px 14px; cursor: pointer; border-top: 1px solid var(--divider-color); transition: background-color .2s; outline: none; }
+      .type-row, .base-item-row { display: flex; align-items: center; gap: 10px; min-height: 44px; box-sizing: border-box; padding-block: 7px; padding-inline: 14px 12px; cursor: pointer; border-top: 1px solid var(--divider-color); transition: background-color .2s; outline: none; }
       .base-item-row { display: none; }
       .type-row:hover, .base-item-row:hover { background: var(--secondary-background-color); }
       .type-row:focus-visible, .base-item-row:focus-visible { box-shadow: 0 0 0 2px var(--primary-color) inset; }

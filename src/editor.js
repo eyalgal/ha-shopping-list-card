@@ -128,6 +128,7 @@ class ShoppingListCardEditor extends HTMLElement {
           color: var(--secondary-text-color);
         }
         .hint code {
+          direction: ltr; unicode-bidi: isolate;
           background: rgba(var(--rgb-primary-text-color, 0, 0, 0), 0.08);
           padding: 1px 4px; border-radius: 3px;
           font-size: 11px;

@@ -86,7 +86,7 @@ class ShoppingListCatalogEditor extends HTMLElement {
         .store-order-hint { margin: 0; font-size: 12px; color: var(--secondary-text-color); }
         .store-order-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--divider-color); border-radius: 8px; }
         .store-order-list:empty { display: none; }
-        .store-order-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px; padding: 2px 4px 2px 12px; border-top: 1px solid var(--divider-color); }
+        .store-order-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px; padding-block: 2px; padding-inline: 12px 4px; border-top: 1px solid var(--divider-color); }
         .store-order-row:first-child { border-top: 0; }
         .store-order-text { display: flex; flex-direction: column; min-width: 0; padding: 4px 0; }
         .store-order-name, .store-order-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -101,7 +101,7 @@ class ShoppingListCatalogEditor extends HTMLElement {
         .store-order button:focus-visible, .store-order select:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
         .store-order ha-icon { --mdc-icon-size: 20px; }
         .store-order .store-order-reset, .store-order .store-order-add-button, .store-order .store-order-use-learned { color: var(--primary-color); }
-        .store-order-learned { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 4px 4px 4px 12px; border-radius: 8px; background: var(--secondary-background-color, rgba(127,127,127,.08)); }
+        .store-order-learned { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-block: 4px; padding-inline: 12px 4px; border-radius: 8px; background: var(--secondary-background-color, rgba(127,127,127,.08)); }
         .store-order-learned-text { flex: 1 1 160px; font-size: 13px; color: var(--secondary-text-color); }
         .store-order select { flex: 1; min-width: 0; height: 36px; padding: 0 8px; font: inherit; font-size: 14px; color: var(--primary-text-color); background: var(--input-fill-color, rgba(127,127,127,.08)); border: 1px solid var(--divider-color, #aaa); border-radius: 4px; }
       </style>

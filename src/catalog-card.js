@@ -78,7 +78,7 @@ class ShoppingListCatalogCard extends HTMLElement {
         [hidden] { display: none !important; }
         .catalog-header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
         .catalog-title { flex: 1; margin: 0; min-width: 0; font-size: 20px; line-height: 1.3; font-weight: 500; overflow-wrap: anywhere; }
-        .catalog-counter { color: var(--secondary-text-color); font-size: 12px; white-space: nowrap; }
+        .catalog-counter { color: var(--secondary-text-color); font-size: 12px; white-space: nowrap; direction: ltr; unicode-bidi: isolate; }
         button { font: inherit; color: inherit; cursor: pointer; }
         button:focus-visible, input:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
         .catalog-icon-button { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 4px; background: transparent; flex-shrink: 0; }
@@ -138,7 +138,7 @@ class ShoppingListCatalogCard extends HTMLElement {
         .catalog-missing-actions, .catalog-missing-form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
         .catalog-missing-form { padding-top: 8px; border-top: 1px solid var(--divider-color); }
         .catalog-select { position: relative; display: inline-flex; flex: 1 1 150px; min-width: 0; }
-        .catalog-select select { width: 100%; min-width: 0; height: 36px; padding: 0 36px 0 14px; border: 1px solid var(--divider-color, #aaa); border-radius: 18px; background: var(--card-background-color); color: var(--primary-text-color); font: inherit; font-size: 14px; appearance: none; -webkit-appearance: none; cursor: pointer; }
+        .catalog-select select { width: 100%; min-width: 0; height: 36px; padding-block: 0; padding-inline: 14px 36px; border: 1px solid var(--divider-color, #aaa); border-radius: 18px; background: var(--card-background-color); color: var(--primary-text-color); font: inherit; font-size: 14px; appearance: none; -webkit-appearance: none; cursor: pointer; }
         .catalog-select select:invalid { color: var(--secondary-text-color); }
         .catalog-select select:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
         .catalog-select ha-icon { position: absolute; inset-inline-end: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--secondary-text-color); --mdc-icon-size: 20px; }
