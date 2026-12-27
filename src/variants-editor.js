@@ -26,14 +26,14 @@ class ShoppingListVariantsEditor extends HTMLElement {
         button:disabled { opacity: .35; cursor: default; }
         button:focus-visible, input:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
         ha-icon { --mdc-icon-size: 20px; }
-        .variant-media { display: grid; gap: 12px; padding: 12px 0 4px 40px; min-width: 0; }
+        .variant-media { display: grid; gap: 12px; padding-block: 12px 4px; padding-inline: 40px 0; min-width: 0; }
         ha-textfield, ha-input, ha-picture-upload, ha-icon-picker { display: block; width: 100%; min-width: 0; }
-        .variant-error { color: var(--error-color, #db4437); font-size: 12px; line-height: 1.5; padding: 4px 0 0 40px; overflow-wrap: anywhere; }
+        .variant-error { color: var(--error-color, #db4437); font-size: 12px; line-height: 1.5; padding-block: 4px 0; padding-inline: 40px 0; overflow-wrap: anywhere; }
         .add-variant { width: auto; gap: 6px; padding: 0 8px; margin-top: 8px; font: inherit; font-size: 14px; color: var(--primary-color); }
         @container (max-width: 360px) {
           .variant-main { grid-template-columns: 32px minmax(0, 1fr); }
           .variant-tools { grid-column: 2; justify-self: end; }
-          .variant-media { padding-left: 0; }
+          .variant-media { padding-inline-start: 0; }
         }
       </style>
       <div class="variant-list" role="list" aria-label="Variants" data-l10n-label="editor.variants"></div>

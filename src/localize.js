@@ -1,11 +1,15 @@
 import en from './translations/en.js';
+import da from './translations/da.js';
 import de from './translations/de.js';
 import es from './translations/es.js';
 import fr from './translations/fr.js';
+import he from './translations/he.js';
+import it from './translations/it.js';
 import nl from './translations/nl.js';
+import pl from './translations/pl.js';
 import sv from './translations/sv.js';
 
-const TRANSLATIONS = { en, de, es, fr, nl, sv };
+const TRANSLATIONS = { en, da, de, es, fr, he, it, nl, pl, sv };
 
 // The user's Home Assistant language: the profile setting, then the server language.
 export function cardLanguage(hass) {
@@ -29,7 +33,8 @@ function pluralKey(table, key, language, count) {
   return `${key}_other`;
 }
 
-// Missing keys fall back to English, then to the key itself. A numeric `count` picks the _one/_other form.
+// Missing keys fall back to English, then to the key itself. A numeric `count` picks the plural form
+// of the language, such as _one, _few, or _many, else _other.
 export function localize(hass, key, values = {}) {
   const language = resolveLanguage(cardLanguage(hass));
   const table = TRANSLATIONS[language];

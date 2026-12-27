@@ -150,7 +150,7 @@ class ShoppingListCatalogProducts extends HTMLElement {
         .products-title { flex: 1; min-width: 0; font-size: 16px; font-weight: 500; color: var(--primary-text-color); overflow-wrap: anywhere; }
         .products-path { margin: 0 0 12px; font-size: 12px; color: var(--secondary-text-color); overflow-wrap: anywhere; }
         ha-alert { display: block; margin-bottom: 12px; }
-        .category { border: 1px solid var(--divider-color); border-radius: 8px; padding: 8px 8px 4px 12px; margin-bottom: 12px; }
+        .category { border: 1px solid var(--divider-color); border-radius: 8px; padding-block: 8px 4px; padding-inline: 12px 8px; margin-bottom: 12px; }
         .category-head, .product { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
         .product { grid-template-columns: 32px minmax(0, 1fr) auto; padding: 4px 0; border-top: 1px solid var(--divider-color); }
         .category-head { padding-bottom: 4px; }
@@ -165,6 +165,7 @@ class ShoppingListCatalogProducts extends HTMLElement {
         button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
         ha-icon { --mdc-icon-size: 20px; }
         .product-open { justify-content: flex-start; height: auto; min-height: 40px; padding: 4px 6px; text-align: start; }
+        ha-icon[icon="mdi:arrow-left"]:dir(rtl) { transform: scaleX(-1); }
         .product-text { display: flex; flex-direction: column; min-width: 0; }
         .product-name, .product-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .product-meta { font-size: 12px; color: var(--secondary-text-color); }
@@ -173,7 +174,7 @@ class ShoppingListCatalogProducts extends HTMLElement {
         .link { color: var(--primary-color); padding: 0 8px; }
         .danger { color: var(--error-color, #db4437); }
         .product-category { display: grid; gap: 4px; margin-bottom: 12px; font-size: 13px; color: var(--secondary-text-color); }
-        .candidates { border: 1px dashed var(--primary-color); border-radius: 8px; padding: 8px 8px 4px 12px; margin-bottom: 12px; }
+        .candidates { border: 1px dashed var(--primary-color); border-radius: 8px; padding-block: 8px 4px; padding-inline: 12px 8px; margin-bottom: 12px; }
         .candidates h3 { margin: 4px 0 2px; font-size: 14px; font-weight: 500; color: var(--primary-text-color); }
         .candidates-hint { margin: 0 0 4px; font-size: 12px; color: var(--secondary-text-color); }
         .candidate { padding: 6px 0; border-top: 1px solid var(--divider-color); }
@@ -427,8 +428,13 @@ class ShoppingListCatalogProducts extends HTMLElement {
     const meta = document.createElement('span');
     meta.className = 'product-meta';
     const variants = variantCount(product.data.types);
-    meta.textContent = [product.data.subtitle, variants ? this._t('products_editor.variant_count', { count: variants }) : '']
-      .filter(Boolean).join(' \u00b7 ');
+    // Each part keeps its own direction, so an English subtitle doesn't scramble a Hebrew count.
+    [product.data.subtitle, variants ? this._t('products_editor.variant_count', { count: variants }) : '']
+      .filter(Boolean).forEach((part, index) => {
+        const isolated = document.createElement('bdi');
+        isolated.textContent = part;
+        meta.append(...(index ? [' \u00b7 '] : []), isolated);
+      });
     text.append(name, meta);
     open.append(text);
     open.setAttribute('aria-label', this._t('products_editor.edit', { name: name.textContent }));

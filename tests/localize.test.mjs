@@ -2,10 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { cardLanguage, localize } from '../src/localize.js';
 import en from '../src/translations/en.js';
+import da from '../src/translations/da.js';
 import de from '../src/translations/de.js';
 import es from '../src/translations/es.js';
 import fr from '../src/translations/fr.js';
+import he from '../src/translations/he.js';
+import it from '../src/translations/it.js';
 import nl from '../src/translations/nl.js';
+import pl from '../src/translations/pl.js';
 import sv from '../src/translations/sv.js';
 
 const hassIn = language => ({ locale: { language } });
@@ -48,7 +52,16 @@ test('placeholders are filled and counts pick the plural form of the language', 
   assert.equal(localize(hassIn('en'), 'catalog.add_suggestion', {}), 'Add {name}');
 });
 
-for (const [language, table] of Object.entries({ de, es, fr, nl, sv })) {
+test('languages with more plural forms use the right one for each count', () => {
+  const products = count => localize(hassIn('pl'), 'catalog_editor.source_products', { count });
+  assert.deepEqual([1, 3, 5, 12, 22, 25].map(products),
+    ['1 produkt', '3 produkty', '5 produktów', '12 produktów', '22 produkty', '25 produktów']);
+  const since = count => localize(hassIn('he'), 'catalog.suggestion_since', { count });
+  assert.deepEqual([1, 2, 3, 20].map(since),
+    ['נקנה לאחרונה לפני יום', 'נקנה לאחרונה לפני יומיים', 'נקנה לאחרונה לפני 3 ימים', 'נקנה לאחרונה לפני 20 ימים']);
+});
+
+for (const [language, table] of Object.entries({ da, de, es, fr, he, it, nl, pl, sv })) {
   test(`${language} translates every English text with the same placeholders`, () => {
     const englishBases = new Set(Object.keys(en).map(baseKey));
     const translatedBases = new Set(Object.keys(table).map(baseKey));
@@ -58,8 +71,8 @@ for (const [language, table] of Object.entries({ de, es, fr, nl, sv })) {
       const english = en[key] ?? en[`${baseKey(key)}_other`] ?? en[baseKey(key)];
       const expected = placeholders(english);
       const actual = placeholders(text);
-      // The singular may spell out the number, e.g. "elke dag" for "every 1 day".
-      if (/_one$/.test(key)) {
+      // Singular and dual forms may spell out the number, e.g. "elke dag" for "every 1 day".
+      if (/_(one|two)$/.test(key)) {
         assert.ok(actual.every(name => expected.includes(name)), `${language} ${key}`);
       } else {
         assert.deepEqual(actual, expected, `${language} ${key}`);
