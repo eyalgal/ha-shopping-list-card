@@ -7,9 +7,16 @@ import he from './translations/he.js';
 import it from './translations/it.js';
 import nl from './translations/nl.js';
 import pl from './translations/pl.js';
+import pt from './translations/pt.js';
+import ptBR from './translations/pt-BR.js';
 import sv from './translations/sv.js';
+import zhHans from './translations/zh-Hans.js';
+import zhHant from './translations/zh-Hant.js';
 
-const TRANSLATIONS = { en, da, de, es, fr, he, it, nl, pl, sv };
+// Keyed by lowercase language code.
+const TRANSLATIONS = {
+  en, da, de, es, fr, he, it, nl, pl, pt, 'pt-br': ptBR, sv, zh: zhHans, 'zh-hans': zhHans, 'zh-hant': zhHant,
+};
 
 // The user's Home Assistant language: the profile setting, then the server language.
 export function cardLanguage(hass) {
@@ -27,7 +34,8 @@ function resolveLanguage(language) {
 function pluralKey(table, key, language, count) {
   if (typeof count !== 'number') return key;
   let category = 'other';
-  try { category = new Intl.PluralRules(language).select(count); }
+  // Home Assistant's pt is Portugal, but plain pt has Brazil's plural rules, where 0 is singular.
+  try { category = new Intl.PluralRules(language === 'pt' ? 'pt-PT' : language).select(count); }
   catch {}
   if (table[`${key}_${category}`] !== undefined) return `${key}_${category}`;
   return `${key}_other`;

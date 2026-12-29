@@ -10,7 +10,11 @@ import he from '../src/translations/he.js';
 import it from '../src/translations/it.js';
 import nl from '../src/translations/nl.js';
 import pl from '../src/translations/pl.js';
+import pt from '../src/translations/pt.js';
+import ptBR from '../src/translations/pt-BR.js';
 import sv from '../src/translations/sv.js';
+import zhHans from '../src/translations/zh-Hans.js';
+import zhHant from '../src/translations/zh-Hant.js';
 
 const hassIn = language => ({ locale: { language } });
 const baseKey = key => key.replace(/_(zero|one|two|few|many|other)$/, '');
@@ -39,6 +43,14 @@ test('regional language codes use their base language', () => {
   assert.equal(localize(hassIn('sv-FI'), 'catalog.cancel'), sv['catalog.cancel']);
 });
 
+test('Portuguese and Chinese keep their regional versions apart', () => {
+  assert.equal(localize(hassIn('pt'), 'products_editor.save'), 'Guardar produtos');
+  assert.equal(localize(hassIn('pt-BR'), 'products_editor.save'), 'Salvar produtos');
+  assert.equal(localize(hassIn('zh-Hans'), 'catalog.shopping_list'), '购物清单');
+  assert.equal(localize(hassIn('zh-Hant'), 'catalog.shopping_list'), '購物清單');
+  assert.equal(localize(hassIn('zh'), 'catalog.shopping_list'), '购物清单');
+});
+
 test('placeholders are filled and counts pick the plural form of the language', () => {
   assert.equal(localize(hassIn('en'), 'catalog.sort_moved', { count: 1 }), 'Moved 1 item into store order.');
   assert.equal(localize(hassIn('en'), 'catalog.sort_moved', { count: 3 }), 'Moved 3 items into store order.');
@@ -56,12 +68,17 @@ test('languages with more plural forms use the right one for each count', () => 
   const products = count => localize(hassIn('pl'), 'catalog_editor.source_products', { count });
   assert.deepEqual([1, 3, 5, 12, 22, 25].map(products),
     ['1 produkt', '3 produkty', '5 produktów', '12 produktów', '22 produkty', '25 produktów']);
+  const categories = (language, count) => localize(hassIn(language), 'catalog_editor.source_categories', { count });
+  assert.deepEqual([0, 1].map(count => categories('pt', count)), ['0 categorias', '1 categoria']);
+  assert.deepEqual([1, 2].map(count => categories('zh-Hans', count)), ['1 个分类', '2 个分类']);
   const since = count => localize(hassIn('he'), 'catalog.suggestion_since', { count });
   assert.deepEqual([1, 2, 3, 20].map(since),
     ['נקנה לאחרונה לפני יום', 'נקנה לאחרונה לפני יומיים', 'נקנה לאחרונה לפני 3 ימים', 'נקנה לאחרונה לפני 20 ימים']);
 });
 
-for (const [language, table] of Object.entries({ da, de, es, fr, he, it, nl, pl, sv })) {
+for (const [language, table] of Object.entries({
+  da, de, es, fr, he, it, nl, pl, pt, 'pt-BR': ptBR, sv, 'zh-Hans': zhHans, 'zh-Hant': zhHant,
+})) {
   test(`${language} translates every English text with the same placeholders`, () => {
     const englishBases = new Set(Object.keys(en).map(baseKey));
     const translatedBases = new Set(Object.keys(table).map(baseKey));
