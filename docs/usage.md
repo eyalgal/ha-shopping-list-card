@@ -196,6 +196,6 @@ This protection is not a transaction across devices. Simultaneous edits on separ
 
 <img src="images/languages-card.png" alt="The catalog card in Dutch: Boodschappen with Producten zoeken, Op de lijst and Voorgesteld, quick add suggesting Appel and Zoete aardappel, and a Nog niet in de catalogus section with Hummus and Tortilla" width="720"/>
 
-The card and its visual editors follow the language set in your Home Assistant profile. English, Danish, Dutch, French, German, Hebrew, Italian, Polish, Spanish, and Swedish are included; other languages fall back to English. In Hebrew, the card and editors are laid out from right to left. Product names, titles, and category names come from your configuration and are never translated. Configuration errors and catalog source errors are in English.
+The card and its visual editors follow the language set in your Home Assistant profile. English, Chinese (Simplified and Traditional), Danish, Dutch, French, German, Hebrew, Italian, Polish, Portuguese (Portugal and Brazil), Spanish, and Swedish are included; other languages fall back to English. In Hebrew, the card and editors are laid out from right to left. Product names, titles, and category names come from your configuration and are never translated. Configuration errors and catalog source errors are in English.
 
 <img src="images/languages-hebrew.png" alt="The catalog card in Hebrew, laid out from right to left, with quick add suggestions, product tiles, and a Not in the catalog yet section" width="720"/>

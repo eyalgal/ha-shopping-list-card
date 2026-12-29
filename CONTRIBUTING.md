@@ -39,7 +39,7 @@ The fixtures render the actual built card with fake list data and simulated Home
 
 ## Adding a Language
 
-Copy `src/translations/en.js` to a file named after the Home Assistant language code, such as `fi.js`, and translate every text. Keep each `{placeholder}` and provide both `_one` and `_other` forms where English has them. Languages with more plural forms can add them, such as `_few` and `_many` in `pl.js` or `_two` in `he.js`. Use Home Assistant's own terms for that language where they exist. Then import the table in `src/localize.js` and add it to the list in `tests/localize.test.mjs`, which checks that no text or placeholder is missing.
+Copy `src/translations/en.js` to a file named after the Home Assistant language code, such as `fi.js` or `pt-BR.js`, and translate every text. Keep each `{placeholder}` and provide both `_one` and `_other` forms where English has them. Languages with more plural forms can add them, such as `_few` and `_many` in `pl.js` or `_two` in `he.js`. Use Home Assistant's own terms for that language where they exist. Then import the table in `src/localize.js`, keyed by the lowercase code, and add it to the list in `tests/localize.test.mjs`, which checks that no text or placeholder is missing.
 
 ## Release Device Checks
 
