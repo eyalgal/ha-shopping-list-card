@@ -1,3 +1,55 @@
+// Units people and other apps write next to an amount, such as "Milk (4 bottles)" or "2 kg tomatoes".
+// All languages count at once, since a list can mix them. The words are the same as in units.py of
+// Shopping List Catalog, so the card and the catalog read a list the same way.
+const UNITS = `
+  mg g gr kg kgs hg ml cl dl l
+  gram grams kilo kilos kilogram kilograms liter liters litre litres lb lbs pound pounds oz ounce ounces
+  gallon gallons quart quarts pint pints cup cups pc pcs piece pieces pack packs packet packets package
+  packages pkg roll rolls bottle bottles can cans tin tins jar jars box boxes bag bags carton cartons tub tubs
+  tube tubes loaf loaves bunch bunches head heads dozen dozens unit units serving servings slice slices case
+  cases
+  stk styk stykker pakke pakker pk pose poser æske æsker kasse kasser flaske flasker dåse dåser glas karton
+  kartoner tuber net bundt bundter rulle ruller skive skiver dusin bakke bakker bæger bægre
+  pond ons stuk stuks pak pakken pakje pakjes zak zakken zakje zakjes blik blikken blikje blikjes fles flessen
+  flesje flesjes doos doosje doosjes pot potten potje potjes bakje bakjes kuipje kuipjes krat kratten beker
+  bekers bos bosje bosjes tros trossen krop kroppen rol rollen reep repen plak plakken plakje plakjes sneetje
+  sneetjes netje netjes
+  gramme grammes kilogramme kilogrammes pièce pièces tranche tranches douzaine douzaines bouteille bouteilles
+  canette canettes brique briques boîte boîtes paquet paquets sachet sachets sac sacs barquette barquettes
+  bocal bocaux pots botte bottes bouquet bouquets rouleau rouleaux tablette tablettes unité unités caisse
+  caisses filet filets gousse gousses
+  gramm kilogramm pfund stück stücke packung packungen päckchen paket pakete pck beutel tüte tüten schachtel
+  schachteln kartons dose dosen gläser flasche flaschen becher tuben kiste kisten kasten kästen sack säcke
+  netz netze schale schalen bund kopf köpfe laib laibe rolle tafel tafeln scheibe scheiben dutzend
+  ק"ג קג קילו גרם ליטר מ"ל יח' יחידה יחידות חבילה חבילות מארז מארזים שקית שקיות קופסה קופסא קופסאות פחית פחיות
+  צנצנת צנצנות בקבוק בקבוקים קרטון קרטונים כיכר כיכרות פרוסה פרוסות ראש ראשים צרור צרורות גליל גלילים תריסר
+  grammo grammi chilo chilogrammo chilogrammi etto etti litro litri pz pezzo pezzi dozzina dozzine pacco
+  pacchi pacchetto pacchetti confezione confezioni bottiglia bottiglie lattina lattine scatola scatole
+  scatoletta scatolette barattolo barattoli vasetto vasetti vaschetta vaschette cassa casse mazzo mazzi cespo
+  cespi spicchio spicchi rotolo rotoli busta buste sacchetto sacchetti fetta fette tubetto tubetti cartone
+  cartoni
+  gramy gramów kilogramy kilogramów deko dag litr litry litrów tuzin tuziny szt sztuka sztuki sztuk opakowanie
+  opakowania opakowań paczka paczki paczek puszka puszki puszek butelka butelki butelek słoik słoiki słoików
+  kartony kartonów zgrzewka zgrzewki zgrzewek skrzynka skrzynki skrzynek torebka torebki torebek siatka siatki
+  siatek tubka tubki tubek rolka rolki rolek tabliczka tabliczki tabliczek bochenek bochenki bochenków kromka
+  kromki kromek plasterek plasterki plasterków pęczek pęczki pęczków główka główki główek kubek kubki kubków
+  grama gramas quilo quilos quilograma quilogramas litros un und unidade unidades peça peças dúzia dúzias
+  pacote pacotes garrafa garrafas lata latas frasco frascos pote potes boião boiões caixa caixas bandeja
+  bandejas saco sacos saqueta saquetas sacola sacolas rolo rolos fatia fatias maço maços cacho cachos
+  embalagem embalagens tubo tubos barra barras cabeça cabeças
+  gramo gramos kilogramo kilogramos unidad ud uds pieza piezas docena docenas paquete paquetes botella
+  botellas bote botes tarro tarros brik briks caja cajas cartón cartones sobre sobres malla mallas manojo
+  manojos loncha lonchas rebanada rebanadas rodaja rodajas bolsa bolsas rollo rollos racimo racimos
+  hekto st styck stycken pkt förpackning förpackningar förp påse påsar ask askar låda lådor flaska flaskor
+  burk burkar kartong kartonger nät knippe knippen bunt buntar rullar back backar säck säckar skiva skivor
+  dussin limpa limpor bit bitar
+`.trim().split(/\s+/);
+
+// Chinese is written without spaces, as in 2瓶牛奶.
+const CHINESE_UNITS = `
+  公斤 千克 台斤 斤 克 公升 升 毫升 瓶 盒 包 袋 罐 个 個 只 隻 支 条 條 箱 打 片 块 塊 卷 捆 把 颗 顆 份 桶 件 串 根 排
+`.trim().split(/\s+/);
+
 function buildName(config, subtitle) {
   const base = subtitle ? `${config.title} - ${subtitle}` : config.title;
   return config.list_prefix ? `${config.list_prefix} - ${base}` : base;
@@ -7,21 +59,55 @@ function keepZero(config) {
   return !!config.enable_quantity && config.remove_zero === false;
 }
 
-// Units other apps may add after the number, e.g. "Milk (4 bottles)".
-const UNITS = [
-  'pcs?', 'pieces?', 'packs?', 'packets?', 'rolls?', 'bottles?', 'cans?', 'jars?', 'boxe?s?', 'bags?', 'cartons?',
-  'tubs?', 'tubes?', 'loaf', 'loaves', 'bunch(?:es)?', 'heads?', 'dozens?', 'units?', 'servings?', 'slices?',
-  'kg', 'kgs', 'g', 'gr', 'grams?', 'lbs?', 'pounds?', 'oz', 'ounces?', 'l', 'liters?', 'litres?', 'ml', 'cl',
-].join('|');
+// Phones type curly apostrophes and quotes, and Hebrew has its own, so they all count as the straight ones.
+const straightQuotes = value => String(value).normalize('NFC')
+  .replace(/[\u2018\u2019\u02bc\u00b4\u05f3]/g, "'").replace(/[\u201c\u201d\u05f4]/g, '"');
 
 // Acute, grave, and circumflex accents are mixed up in loan words such as crème and café. Other marks make
 // letters of their own, such as the Swedish å and ö, so they still tell names apart.
-function foldAccents(value) {
-  return String(value).normalize('NFD').replace(/[\u0300-\u0302]/g, '').normalize('NFC');
+function foldSpelling(value) {
+  return straightQuotes(value).normalize('NFD').replace(/[\u0300-\u0302]/g, '').normalize('NFC');
 }
 
-function stripQuantity(summary) {
-  return String(summary).replace(new RegExp(` \\((\\d+)(?: (${UNITS}))?\\)$`, 'i'), '');
+const nameKey = value => foldSpelling(value).toLowerCase();
+
+const alternatives = units => [...new Set(units.flatMap(unit => [unit, foldSpelling(unit)]))].join('|');
+const UNIT = `(?:${alternatives(UNITS)})\\.?`;
+const CHINESE_UNIT = `(?:${alternatives(CHINESE_UNITS)})`;
+// The card's own "Milk (2)", with a unit when another app added one: "Milk (4 bottles)", "牛奶（2瓶）".
+const AMOUNT_LAST = new RegExp(`^(.*\\S)\\s*[(（](\\d+)(?:\\s*(${UNIT}|${CHINESE_UNIT}))?[)）]$`, 'iu');
+// Typed by hand or by voice: "2 milk", "2x milk", "2 kg tomatoes", "2 botellas de leche", "2瓶牛奶".
+const AMOUNT_FIRST = new RegExp(
+  `^([1-9]\\d*)(?:\\s*[x×](?=\\s))?(?:\\s*(${UNIT})(?=\\s)|\\s*(${CHINESE_UNIT})|(?=\\s))\\s*(\\S.*)$`, 'iu');
+const LINKING_WORD = /^(?:(?:of|de|di)\s+|d')(?=\S)/i;
+
+const readings = new Map();
+
+// Every way to read a summary, most literal first. The tiles know their names, so a wrong reading matches nothing.
+function readSummary(summary) {
+  if (readings.has(summary)) return readings.get(summary);
+  if (readings.size > 1000) readings.clear();
+  const text = straightQuotes(summary);
+  const found = [{ name: nameKey(text), qty: 1, unit: null }];
+  const last = text.match(AMOUNT_LAST);
+  if (last) found.push({ name: nameKey(last[1]), qty: Number(last[2]), unit: last[3] || null });
+  const first = text.match(AMOUNT_FIRST);
+  if (first) {
+    const qty = Number(first[1]);
+    const unit = first[2] || first[3] || null;
+    const linked = first[4].replace(LINKING_WORD, '');
+    if (unit && linked !== first[4]) found.push({ name: nameKey(linked), qty, unit, amountFirst: true });
+    found.push({ name: nameKey(first[4]), qty, unit, amountFirst: true });
+    // "2 can openers" is two of "Can openers", not two cans.
+    if (unit) found.push({ name: nameKey(text.replace(/^\d+(?:\s*[x×](?=\s))?\s*/i, '')), qty, unit: null, amountFirst: true });
+  }
+  readings.set(summary, found);
+  return found;
+}
+
+// The names an item can stand for without its amount, most literal first.
+function itemNames(summary) {
+  return readSummary(String(summary)).map(reading => reading.name);
 }
 
 function itemSummary(config, fullName, quantity, unit = null) {
@@ -31,19 +117,20 @@ function itemSummary(config, fullName, quantity, unit = null) {
 }
 
 function matchItem(items, fullName, config) {
-  const escaped = foldAccents(fullName).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const pattern = new RegExp(`^${escaped}(?: \\((\\d+)(?: (${UNITS}))?\\))?$`, 'i');
+  const name = nameKey(fullName);
+  let best = null;
   for (const item of items || []) {
     if (typeof item.summary !== 'string') continue;
-    const match = foldAccents(item.summary).match(pattern);
-    if (!match) continue;
-    const quantity = match[1] != null ? Number(match[1]) : 1;
-    return {
-      isOn: keepZero(config) ? quantity > 0 : true,
-      present: true, qty: quantity, unit: match[2] || null, matched: item.summary, matchedUid: item.uid,
-    };
+    const reading = readSummary(item.summary).find(entry => entry.name === name);
+    // An item written the card's way wins over one with the amount first.
+    if (reading && (!best || (best.reading.amountFirst && !reading.amountFirst))) best = { item, reading };
   }
-  return { isOn: false, present: false, qty: 0, unit: null, matched: null, matchedUid: null };
+  if (!best) return { isOn: false, present: false, qty: 0, unit: null, matched: null, matchedUid: null };
+  const { item, reading: { qty, unit } } = best;
+  return {
+    isOn: keepZero(config) ? qty > 0 : true,
+    present: true, qty, unit, matched: item.summary, matchedUid: item.uid,
+  };
 }
 
 function planItemAction(config, items, subtitle, action = 'toggle') {
@@ -4927,7 +5014,7 @@ function groupSubtitleProducts(products, entries, defaults) {
 }
 
 function searchText(value) {
-  return String(value).normalize('NFKD').replace(/\p{Mark}/gu, '').toLocaleLowerCase();
+  return foldSpelling(value).normalize('NFKD').replace(/\p{Mark}/gu, '').toLocaleLowerCase();
 }
 
 function productDefaults(config) {
@@ -6099,7 +6186,7 @@ if (!customElements.get('shopping-list-catalog-products')) {
 const STORE_SORT_MODES = ['category', 'item'];
 const MOVE_TODO_ITEM = 8;
 
-const normalize = value => foldAccents(String(value).trim().toLocaleLowerCase());
+const normalize = value => foldSpelling(String(value).trim().toLocaleLowerCase());
 
 // A product with variants is listed by its title so one entry places every variant.
 function productLabel(config) {
@@ -6160,9 +6247,9 @@ function storeSortedItems(items, groups, config = {}) {
   const names = indexNames(groups);
   const byItem = config.store_sort === 'item';
   const ranked = (items || []).map((item, index) => {
-    const base = normalize(stripQuantity(item.summary));
-    const match = names.get(base);
-    if (!match) return { item, slot: slots.get(base) ?? Infinity, position: 0, index };
+    const readings = itemNames(item.summary).map(normalize);
+    const match = names.get(readings.find(name => names.has(name)));
+    if (!match) return { item, slot: slots.get(readings.find(name => slots.has(name))) ?? Infinity, position: 0, index };
     let slot = match.labels.map(label => slots.get(normalize(label))).find(value => value !== undefined);
     slot ??= slots.get(normalize(match.group)) ?? order.length + match.groupIndex;
     return { item, slot, position: byItem ? match.position : 0, index };
@@ -8640,7 +8727,7 @@ if (!customElements.get('shopping-list-catalog')) {
  */
 
 
-const CARD_VERSION = '3.5.2';
+const CARD_VERSION = '3.5.3';
 
 function escapeHtml(str) {
   if (str == null) return '';

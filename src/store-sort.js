@@ -1,10 +1,10 @@
 import { readCatalog, typeNames } from './catalog-model.js';
-import { buildName, foldAccents, stripQuantity } from './item-model.js';
+import { buildName, foldSpelling, itemNames } from './item-model.js';
 
 export const STORE_SORT_MODES = ['category', 'item'];
 export const MOVE_TODO_ITEM = 8;
 
-const normalize = value => foldAccents(String(value).trim().toLocaleLowerCase());
+const normalize = value => foldSpelling(String(value).trim().toLocaleLowerCase());
 
 // A product with variants is listed by its title so one entry places every variant.
 export function productLabel(config) {
@@ -65,9 +65,9 @@ export function storeSortedItems(items, groups, config = {}) {
   const names = indexNames(groups);
   const byItem = config.store_sort === 'item';
   const ranked = (items || []).map((item, index) => {
-    const base = normalize(stripQuantity(item.summary));
-    const match = names.get(base);
-    if (!match) return { item, slot: slots.get(base) ?? Infinity, position: 0, index };
+    const readings = itemNames(item.summary).map(normalize);
+    const match = names.get(readings.find(name => names.has(name)));
+    if (!match) return { item, slot: slots.get(readings.find(name => slots.has(name))) ?? Infinity, position: 0, index };
     let slot = match.labels.map(label => slots.get(normalize(label))).find(value => value !== undefined);
     slot ??= slots.get(normalize(match.group)) ?? order.length + match.groupIndex;
     return { item, slot, position: byItem ? match.position : 0, index };

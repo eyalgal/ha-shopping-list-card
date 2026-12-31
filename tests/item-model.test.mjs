@@ -53,6 +53,39 @@ test('quantities with a unit from other apps are recognized and keep their unit'
   assert.equal(planListAddition([item('Milk (3 bottles)')], 'milk'), null);
 });
 
+test('units count in every language, with or without a space', () => {
+  const state = (summary, name) => { const { present, qty, unit } = matchItem([item(summary)], name, config); return present && [qty, unit]; };
+  assert.deepEqual(state('Leche (2 botellas)', 'Leche'), [2, 'botellas']);
+  assert.deepEqual(state('Pão (3 fatias)', 'Pão'), [3, 'fatias']);
+  assert.deepEqual(state('Tomates (1 boîte)', 'Tomates'), [1, 'boîte']);
+  assert.deepEqual(state('Pomidory (2 szt.)', 'Pomidory'), [2, 'szt.']);
+  assert.deepEqual(state('עגבניות (2 ק״ג)', 'עגבניות'), [2, 'ק"ג']);
+  assert.deepEqual(state('牛奶（2瓶）', '牛奶'), [2, '瓶']);
+  assert.deepEqual(state('Flour (2kg)', 'Flour'), [2, 'kg']);
+  assert.equal(planItemAction({ ...config, title: 'Leche' }, [item('Leche (2 botellas)')], null, 'increment').data.rename,
+    'Leche (3 botellas)');
+});
+
+test('amounts in front of the name count, and changing them writes the usual format', () => {
+  const state = (summary, name) => { const { present, qty, unit } = matchItem([item(summary)], name, config); return present && [qty, unit]; };
+  assert.deepEqual(state('2 milk', 'Milk'), [2, null]);
+  assert.deepEqual(state('2x Milk', 'Milk'), [2, null]);
+  assert.deepEqual(state('2 kg tomatoes', 'Tomatoes'), [2, 'kg']);
+  assert.deepEqual(state('2 botellas de leche', 'Leche'), [2, 'botellas']);
+  assert.deepEqual(state('6 d’œufs', 'Œufs'), false);
+  assert.deepEqual(state('2 douzaines d’œufs', 'Œufs'), [2, 'douzaines']);
+  assert.deepEqual(state('2瓶牛奶', '牛奶'), [2, '瓶']);
+  assert.deepEqual(state('2 can openers', 'Can openers'), [2, null]);
+  assert.deepEqual(state('5 spice', '5 spice'), [1, null]);
+  for (const summary of ['2% milk', '2 percent milk', '2milk', '0 milk', '1.5 l milk', '2 almond milk']) {
+    assert.equal(state(summary, 'Milk'), false, summary);
+  }
+  assert.equal(planItemAction({ ...config, title: 'Tomatoes' }, [item('2 kg tomatoes')], null, 'increment').data.rename, 'Tomatoes (3 kg)');
+  assert.equal(planItemAction({ ...config, title: 'Tomatoes' }, [item('1 kg tomatoes')], null).service, 'remove_item');
+  // The entry the card wrote itself is the one it changes.
+  assert.equal(matchItem([item('2 milk', 'typed'), item('Milk (3)', 'card')], 'Milk', config).matchedUid, 'card');
+});
+
 test('toggle adds missing items and preserves multi-quantity tap behavior', () => {
   const add = planItemAction(config, [], null);
   assert.equal(add.service, 'add_item');
@@ -113,4 +146,9 @@ test('matching ignores acute, grave, and circumflex accents but keeps letters of
   assert.equal(matchItem([item('Café')], 'cafe', config).present, true);
   assert.equal(matchItem([item('mål')], 'mal', config).present, false);
   assert.equal(matchItem([item('Jalapeño')], 'Jalapeno', config).present, false);
+});
+
+test('curly and straight quotes are the same', () => {
+  assert.equal(matchItem([item('Goat’s cheese (2)')], "Goat's cheese", config).qty, 2);
+  assert.equal(matchItem([item("צ'יפס")], 'צ׳יפס', config).present, true);
 });
