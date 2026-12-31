@@ -1,4 +1,4 @@
-import { buildName, matchItem } from './item-model.js';
+import { buildName, foldSpelling, matchItem } from './item-model.js';
 import { localize } from './localize.js';
 
 export const itemFields = [
@@ -59,7 +59,7 @@ function groupSubtitleProducts(products, entries, defaults) {
 }
 
 export function searchText(value) {
-  return String(value).normalize('NFKD').replace(/\p{Mark}/gu, '').toLocaleLowerCase();
+  return foldSpelling(value).normalize('NFKD').replace(/\p{Mark}/gu, '').toLocaleLowerCase();
 }
 
 export function productDefaults(config) {

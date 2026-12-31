@@ -1,3 +1,5 @@
+import { CHINESE_UNITS, UNITS } from './units.js';
+
 export function buildName(config, subtitle) {
   const base = subtitle ? `${config.title} - ${subtitle}` : config.title;
   return config.list_prefix ? `${config.list_prefix} - ${base}` : base;
@@ -7,21 +9,55 @@ export function keepZero(config) {
   return !!config.enable_quantity && config.remove_zero === false;
 }
 
-// Units other apps may add after the number, e.g. "Milk (4 bottles)".
-const UNITS = [
-  'pcs?', 'pieces?', 'packs?', 'packets?', 'rolls?', 'bottles?', 'cans?', 'jars?', 'boxe?s?', 'bags?', 'cartons?',
-  'tubs?', 'tubes?', 'loaf', 'loaves', 'bunch(?:es)?', 'heads?', 'dozens?', 'units?', 'servings?', 'slices?',
-  'kg', 'kgs', 'g', 'gr', 'grams?', 'lbs?', 'pounds?', 'oz', 'ounces?', 'l', 'liters?', 'litres?', 'ml', 'cl',
-].join('|');
+// Phones type curly apostrophes and quotes, and Hebrew has its own, so they all count as the straight ones.
+const straightQuotes = value => String(value).normalize('NFC')
+  .replace(/[\u2018\u2019\u02bc\u00b4\u05f3]/g, "'").replace(/[\u201c\u201d\u05f4]/g, '"');
 
 // Acute, grave, and circumflex accents are mixed up in loan words such as crème and café. Other marks make
 // letters of their own, such as the Swedish å and ö, so they still tell names apart.
-export function foldAccents(value) {
-  return String(value).normalize('NFD').replace(/[\u0300-\u0302]/g, '').normalize('NFC');
+export function foldSpelling(value) {
+  return straightQuotes(value).normalize('NFD').replace(/[\u0300-\u0302]/g, '').normalize('NFC');
 }
 
-export function stripQuantity(summary) {
-  return String(summary).replace(new RegExp(` \\((\\d+)(?: (${UNITS}))?\\)$`, 'i'), '');
+const nameKey = value => foldSpelling(value).toLowerCase();
+
+const alternatives = units => [...new Set(units.flatMap(unit => [unit, foldSpelling(unit)]))].join('|');
+const UNIT = `(?:${alternatives(UNITS)})\\.?`;
+const CHINESE_UNIT = `(?:${alternatives(CHINESE_UNITS)})`;
+// The card's own "Milk (2)", with a unit when another app added one: "Milk (4 bottles)", "牛奶（2瓶）".
+const AMOUNT_LAST = new RegExp(`^(.*\\S)\\s*[(（](\\d+)(?:\\s*(${UNIT}|${CHINESE_UNIT}))?[)）]$`, 'iu');
+// Typed by hand or by voice: "2 milk", "2x milk", "2 kg tomatoes", "2 botellas de leche", "2瓶牛奶".
+const AMOUNT_FIRST = new RegExp(
+  `^([1-9]\\d*)(?:\\s*[x×](?=\\s))?(?:\\s*(${UNIT})(?=\\s)|\\s*(${CHINESE_UNIT})|(?=\\s))\\s*(\\S.*)$`, 'iu');
+const LINKING_WORD = /^(?:(?:of|de|di)\s+|d')(?=\S)/i;
+
+const readings = new Map();
+
+// Every way to read a summary, most literal first. The tiles know their names, so a wrong reading matches nothing.
+function readSummary(summary) {
+  if (readings.has(summary)) return readings.get(summary);
+  if (readings.size > 1000) readings.clear();
+  const text = straightQuotes(summary);
+  const found = [{ name: nameKey(text), qty: 1, unit: null }];
+  const last = text.match(AMOUNT_LAST);
+  if (last) found.push({ name: nameKey(last[1]), qty: Number(last[2]), unit: last[3] || null });
+  const first = text.match(AMOUNT_FIRST);
+  if (first) {
+    const qty = Number(first[1]);
+    const unit = first[2] || first[3] || null;
+    const linked = first[4].replace(LINKING_WORD, '');
+    if (unit && linked !== first[4]) found.push({ name: nameKey(linked), qty, unit, amountFirst: true });
+    found.push({ name: nameKey(first[4]), qty, unit, amountFirst: true });
+    // "2 can openers" is two of "Can openers", not two cans.
+    if (unit) found.push({ name: nameKey(text.replace(/^\d+(?:\s*[x×](?=\s))?\s*/i, '')), qty, unit: null, amountFirst: true });
+  }
+  readings.set(summary, found);
+  return found;
+}
+
+// The names an item can stand for without its amount, most literal first.
+export function itemNames(summary) {
+  return readSummary(String(summary)).map(reading => reading.name);
 }
 
 export function itemSummary(config, fullName, quantity, unit = null) {
@@ -31,19 +67,20 @@ export function itemSummary(config, fullName, quantity, unit = null) {
 }
 
 export function matchItem(items, fullName, config) {
-  const escaped = foldAccents(fullName).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const pattern = new RegExp(`^${escaped}(?: \\((\\d+)(?: (${UNITS}))?\\))?$`, 'i');
+  const name = nameKey(fullName);
+  let best = null;
   for (const item of items || []) {
     if (typeof item.summary !== 'string') continue;
-    const match = foldAccents(item.summary).match(pattern);
-    if (!match) continue;
-    const quantity = match[1] != null ? Number(match[1]) : 1;
-    return {
-      isOn: keepZero(config) ? quantity > 0 : true,
-      present: true, qty: quantity, unit: match[2] || null, matched: item.summary, matchedUid: item.uid,
-    };
+    const reading = readSummary(item.summary).find(entry => entry.name === name);
+    // An item written the card's way wins over one with the amount first.
+    if (reading && (!best || (best.reading.amountFirst && !reading.amountFirst))) best = { item, reading };
   }
-  return { isOn: false, present: false, qty: 0, unit: null, matched: null, matchedUid: null };
+  if (!best) return { isOn: false, present: false, qty: 0, unit: null, matched: null, matchedUid: null };
+  const { item, reading: { qty, unit } } = best;
+  return {
+    isOn: keepZero(config) ? qty > 0 : true,
+    present: true, qty, unit, matched: item.summary, matchedUid: item.uid,
+  };
 }
 
 export function planItemAction(config, items, subtitle, action = 'toggle') {

@@ -64,9 +64,9 @@ With `enable_quantity: true`:
 
 Catalog mode enables quantities by default. Single mode does not. Quantities are stored in the to-do summary, such as `Milk (2)`, rather than only in the browser.
 
-Entries that include a common unit after the number, such as `Milk (4 bottles)` or `Flour (2 kg)` added by another app or typed by hand, count as the same item with that quantity. Changing the amount keeps the unit, so `+` turns it into `Milk (5 bottles)`; at one, the entry becomes plain `Milk`. Other words, as in `Milk (2 percent)`, keep the entry separate.
+Entries that include a common unit after the number, such as `Milk (4 bottles)` or `Leche (2 botellas)` added by another app or typed by hand, count as the same item with that quantity. So do amounts in front of the name, such as `2 milk`, `2 kg tomatoes`, or `2 botellas de leche`. Units work in every [language](#languages) the card has, whichever one you use. Changing the amount keeps the unit and writes the card's own format, so `+` turns `Milk (4 bottles)` into `Milk (5 bottles)` and `2 kg tomatoes` into `Tomatoes (3 kg)`; at one, the entry becomes plain `Milk`. Other words, as in `Milk (2 percent)`, keep the entry separate.
 
-Names match ignoring case and acute, grave, and circumflex accents, so `Creme fraiche` on the list counts as the catalog's `Crème fraîche`. Letters such as å, ö, ü, and ñ still tell names apart.
+Names match ignoring case, acute, grave, and circumflex accents, and curly or straight quotes, so `Creme fraiche` on the list counts as the catalog's `Crème fraîche`. Letters such as å, ö, ü, and ñ still tell names apart.
 
 ## Hold Actions
 
