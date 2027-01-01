@@ -27,8 +27,8 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.17.0",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "happy-dom": "^21.0.4",
-    "rollup": "^5.1.0"
+    "rollup": "^5.2.1"
   }
 }
